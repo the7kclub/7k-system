@@ -3,6 +3,7 @@ import type {QueryClient} from "@tanstack/react-query";
 import css                from "../styles/app.css?url";
 import {AuthProvider, useAuth} from "../lib/auth";
 import {Toaster}          from "../components/ui";
+import {SHOP_URL}         from "../lib/links";
 import {
   HeadContent, Link, Outlet, Scripts, createRootRouteWithContext,
 } from "@tanstack/react-router";
@@ -65,6 +66,16 @@ const SECTIONS = [
   {to: "/profile", label: "Профайл", icon: <><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></>},
 ] as const;
 
+function SectionLink({section, children}: {section: typeof SECTIONS[number]; children?: ReactNode}) {
+  if (section.to === "/shop") {
+    return <a href={SHOP_URL} aria-label={section.label}>{children ?? section.label}</a>;
+  }
+  return (
+    <Link to={section.to} aria-label={section.label} activeOptions={{exact: section.to === "/"}}
+      activeProps={{"aria-current": "page"}}>{children ?? section.label}</Link>
+  );
+}
+
 function Shell() {
   const {user, loading} = useAuth();
   return (
@@ -76,8 +87,7 @@ function Shell() {
           <ul>
             {SECTIONS.map((s) => (
               <li key={s.to}>
-                <Link to={s.to} activeOptions={{exact: s.to === "/"}}
-                  activeProps={{"aria-current": "page"}}>{s.label}</Link>
+                <SectionLink section={s} />
               </li>
             ))}
           </ul>
@@ -99,7 +109,7 @@ function Shell() {
             </div>
             <div>
               <h4>Хэсгүүд</h4>
-              <ul>{SECTIONS.map((s) => <li key={s.to}><Link to={s.to}>{s.label}</Link></li>)}</ul>
+              <ul>{SECTIONS.map((s) => <li key={s.to}><SectionLink section={s} /></li>)}</ul>
             </div>
             <div>
               <h4>Авах цэг</h4>
@@ -115,7 +125,7 @@ function Shell() {
               <ul>
                 <li><a href="https://the7k.club/" target="_blank" rel="noopener">the7k.club</a></li>
                 <li><a href="https://www.instagram.com/the.7k.club/" target="_blank" rel="noopener">Instagram</a></li>
-                <li><Link to="/shop">7K хувцас</Link></li>
+                <li><a href={SHOP_URL}>7K хувцас</a></li>
               </ul>
             </div>
           </div>
@@ -127,10 +137,9 @@ function Shell() {
       </footer>
       <nav className="tabs" aria-label="Хэсгүүд">
         {SECTIONS.map((s) => (
-          <Link key={s.to} to={s.to} aria-label={s.label} activeOptions={{exact: s.to === "/"}}
-            activeProps={{"aria-current": "page"}}>
+          <SectionLink key={s.to} section={s}>
             <svg viewBox="0 0 24 24" aria-hidden="true">{s.icon}</svg><span>{s.label}</span>
-          </Link>
+          </SectionLink>
         ))}
       </nav>
       <Toaster />

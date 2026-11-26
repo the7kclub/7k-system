@@ -4,6 +4,7 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import gsap             from "gsap";
 import {ScrollTrigger}  from "gsap/ScrollTrigger";
 import {useAuth, useLoginGate} from "../lib/auth";
+import {SHOP_URL} from "../lib/links";
 import {DemoChip, toast, toastError} from "../components/ui";
 import {
   dayMonth, fee, fullDay, mapLink, mnt, parts, shortDay, time, weekday,
@@ -175,7 +176,7 @@ function Home() {
             {next
               ? <Link className="link" to="/events/$eventId" params={{eventId: String(next.id)}}>Анх удаа ирэх бол</Link>
               : <Link className="link" to="/events">Анх удаа ирэх бол</Link>}
-            <Link className="link" to="/shop">Хувцас үзэх</Link>
+            <a className="link" href={SHOP_URL}>Хувцас үзэх</a>
           </p>
         </div>
       </section>
@@ -283,10 +284,10 @@ function Home() {
           {products.isPending && <p className="home-strip-wait">Ачааллаж байна…</p>}
           {products.data?.length === 0 && <p className="home-strip-wait">Бараа удахгүй нэмэгдэнэ.</p>}
           {products.data?.map((p) => (
-            <Link key={p.id} to="/shop" search={{item: p.id} as never}>
+            <a key={p.id} href={SHOP_URL}>
               <span className="n">{p.name}</span>
               <span className="price">{mnt(p.priceMnt)}</span>
-            </Link>
+            </a>
           ))}
         </div>
         <div className="wrap">

@@ -8,6 +8,7 @@ import {cancelRsvp} from "../server/events";
 import type {Achievement, EventItem, OrderStatus, Profile, Role, WeekDot} from "../server/types";
 import {Confirm, DemoChip, toast, toastError} from "../components/ui";
 import {useAuth} from "../lib/auth";
+import {SHOP_URL} from "../lib/links";
 import {dayMonth, fullDay, mnt, parts, shortDay, time} from "../lib/format";
 
 export const Route = createFileRoute("/profile")({
@@ -334,7 +335,7 @@ function Orders() {
       ) : list.length === 0 ? (
         <div className="empty">
           <p>Захиалга алга.</p>
-          <Link to="/shop" className="link">7K хувцас үзэх</Link>
+          <a href={SHOP_URL} className="link">7K хувцас үзэх</a>
         </div>
       ) : (
         <ul className="rows pro-rows">
