@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7K — Улаанбаатарын гүйгчид</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Base styles: resets, readable type, focus and selection. Adapted from
+   Leonxlnx/taste-skill system.css (MIT). */
+:root {
+  --bg: #fff; --surface: #f4f4f4; --ink: #111; --ink-muted: #5f6368;
+  --line: color-mix(in oklab, var(--ink) 14%, transparent);
+  --accent: #1f30e0; --accent-ink: #fff;
+  --font-display: system-ui, sans-serif; --font-body: system-ui, sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
+  --t-small: 14px; --t-body: 17px; --t-lead: 20px; --t-h3: 24px;
+  --radius: 8px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 var(--t-body)/1.55 var(--font-body);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+img, svg, video { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, h4 {
+  margin: 0; font-family: var(--font-display); line-height: 1.08;
+  text-wrap: balance; overflow-wrap: anywhere;
+  hyphens: auto; hyphenate-limit-chars: 10 4 4;
+}
+p { margin: 0; text-wrap: pretty; overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: .2em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select, textarea { font-size: max(16px, 1em); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); }
+* { caret-color: var(--accent); }
+.measure { max-width: 62ch; }
+.num, .price, time, dl.hours { font-variant-numeric: tabular-nums; }
+.grid > *, .row > * { min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ───────── 7K · look 3 «Дугаар 7» ───────── */
+:root {
+  --bg: #000000; --surface: #1F1F1F; --ink: #FFFFFF; --ink-muted: #A8A8A8;
+  --line: #FFFFFF; --line-thin: #3A3A3A;
+  --accent: #F05A28; --accent-ink: #000000;
+  --field: #FFFFFF; --field-ink: #000000; --field-muted: #4D4D4D;
+  --font-display: "Oswald", "Arial Narrow", sans-serif;
+  --font-body: "Manrope", system-ui, sans-serif;
+  --rule: 6px; --rule-thin: 2px;
+  --radius: 0px;
+  --pad: 32px;
+  --t-giant: 460px; --t-h1: 88px; --t-h2: 64px; --t-fig: 104px; --t-h3: 28px;
+  --t-lead: 20px; --t-body: 17px; --t-small: 14px;
+  --cut: steps(5, end);
+}
+body { padding-bottom: 0; }
+h1, h2, h3, .disp { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; letter-spacing: 0; }
+h1 { font-size: var(--t-h1); line-height: 1.02; }
+h2 { font-size: var(--t-h2); line-height: 1.04; }
+h3 { font-size: var(--t-h3); line-height: 1.08; font-weight: 700; }
+.lead { font-size: var(--t-lead); line-height: 1.5; }
+.label { font: 600 var(--t-small)/1.3 var(--font-body); color: var(--ink-muted); }
+.muted { color: var(--ink-muted); }
+.wrap { padding-inline: var(--pad); }
+.demo {
+  display: inline-block; font: 600 13px/1 var(--font-body); padding: 6px 8px;
+  border: var(--rule-thin) solid currentColor; white-space: nowrap;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px;
+  padding: 0 24px; background: var(--accent); color: var(--accent-ink);
+  font: 600 17px/1 var(--font-display); text-transform: uppercase; text-decoration: none;
+  border: 0; border-radius: var(--radius); cursor: pointer;
+  transition: background-color .12s steps(2), color .12s steps(2), transform .12s steps(2);
+}
+.btn:hover { background: var(--ink); color: var(--bg); }
+.btn:active { transform: translate(3px, 3px); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.btn--ink { background: #000; color: #fff; }
+.btn--ink:hover { background: var(--accent); color: #000; }
+.btn--line { background: transparent; color: inherit; border: var(--rule-thin) solid currentColor; min-height: 44px; font-size: 15px; padding: 0 16px; }
+.btn--line:hover { background: #000; color: #fff; border-color: #000; }
+.btn[disabled] { background: transparent; color: var(--ink-muted); border: var(--rule-thin) solid var(--line-thin); cursor: not-allowed; }
+
+/* nav */
+.nav {
+  position: sticky; top: 0; z-index: 20; background: var(--bg);
+  display: flex; align-items: center; gap: 32px; height: 72px; padding-inline: var(--pad);
+  border-bottom: var(--rule) solid var(--line);
+}
+.mark { font: 700 38px/1 var(--font-display); text-decoration: none; }
+.mark b, .k { color: var(--accent); font-weight: 900; }
+.nav nav { display: flex; gap: 28px; margin-left: auto; }
+.nav nav a { font: 600 15px/1 var(--font-body); text-decoration: none; padding: 14px 0; border-bottom: var(--rule-thin) solid transparent; }
+.nav nav a:hover, .nav nav a[aria-current] { border-bottom-color: var(--accent); }
+.nav .btn { min-height: 44px; font-size: 16px; padding: 0 18px; }
+
+/* hero */
+.hero {
+  display: grid; grid-template-columns: repeat(12, 1fr);
+  grid-template-areas:
+    "num num num num num h h h h h h h"
+    "num num num num num lead lead lead lead lead lead lead"
+    "next next next next next id id id id watch watch watch";
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(100svh - 72px);
+  border-bottom: var(--rule) solid var(--line);
+}
+.hero-num { grid-area: num; overflow: hidden; padding: 0 0 0 var(--pad); display: flex; align-items: flex-start; }
+.hero-num .disp { font-size: var(--t-giant); line-height: .9; margin-top: 12px; white-space: nowrap; }
+.hero-h { grid-area: h; padding: 40px var(--pad) 0; border-left: var(--rule) solid var(--line); }
+.hero-lead { grid-area: lead; padding: 20px var(--pad) 32px; border-left: var(--rule) solid var(--line); max-width: none; }
+.hero-lead p { max-width: 46ch; }
+.hero-next { grid-area: next; border-top: var(--rule) solid var(--line); padding: 24px var(--pad) 28px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.hero-next .when { font: 700 76px/1 var(--font-display); text-transform: uppercase; }
+.hero-next .where { font-size: 18px; font-weight: 600; }
+.hero-next .seats { color: var(--ink-muted); font-size: 15px; }
+.hero-next .btn { margin-top: 8px; }
+.hero-id {
+  grid-area: id; background: var(--field); color: var(--field-ink);
+  border-top: var(--rule) solid var(--line); border-left: var(--rule) solid var(--line);
+  padding: 24px; display: flex; flex-direction: column; gap: 8px;
+}
+.hero-id .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.hero-id .label { color: var(--field-muted); }
+.hero-id .idno { font: 700 84px/.95 var(--font-display); margin-top: 6px; white-space: nowrap; }
+.hero-id .idno span { color: var(--accent); }
+.hero-id .who { font-weight: 700; font-size: 18px; }
+.hero-id dl { display: grid; grid-template-columns: repeat(3, auto); gap: 0; margin: auto 0 0; border-top: var(--rule) solid #000; }
+.hero-id dl div { padding: 10px 12px 0 0; }
+.hero-id dt { font: 600 13px/1.2 var(--font-body); color: var(--field-muted); }
+.hero-id dd { margin: 0; font: 700 34px/1.1 var(--font-display); }
+.hero-watch { grid-area: watch; position: relative; border-top: var(--rule) solid var(--line); border-left: var(--rule) solid var(--line); background: var(--accent); overflow: hidden; min-height: 260px; }
+.hero-watch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.35) brightness(1.05); mix-blend-mode: multiply; }
+.hero-watch .dist { position: absolute; left: 16px; bottom: 12px; font: 700 60px/1 var(--font-display); color: #000; background: var(--accent); padding: 2px 10px 4px; }
+.hero-watch .dist small { font-size: 26px; font-weight: 800; }
+
+/* section heads */
+.sec { border-bottom: var(--rule) solid var(--line); }
+.sec-head { display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; padding: 96px var(--pad) 28px; gap: 0 24px; }
+.sec-head .fig { grid-column: span 2; font: 700 var(--t-fig)/.9 var(--font-display); color: var(--accent); }
+.sec-head .fig small { display: block; font: 600 14px/1.2 var(--font-body); color: var(--ink-muted); margin-bottom: 12px; }
+.sec-head h2 { grid-column: span 7; }
+.sec-head .side { grid-column: span 3; justify-self: end; text-align: right; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+
+/* fig 1 — board */
+.fig1 { display: grid; grid-template-columns: 7fr 5fr; border-top: var(--rule) solid var(--line); }
+.board { list-style: none; margin: 0; padding: 0; }
+.board li { display: grid; grid-template-columns: 96px 1fr 132px; align-items: center; gap: 0 16px; padding: 10px var(--pad); border-bottom: var(--rule-thin) solid var(--line); position: relative; }
+.board li:last-child { border-bottom: 0; }
+.board .rank { font: 700 84px/.95 var(--font-display); }
+.board .who { font: 600 30px/1.05 var(--font-display); text-transform: uppercase; display: flex; flex-direction: column; gap: 10px; }
+.board .bar { display: block; height: 14px; background: var(--surface); }
+.board .bar i { display: block; height: 100%; width: var(--w); background: var(--ink); transform-origin: left center; }
+.board .km { font: 700 46px/1 var(--font-display); text-align: right; white-space: nowrap; }
+.board .km small { font-size: 20px; font-weight: 800; color: var(--ink-muted); }
+.board li.me .rank, .board li.me .km b { color: var(--accent); }
+.board li.me .bar i { background: var(--accent); }
+.board .you { font: 700 13px/1 var(--font-body); background: var(--accent); color: #000; padding: 4px 6px; margin-left: 10px; vertical-align: middle; text-transform: none; }
+.fig1-side { border-left: var(--rule) solid var(--line); display: flex; flex-direction: column; }
+.stride { position: relative; flex: 1; min-height: 300px; overflow: hidden; background: #000; }
+.stride img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.4); }
+.challenge { border-top: var(--rule) solid var(--line); padding: 28px var(--pad) 32px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.challenge h3 { font-size: 38px; line-height: 1.05; font-weight: 900; }
+.segs { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; }
+.segs i { height: 44px; border: var(--rule-thin) solid var(--ink); }
+.segs-cap { display: flex; justify-content: space-between; width: 100%; font-size: 15px; color: var(--ink-muted); }
+
+/* fig 2 — streak (white field) */
+.field { background: var(--field); color: var(--field-ink); border-bottom-color: #000; }
+.field .sec-head .fig small, .field .label, .field .muted { color: var(--field-muted); }
+.weeks { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; padding: 0 var(--pad); }
+.weeks div { display: flex; flex-direction: column; gap: 8px; font: 600 13px/1.2 var(--font-body); color: var(--field-muted); }
+.weeks i { display: block; aspect-ratio: 1; border: var(--rule) solid #000; }
+.weeks .on i { background: #000; }
+.weeks .now i { border-color: var(--accent); background: transparent; }
+.weeks .now { color: #000; font-weight: 700; }
+.fig2-low { display: grid; grid-template-columns: 5fr 7fr; margin-top: 56px; border-top: var(--rule) solid #000; }
+.stamps { display: grid; grid-template-columns: repeat(3, 1fr); border-right: var(--rule) solid #000; }
+.stamp { padding: 24px 20px 28px; border-right: var(--rule-thin) solid #000; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; min-height: 240px; }
+.stamp:last-child { border-right: 0; }
+.stamp .big { font: 700 88px/.9 var(--font-display); }
+.stamp svg { width: 84px; height: 84px; stroke-width: 2.5; }
+.stamp:nth-child(2) { background: #000; color: #fff; }
+.stamp b { font: 600 20px/1.1 var(--font-display); text-transform: uppercase; }
+.log { list-style: none; margin: 0; padding: 0; }
+.log li { display: grid; grid-template-columns: 96px 1fr auto; gap: 16px; align-items: baseline; padding: 14px var(--pad) 14px 24px; border-bottom: var(--rule-thin) solid #000; font-weight: 600; }
+.log li:last-child { border-bottom: 0; }
+.log time { font: 700 24px/1 var(--font-display); }
+.log .kmv { font: 700 24px/1 var(--font-display); white-space: nowrap; }
+.log small { display: block; font: 500 14px/1.3 var(--font-body); color: var(--field-muted); }
+
+/* fig 3 — bibs */
+.bibs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 0 var(--pad) 40px; }
+.bib { position: relative; background: var(--field); color: var(--field-ink); padding: 44px 28px 28px; display: flex; flex-direction: column; gap: 8px; }
+.bib .hole { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); }
+.bib .hole:nth-child(1) { top: 14px; left: 14px; } .bib .hole:nth-child(2) { top: 14px; right: 14px; }
+.bib .hole:nth-child(3) { bottom: 14px; left: 14px; } .bib .hole:nth-child(4) { bottom: 14px; right: 14px; }
+.bib-top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: var(--rule) solid #000; padding-bottom: 10px; font: 600 19px/1 var(--font-display); text-transform: uppercase; }
+.bib--next .bib-top { border-bottom-color: var(--accent); }
+.bib-num { font: 700 200px/.95 var(--font-display); margin: 12px 0 0; display: flex; align-items: flex-end; gap: 12px; }
+.bib-num small { font: 600 24px/1 var(--font-display); text-transform: uppercase; padding-bottom: 28px; }
+.bib p { color: var(--field-muted); font-size: 16px; font-weight: 500; }
+.bib-foot { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; border-top: var(--rule-thin) solid #000; padding-top: 12px; margin-top: auto; font-weight: 700; }
+.bib-foot .price { font: 700 28px/1 var(--font-display); }
+.bib .btn { margin: 12px 0 14px; }
+.states { display: grid; grid-template-columns: repeat(3, 1fr); border-top: var(--rule) solid var(--line); }
+.states div { padding: 20px var(--pad) 28px; border-right: var(--rule-thin) solid var(--line); }
+.states div:last-child { border-right: 0; }
+.states b { display: block; font: 600 22px/1.1 var(--font-display); text-transform: uppercase; margin-bottom: 6px; }
+.states span { color: var(--ink-muted); font-size: 16px; }
+
+/* fig 4 — shop */
+.shop { display: grid; grid-template-columns: repeat(3, 1fr); border-top: var(--rule) solid var(--line); }
+.item { position: relative; min-height: 320px; padding: 24px var(--pad) 28px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; border-right: var(--rule-thin) solid var(--line); border-bottom: var(--rule-thin) solid var(--line); overflow: hidden; }
+.item:nth-child(3n) { border-right: 0; } .item:nth-child(n+4) { border-bottom: 0; }
+.item .no { font: 600 14px/1 var(--font-body); color: var(--ink-muted); }
+.item h3 { font-size: 30px; line-height: 1.08; max-width: 9em; }
+.item .price { font: 700 72px/.95 var(--font-display); margin-top: auto; white-space: nowrap; }
+.item .price small { font-size: 36px; }
+.item .btn--line { margin-top: 12px; }
+.item--w { background: var(--field); color: #000; } .item--w .no { color: var(--field-muted); }
+.item--s { background: var(--surface); }
+.item--o { background: var(--accent); color: #000; } .item--o .no { color: #000; }
+.item--w .btn--line:hover, .item--o .btn--line:hover { background: #000; color: #fff; border-color: #000; }
+.item--s .btn--line:hover, .item--p .btn--line:hover { background: #fff; color: #000; border-color: #fff; }
+.item--p img { position: absolute; right: -6%; top: 0; width: 72%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.3); mix-blend-mode: screen; }
+.item--p > * { position: relative; }
+
+/* close */
+.close { display: grid; grid-template-columns: 5fr 7fr; }
+.strava { padding: 56px var(--pad); border-right: var(--rule) solid var(--line); display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.strava h3 { font-size: 48px; font-weight: 900; color: var(--ink-muted); }
+.strava h3 b { color: var(--ink); font-weight: 900; }
+.strava p { color: var(--ink-muted); max-width: 40ch; }
+.end { padding: 56px var(--pad) 0; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.pickup { width: 100%; margin: 12px 0 0; border-top: var(--rule) solid var(--line); }
+.pickup div { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 12px 0; border-bottom: var(--rule-thin) solid var(--line-thin); }
+.pickup dt { color: var(--ink-muted); font-weight: 600; font-size: 15px; }
+.pickup dd { margin: 0; font-weight: 600; }
+.wordmark { border-top: var(--rule) solid var(--line); overflow: hidden; padding: 16px var(--pad) 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.wordmark .disp { font-size: 320px; line-height: .86; white-space: nowrap; }
+.wordmark p { color: var(--ink-muted); font-size: 14px; padding-bottom: 20px; max-width: 30ch; text-align: right; }
+
+/* phone tab bar */
+.tabs { display: none; }
+
+@media (max-width: 1180px) {
+  :root { --t-giant: 340px; --t-h1: 68px; --t-h2: 52px; }
+  .nav nav { gap: 18px; }
+  .hero-id .idno { font-size: 60px; }
+  .hero-next .when { font-size: 60px; }
+  .bib-num { font-size: 150px; }
+  .item .price { font-size: 52px; }
+}
+@media (max-width: 820px) {
+  :root { --pad: 16px; --t-giant: 200px; --t-h1: 42px; --t-h2: 40px; --t-fig: 64px; --t-h3: 24px; --t-lead: 18px; --rule: 4px; }
+  body { padding-bottom: 68px; }
+  .nav { height: 60px; gap: 12px; }
+  .nav nav { display: none; }
+  .mark { font-size: 32px; }
+  .nav .btn { margin-left: auto; font-size: 14px; padding: 0 12px; }
+  .hero { display: flex; flex-direction: column; min-height: 0; }
+  .hero-num { padding-left: var(--pad); }
+  .hero-num .disp { margin-top: 12px; }
+  .hero-h { border-left: 0; padding: 12px var(--pad) 16px; }
+  .hero-next { order: 3; padding: 16px var(--pad) 22px; }
+  .hero-next .when { font-size: 52px; }
+  .hero-next .where { font-size: 17px; }
+  .hero-next .btn { width: 100%; }
+  .hero-lead { order: 4; border-left: 0; border-top: var(--rule) solid var(--line); padding: 20px var(--pad) 24px; }
+  .hero-id { order: 5; border-left: 0; padding: 20px var(--pad); }
+  .hero-id .idno { font-size: 76px; }
+  .hero-watch { order: 6; border-left: 0; min-height: 240px; }
+  .sec-head { display: flex; flex-direction: column; align-items: flex-start; padding: 56px var(--pad) 20px; gap: 12px; }
+  .sec-head .side { justify-self: start; text-align: left; align-items: flex-start; }
+  .fig1 { grid-template-columns: 1fr; }
+  .board li { grid-template-columns: 52px 1fr 84px; gap: 0 10px; }
+  .board .rank { font-size: 52px; } .board .who { font-size: 21px; gap: 8px; } .board .km { font-size: 30px; } .board .km small { font-size: 15px; }
+  .board .bar { height: 10px; }
+  .fig1-side { border-left: 0; border-top: var(--rule) solid var(--line); }
+  .stride { min-height: 220px; }
+  .challenge h3 { font-size: 30px; }
+  .segs i { height: 32px; }
+  .weeks { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .fig2-low { grid-template-columns: 1fr; margin-top: 36px; }
+  .stamps { border-right: 0; border-bottom: var(--rule) solid #000; }
+  .stamp { min-height: 180px; padding: 16px 12px 18px; gap: 20px; }
+  .stamp .big { font-size: 60px; } .stamp svg { width: 54px; height: 54px; } .stamp b { font-size: 16px; }
+  .log li { grid-template-columns: 64px 1fr auto; padding: 12px var(--pad); gap: 10px; }
+  .log time, .log .kmv { font-size: 21px; }
+  .bibs { grid-template-columns: 1fr; gap: 16px; padding-bottom: 28px; }
+  .bib-num { font-size: 150px; }
+  .states { grid-template-columns: 1fr; }
+  .states div { border-right: 0; border-bottom: var(--rule-thin) solid var(--line); padding: 16px var(--pad) 18px; }
+  .states div:last-child { border-bottom: 0; }
+  .shop { grid-template-columns: 1fr 1fr; }
+  .item { min-height: 248px; padding: 16px 12px 18px; }
+  .item:nth-child(3n) { border-right: var(--rule-thin) solid var(--line); } .item:nth-child(2n) { border-right: 0; }
+  .item:nth-child(n+4) { border-bottom: var(--rule-thin) solid var(--line); } .item:nth-child(n+5) { border-bottom: 0; }
+  .item h3 { font-size: 20px; } .item .price { font-size: 36px; } .item .price small { font-size: 22px; }
+  .item .btn--line { font-size: 14px; padding: 0 10px; }
+  .item--p img { width: 100%; right: -30%; opacity: .8; }
+  .close { grid-template-columns: 1fr; }
+  .strava { border-right: 0; border-bottom: var(--rule) solid var(--line); padding: 36px var(--pad); }
+  .strava h3 { font-size: 34px; }
+  .end { padding: 36px var(--pad) 0; }
+  .end .btn { width: 100%; }
+  .pickup div { grid-template-columns: 96px 1fr; }
+  .wordmark { margin-top: 28px; }
+  .wordmark .disp { font-size: 170px; }
+  .wordmark p { font-size: 13px; padding-bottom: 12px; }
+  .tabs {
+    display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: var(--bg); border-top: var(--rule) solid var(--line); height: 68px;
+  }
+  .tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; font: 500 13px/1 var(--font-display); color: var(--ink-muted); min-height: 44px; white-space: nowrap; }
+  .tabs a[aria-current] { color: var(--ink); box-shadow: inset 0 4px 0 var(--accent); }
+  .tabs svg { width: 22px; height: 22px; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="mark" href="#top" aria-label="7K нүүр">7<b>K</b></a>
+  <nav aria-label="Үндсэн цэс">
+    <a href="#top" aria-current="page">Нүүр</a>
+    <a href="#fig3">Календарь</a>
+    <a href="#fig1">Хамт олон</a>
+    <a href="#fig3">Арга хэмжээ</a>
+    <a href="#fig4">Дэлгүүр</a>
+    <a href="#fig2">Профайл</a>
+  </nav>
+  <a class="btn" href="#fig3">Гүйлтэд бүртгүүлэх</a>
+</header>
+
+<main id="top">
+
+<!-- 1 · Hero: the number -->
+<section class="hero">
+  <div class="hero-num" aria-hidden="true"><div class="disp"><span class="seven">7</span><span class="k">K</span></div></div>
+  <div class="hero-h"><h1>Улаанбаатарын гүйгчид. Бямба бүр 7&nbsp;км.</h1></div>
+  <div class="hero-lead">
+    <p class="lead">Долоо хоног бүрийн хамтын гүйлт, Монголын гүйлтийн календарь, гүйлтийн хувцас. Гүйгч бүр 7K ID-тай — ирсэн гүйлт бүр түүхэнд үлдэнэ.</p>
+  </div>
+
+  <div class="hero-next">
+    <span class="label">Дараагийн гүйлт · 11-р сарын 28</span>
+    <div class="when num">Бямба 09:00</div>
+    <div class="where">Үндэсний цэцэрлэгт хүрээлэнгийн гол хаалга</div>
+    <div class="seats">7 км · Үнэгүй · 60 суудлаас <b class="num" data-seats data-assumed>13</b> үлдсэн</div>
+    <a class="btn" href="#fig3">Гүйлтэд бүртгүүлэх</a>
+  </div>
+
+  <div class="hero-id">
+    <div class="top"><span class="label">7K ID</span><span class="demo">Жишээ өгөгдөл</span></div>
+    <div class="idno num">7K<span>-</span>0427</div>
+    <div class="who">Номин Б.</div>
+    <dl>
+      <div><dt>Ирц</dt><dd class="num" data-count="23">23</dd></div>
+      <div><dt>Нийт км</dt><dd class="num" data-count="161">161</dd></div>
+      <div><dt>Тасралтгүй долоо хоног</dt><dd class="num" data-count="9">9</dd></div>
+    </dl>
+  </div>
+
+  <div class="hero-watch">
+    <img src="/looks/img/3-watch.png" alt="Бээлийтэй бугуйн дээрх гүйлтийн цаг">
+    <div class="dist num">7.00 <small>км</small></div>
+  </div>
+</section>
+
+<!-- 2 · Зураг 1 — leaderboard -->
+<section class="sec" id="fig1">
+  <div class="sec-head">
+    <div class="fig"><small>Зураг 1</small>01</div>
+    <h2>Тэргүүлэгчид. Арваннэгдүгээр сар.</h2>
+    <div class="side"><span class="demo">Жишээ өгөгдөл</span><span class="muted">Хамтын гүйлтийн ирцээр тооцсон км</span></div>
+  </div>
+  <div class="fig1">
+    <ol class="board">
+      <li><span class="rank num">1</span><span class="who">Тэмүүлэн Г.<span class="bar"><i style="--w:100%"></i></span></span><span class="km num"><b data-count="84">84</b> <small>км</small></span></li>
+      <li><span class="rank num">2</span><span class="who">Анужин Э.<span class="bar"><i style="--w:91.6%"></i></span></span><span class="km num"><b data-count="77">77</b> <small>км</small></span></li>
+      <li><span class="rank num">3</span><span class="who">Билгүүн О.<span class="bar"><i style="--w:83.3%"></i></span></span><span class="km num"><b data-count="70">70</b> <small>км</small></span></li>
+      <li class="me"><span class="rank num">4</span><span class="who"><span>Номин Б.<span class="you">Та</span></span><span class="bar"><i style="--w:75%"></i></span></span><span class="km num"><b data-count="63">63</b> <small>км</small></span></li>
+      <li><span class="rank num">5</span><span class="who">Хулан Д.<span class="bar"><i style="--w:66.6%"></i></span></span><span class="km num"><b data-count="56">56</b> <small>км</small></span></li>
+    </ol>
+    <div class="fig1-side">
+      <div class="stride"><img src="/looks/img/3-stride.png" alt="Цантсан асфальт дээр алхам дундаа яваа гүйлтийн гутал" loading="lazy"></div>
+      <div class="challenge">
+        <span class="label">Сорилт · 12-р сарын 1-нд эхэлнэ</span>
+        <h3>Арванхоёрдугаар сард 70&nbsp;км</h3>
+        <div class="segs" aria-label="70 км-ийн 10 хэсэг, одоогоор 0"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="segs-cap num"><span>0 / 70 км</span><span>10 гүйлт × 7 км</span></div>
+        <button class="btn btn--line" type="button" data-join>Сорилтод нэгдэх</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Зураг 2 — streak, stamps, log (white field) -->
+<section class="sec field" id="fig2">
+  <div class="sec-head">
+    <div class="fig"><small>Зураг 2</small>02</div>
+    <h2>9 долоо хоног тасралтгүй.</h2>
+    <div class="side"><span class="demo">Жишээ өгөгдөл</span><span class="muted">7K-0427 · Номин Б.</span></div>
+  </div>
+  <div class="weeks num" aria-label="Сүүлийн 12 долоо хоногийн ирц">
+    <div class="on"><i></i>09.26</div><div class="on"><i></i>10.03</div><div class="on"><i></i>10.10</div>
+    <div class="on"><i></i>10.17</div><div class="on"><i></i>10.24</div><div class="on"><i></i>10.31</div>
+    <div class="on"><i></i>11.07</div><div class="on"><i></i>11.14</div><div class="on"><i></i>11.21</div>
+    <div class="now"><i></i>11.28 энэ бямба</div><div><i></i>12.05</div><div><i></i>12.12</div>
+  </div>
+  <div class="fig2-low">
+    <div class="stamps" aria-label="Амжилтууд">
+      <div class="stamp"><span class="big num">7</span><b>Анхны 7&nbsp;км</b></div>
+      <div class="stamp"><span class="big num">10</span><b>10 ирц</b></div>
+      <div class="stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="square" aria-hidden="true"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg><b>Өвлийн гүйгч</b></div>
+    </div>
+    <ol class="log" aria-label="Ирцийн түүх">
+      <li><time class="num" datetime="2026-11-21">11.21</time><span>Бямба гарагийн 7 км<small>Газар дээр ирц бүртгүүлсэн · Гол хаалга</small></span><span class="kmv num">7.00 км</span></li>
+      <li><time class="num" datetime="2026-11-14">11.14</time><span>Бямба гарагийн 7 км<small>Газар дээр ирц бүртгүүлсэн · Гол хаалга</small></span><span class="kmv num">7.00 км</span></li>
+      <li><time class="num" datetime="2026-11-07">11.07</time><span>Бямба гарагийн 7 км<small>Газар дээр ирц бүртгүүлсэн · Гол хаалга</small></span><span class="kmv num">7.00 км</span></li>
+      <li><time class="num" datetime="2026-10-31">10.31</time><span>Бямба гарагийн 7 км<small>Газар дээр ирц бүртгүүлсэн · Гол хаалга</small></span><span class="kmv num">7.00 км</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 4 · Зураг 3 — events as bibs -->
+<section class="sec" id="fig3">
+  <div class="sec-head">
+    <div class="fig"><small>Зураг 3</small>03</div>
+    <h2>Гурван гараа. Дугаараа сонго.</h2>
+    <div class="side"><span class="muted">Бүртгүүлсэн гүйлт бүр таны 7K ID-д бичигдэнэ</span></div>
+  </div>
+  <div class="bibs">
+    <article class="bib bib--next">
+      <i class="hole"></i><i class="hole"></i><i class="hole"></i><i class="hole"></i>
+      <div class="bib-top"><span>7<span class="k">K</span> · 7 км</span><span class="num">Бямба 09:00</span></div>
+      <div class="bib-num num">28 <small>11-р сар</small></div>
+      <h3>Бямба гарагийн 7&nbsp;км</h3>
+      <p>Үндэсний цэцэрлэгт хүрээлэнгийн гол хаалга</p>
+      <div class="bib-foot"><span class="price">Үнэгүй</span><span class="num">60 суудлаас <b data-seats data-assumed>13</b> үлдсэн</span></div>
+      <button class="btn" type="button" data-rsvp aria-pressed="false">Гүйлтэд бүртгүүлэх</button>
+    </article>
+    <article class="bib">
+      <i class="hole"></i><i class="hole"></i><i class="hole"></i><i class="hole"></i>
+      <div class="bib-top"><span>7<span class="k">K</span> · 5 км</span><span class="num">Лхагва 19:00</span></div>
+      <div class="bib-num num">02 <small>12-р сар</small></div>
+      <h3>Лхагва гарагийн оройн 5&nbsp;км</h3>
+      <p>Төв цэнгэлдэх хүрээлэн</p>
+      <div class="bib-foot"><span class="price">Үнэгүй</span><span>Суудал хязгааргүй</span></div>
+      <button class="btn btn--ink" type="button" data-rsvp aria-pressed="false">Гүйлтэд бүртгүүлэх</button>
+    </article>
+    <article class="bib">
+      <i class="hole"></i><i class="hole"></i><i class="hole"></i><i class="hole"></i>
+      <div class="bib-top"><span>7<span class="k">K</span> · 10 км</span><span class="num">Бямба</span></div>
+      <div class="bib-num num">19 <small>12-р сар</small></div>
+      <h3>Өвлийн 10&nbsp;км уралдаан</h3>
+      <p>Хураамжаа төлсний дараа дугаар олгоно</p>
+      <div class="bib-foot"><span class="price num">35,000₮</span><span>Хураамж</span></div>
+      <button class="btn btn--ink" type="button" data-rsvp aria-pressed="false">Гүйлтэд бүртгүүлэх</button>
+    </article>
+  </div>
+  <div class="states">
+    <div><b>Бүртгүүлэх</b><span>Нэг товшилт. Суудал таны нэр дээр хадгалагдана.</span></div>
+    <div><b>Хүлээлгийн жагсаалт</b><span>60 суудал дүүрвэл дараалалд орно. Суудал суларвал танд шилжинэ.</span></div>
+    <div><b>Газар дээрх ирц</b><span>Гарааны өмнө зохион байгуулагчид 7K ID-гаа хэлж ирцээ бүртгүүлнэ.</span></div>
+  </div>
+</section>
+
+<!-- 5 · Зураг 4 — shop grid -->
+<section class="sec" id="fig4">
+  <div class="sec-head">
+    <div class="fig"><small>Зураг 4</small>04</div>
+    <h2>Гүйлтийн хувцас. Зургаан бараа.</h2>
+    <div class="side"><span class="muted num">Сагсанд: <b data-cart>0</b></span><span class="muted">Зайсангийн авах цэгээс авна</span></div>
+  </div>
+  <div class="shop">
+    <article class="item item--w"><span class="no">01</span><h3>Гүйлтийн цамц</h3><div class="price num">89,000<small>₮</small></div><button class="btn btn--line" type="button" data-add>Сагсанд хийх</button></article>
+    <article class="item item--s"><span class="no">02</span><h3>Урт ханцуйтай дулаан цамц</h3><div class="price num">129,000<small>₮</small></div><button class="btn btn--line" type="button" data-add>Сагсанд хийх</button></article>
+    <article class="item item--o"><span class="no">03</span><h3>Салхины хүрэм</h3><div class="price num">259,000<small>₮</small></div><button class="btn btn--line" type="button" data-add>Сагсанд хийх</button></article>
+    <article class="item item--s"><span class="no">04</span><h3>Өвлийн өмд</h3><div class="price num">149,000<small>₮</small></div><button class="btn btn--line" type="button" data-add>Сагсанд хийх</button></article>
+    <article class="item item--p"><img src="/looks/img/3-cap.png" alt="Хар сүлжмэл гүйлтийн малгай" loading="lazy"><span class="no">05</span><h3>Малгай</h3><div class="price num">49,000<small>₮</small></div><button class="btn btn--line" type="button" data-add>Сагсанд хийх</button></article>
+    <article class="item item--w"><span class="no">06</span><h3>Оймс</h3><div class="price num">25,000<small>₮</small></div><button class="btn btn--line" type="button" data-add>Сагсанд хийх</button></article>
+  </div>
+</section>
+
+<!-- 6 · Strava said plainly + close -->
+<section id="close">
+  <div class="close">
+    <div class="strava">
+      <span class="label">Холболт</span>
+      <h3>Strava: <b>Идэвхгүй</b></h3>
+      <p>Холбогдоогүй. Зай, хурдыг Strava-аас татахгүй — энэ хуудасны бүх тоо зөвхөн хамтын гүйлтийн ирцээс бодогдсон.</p>
+      <button class="btn" type="button" disabled>Холбогдоогүй</button>
+    </div>
+    <div class="end">
+      <h2>Дугаараа аваад гараанд зогс.</h2>
+      <p class="lead muted">Бямба 09:00 · Үндэсний цэцэрлэгт хүрээлэнгийн гол хаалга · Үнэгүй</p>
+      <a class="btn" href="#fig3">Гүйлтэд бүртгүүлэх</a>
+      <dl class="pickup">
+        <div><dt>Авах цэг</dt><dd>Хан-Уул дүүрэг, 11-р хороо, Зайсангийн гудамж</dd></div>
+        <div><dt>Цагийн хуваарь</dt><dd class="num">Даваа–Бямба 11:00–20:00</dd></div>
+        <div><dt>Утас</dt><dd class="num"><a href="tel:77072026">7707-2026</a></dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="wordmark">
+    <div class="disp" aria-hidden="true">7<span class="k">K</span></div>
+    <p>«Жишээ өгөгдөл» гэсэн тэмдэгтэй хэсгийн нэр, тоо бодит биш — загварыг харуулах зорилготой.</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="tabs" aria-label="Хэсгүүд">
+  <a href="#top" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Нүүр</a>
+  <a href="#fig3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Календарь</a>
+  <a href="#fig1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Хамт олон</a>
+  <a href="#fig3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>Арга хэмжээ</a>
+  <a href="#fig4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Дэлгүүр</a>
+  <a href="#fig2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Профайл</a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script>
+// what the page does: register, join, cart
+document.querySelectorAll('[data-rsvp]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', on);
+    b.textContent = on ? 'Бүртгүүллээ · 7K-0427' : 'Гүйлтэд бүртгүүлэх';
+    if (b.closest('.bib--next')) document.querySelectorAll('[data-seats]').forEach(function (s) { s.textContent = on ? 12 : 13; });
+  });
+});
+var join = document.querySelector('[data-join]');
+if (join) join.addEventListener('click', function () {
+  var on = join.getAttribute('aria-pressed') !== 'true';
+  join.setAttribute('aria-pressed', on);
+  join.textContent = on ? 'Нэгдлээ · 12-р сарын 1-нд эхэлнэ' : 'Сорилтод нэгдэх';
+});
+var cart = 0, cartEl = document.querySelector('[data-cart]');
+document.querySelectorAll('[data-add]').forEach(function (b) {
+  b.addEventListener('click', function () { cart += 1; cartEl.textContent = cart; b.textContent = 'Сагсанд орлоо'; });
+});
+
+// motion: hard cuts and slides, numbers count — no fades
+if (window.gsap) {
+  gsap.registerPlugin(ScrollTrigger);
+  var mm = gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference)', function () {
+    var cut = 'steps(5)';
+    gsap.from('.hero-num .seven', { yPercent: 100, duration: .5, ease: cut });
+    gsap.from('.hero-num .k', { xPercent: -160, duration: .45, ease: cut, delay: .3 });
+    gsap.from('.hero-h h1', { xPercent: 105, duration: .5, ease: 'steps(6)', delay: .15 });
+    gsap.from('.hero-watch .dist', { yPercent: 140, duration: .3, ease: 'steps(3)', delay: .7 });
+
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      var end = +el.dataset.count, o = { v: 0 };
+      gsap.to(o, { v: end, duration: .9, ease: 'steps(12)', onUpdate: function () { el.textContent = Math.round(o.v); },
+        scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
+    });
+    gsap.from('.board .bar i', { scaleX: 0, duration: .6, ease: 'steps(8)', stagger: .08, scrollTrigger: { trigger: '.board', start: 'top 80%', once: true } });
+    gsap.from('.board .rank', { xPercent: -140, duration: .3, ease: 'steps(3)', stagger: .08, scrollTrigger: { trigger: '.board', start: 'top 80%', once: true } });
+    gsap.from('.weeks .on i', { backgroundColor: 'rgba(0,0,0,0)', duration: .01, stagger: .09, scrollTrigger: { trigger: '.weeks', start: 'top 82%', once: true } });
+    gsap.from('.bib', { y: 80, duration: .35, ease: 'steps(4)', stagger: .12, scrollTrigger: { trigger: '.bibs', start: 'top 85%', once: true } });
+    gsap.from('.item .price', { xPercent: -30, duration: .3, ease: 'steps(3)', stagger: .05, scrollTrigger: { trigger: '.shop', start: 'top 82%', once: true } });
+    gsap.from('.wordmark .disp', { yPercent: 60, duration: .4, ease: cut, scrollTrigger: { trigger: '.wordmark', start: 'top 95%', once: true } });
+  });
+}
+</script>
+</body>
+</html>

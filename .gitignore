@@ -1,0 +1,8 @@
+node_modules
+dist
+.pnpm-store
+.tanstack
+.env
+*.log
+package-lock.json
+yarn.lock

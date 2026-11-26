@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>7K — Бямба 09:00, гол хаалган дээр</title>
+<meta name="description" content="7K — Улаанбаатарын гүйгчдийн хамт олон, гүйлтийн хувцасны брэнд. Бямба гараг бүр 09:00-д Үндэсний цэцэрлэгт хүрээлэнгийн гол хаалганаас 7 км.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Geologica:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+/* Base styles: resets, readable type, focus and selection. Adapted from
+   Leonxlnx/taste-skill system.css (MIT). */
+:root {
+  --bg: #fff; --surface: #f4f4f4; --ink: #111; --ink-muted: #5f6368;
+  --line: color-mix(in oklab, var(--ink) 14%, transparent);
+  --accent: #1f30e0; --accent-ink: #fff;
+  --font-display: system-ui, sans-serif; --font-body: system-ui, sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
+  --t-small: 14px; --t-body: 17px; --t-lead: 20px; --t-h3: 24px;
+  --radius: 8px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 var(--t-body)/1.55 var(--font-body);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+img, svg, video { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, h4 {
+  margin: 0; font-family: var(--font-display); line-height: 1.08;
+  text-wrap: balance; overflow-wrap: anywhere;
+  hyphens: auto; hyphenate-limit-chars: 10 4 4;
+}
+p { margin: 0; text-wrap: pretty; overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: .2em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select, textarea { font-size: max(16px, 1em); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); }
+* { caret-color: var(--accent); }
+.measure { max-width: 62ch; }
+.num, .price, time, dl.hours { font-variant-numeric: tabular-nums; }
+.grid > *, .row > * { min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+:root {
+  --bg: #0C1838; --surface: #101E45; --ink: #F3F5FA; --ink-muted: #A9B4D0;
+  --line: rgba(243, 245, 250, .18);
+  --accent: #F05A28; --accent-ink: #0C1838;
+  --field: #27375F; --frost: #E8EDF5; --frost-ink: #0C1838; --frost-muted: #46527C;
+  --frost-line: rgba(12, 24, 56, .18); --mark: #1D398D;
+  --font-display: "Geologica", system-ui, sans-serif;
+  --font-body: "Commissioner", system-ui, sans-serif;
+  --t-display: 104px; --t-figure: 84px; --t-h2: 54px; --t-h3: 26px;
+  --radius: 8px;
+  --shadow-float: 0 14px 44px rgba(4, 9, 28, .38);
+  --pad: 48px; --tab-h: 0px;
+}
+@media (max-width: 760px) {
+  :root { --t-display: 40px; --t-figure: 44px; --t-h2: 32px; --t-h3: 22px; --pad: 20px; --tab-h: 60px; }
+}
+body { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); }
+h1, h2, h3 { font-weight: 300; letter-spacing: 0; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 var(--pad); }
+.label { font: 500 14px/1.4 var(--font-body); color: var(--ink-muted); }
+.demo { display: inline-block; font: 500 13px/1.3 var(--font-body); padding: 2px 8px; border: 1px solid currentColor; border-radius: 4px; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); font: 600 16px/1 var(--font-body); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color .2s var(--ease), transform .2s var(--ease); }
+.btn:hover { background: #FF7140; }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.btn[disabled] { background: #6E7AA0; cursor: not-allowed; }
+.btn-quiet { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+.btn-quiet:hover { background: rgba(127, 140, 180, .16); }
+.link { font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; transition: text-decoration-color .2s; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
+.link:hover { text-decoration-color: currentColor; }
+main > section, footer { position: relative; z-index: 1; }
+
+/* nav */
+.nav { position: absolute; z-index: 5; inset: 0 0 auto 0; }
+.nav .wrap { display: flex; align-items: center; gap: 32px; height: 84px; }
+.brand { display: flex; align-items: baseline; gap: 12px; text-decoration: none; }
+.brand b { font: 400 30px/1 var(--font-display); }
+.brand span { font: 500 14px/1.2 var(--font-body); color: var(--ink); }
+.nav ul { display: flex; gap: 28px; list-style: none; margin: 0 0 0 auto; padding: 0; }
+.nav ul a { font: 500 15px/44px var(--font-body); text-decoration: none; display: block; border-bottom: 1px solid transparent; transition: border-color .2s; }
+.nav ul a:hover, .nav ul a[aria-current] { border-color: var(--ink); }
+.nav .btn { min-height: 44px; font-size: 15px; }
+@media (max-width: 1080px) { .nav ul { gap: 18px; } .brand span { display: none; } }
+@media (max-width: 760px) { .nav ul, .nav .btn { display: none; } .nav .wrap { height: 64px; } .brand span { display: inline; } }
+
+/* 1 hero */
+.hero { position: sticky; top: 0; z-index: 0; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: var(--bg); }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.hero-words { position: relative; padding-top: 132px; }
+.hero h1 { font-size: var(--t-display); line-height: 1.02; font-weight: 200; margin-top: 18px; }
+.hero .lead { font-size: 20px; line-height: 1.5; max-width: 30ch; margin-top: 28px; }
+.hero .intent { display: flex; gap: 28px; margin-top: 26px; font-size: 17px; }
+@media (max-width: 760px) {
+  .hero img { object-position: 50% 70%; }
+  .hero-words { padding-top: 88px; }
+  .hero .lead { font-size: 18px; margin-top: 18px; }
+  .hero .intent { gap: 20px; margin-top: 18px; }
+}
+
+/* floating action */
+.float { position: fixed; z-index: 20; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(920px, calc(100% - 48px)); display: flex; align-items: center; gap: 28px; padding: 14px 14px 14px 24px; background: var(--ink); color: var(--frost-ink); border-radius: 12px; box-shadow: var(--shadow-float); }
+.float > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.float strong { font: 600 17px/1.3 var(--font-body); }
+.float span { font: 400 14px/1.35 var(--font-body); color: var(--frost-muted); }
+.float .demo { color: var(--frost-muted); margin-left: 6px; }
+.float .seats { margin-left: auto; text-align: right; }
+.float .btn { flex: none; }
+.float .btn-quiet { color: var(--frost-ink); }
+.float strong span { font: inherit; color: inherit; }
+.float .only-phone { display: none; }
+@media (max-width: 760px) {
+  .float { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 10px); width: calc(100% - 20px); gap: 10px; padding: 8px 8px 8px 14px; border-radius: 10px; }
+  .float .only-desk, .float .seats { display: none; }
+  .float .only-phone { display: block; }
+  .float strong { font-size: 15px; }
+  .float span { font-size: 13px; }
+  .float .btn { margin-left: auto; padding: 0 14px; font-size: 15px; }
+}
+
+/* phone tab bar */
+.tabs { display: none; }
+@media (max-width: 760px) {
+  .tabs { position: fixed; z-index: 21; inset: auto 0 0 0; display: grid; grid-template-columns: repeat(6, 1fr); height: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--bg); border-top: 1px solid var(--line); }
+  .tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 44px; color: var(--ink-muted); text-decoration: none; font: 500 13px/1 var(--font-body); }
+  .tabs a[aria-current] { color: var(--ink); }
+  .tabs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tabs a span { display: none; }
+  .tabs a[aria-current] span { display: block; }
+}
+
+/* 2 morning */
+.morning { background: var(--bg); padding: 128px 0 112px; }
+.morning .wrap { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 32px; }
+.morning figure { grid-column: 1 / span 6; margin: 0; align-self: start; position: sticky; top: 48px; overflow: hidden; border-radius: var(--radius); }
+.morning figure img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.morning .text { grid-column: 8 / span 5; }
+.morning h2 { font-size: var(--t-h2); margin: 14px 0 56px; }
+.route { list-style: none; margin: 0; padding: 0 0 0 36px; position: relative; }
+.route::before { content: ""; position: absolute; left: 5px; top: 22px; bottom: 34px; width: 1px; background: var(--line); }
+.route li { position: relative; padding-bottom: 44px; }
+.route { --h: 100%; }
+.route i { position: absolute; left: -31px; top: 22px; width: 1px; height: var(--h); background: var(--ink); transform-origin: top; }
+.route li:last-child { padding-bottom: 0; }
+.route li::before { content: ""; position: absolute; left: -36px; top: 17px; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 6px var(--bg); }
+.route .t { font: 200 44px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.route h3 { font: 500 20px/1.3 var(--font-body); margin-top: 8px; }
+.route p { color: var(--ink-muted); margin-top: 6px; max-width: 40ch; }
+.full { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
+.full h3 { font: 500 20px/1.3 var(--font-body); }
+.full p { color: var(--ink-muted); margin-top: 6px; max-width: 44ch; }
+@media (max-width: 760px) {
+  .morning { padding: 0 0 72px; }
+  .morning .wrap { display: block; padding: 0; }
+  .morning figure { position: static; border-radius: 0; }
+  .morning figure img { aspect-ratio: 4 / 3; }
+  .morning .text { padding: 56px var(--pad) 0; }
+  .morning h2 { margin-bottom: 40px; }
+  .route .t { font-size: 36px; }
+  .route li { padding-bottom: 34px; }
+}
+
+/* 3 other runs */
+.runs { background: var(--field); padding: 112px 0 96px; }
+.runs .head { display: flex; align-items: center; gap: 14px; }
+.runs .label { color: #C3CCE6; }
+.run { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 32px; align-items: end; padding: 44px 0 40px; border-bottom: 1px solid var(--line); }
+.run .when { grid-column: 1 / span 6; font: 200 var(--t-figure)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.run .what { grid-column: 7 / span 4; }
+.run h3 { font-size: var(--t-h3); font-weight: 400; }
+.run p { color: #C3CCE6; margin-top: 8px; }
+.run .go { grid-column: 11 / span 2; justify-self: end; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+.later { margin-top: 40px; color: #C3CCE6; max-width: 76ch; }
+.later a { color: var(--ink); }
+@media (max-width: 760px) {
+  .runs { padding: 72px 0 64px; }
+  .run { display: block; padding: 32px 0 26px; }
+  .run .what { margin-top: 16px; }
+  .run .go { margin-top: 10px; }
+}
+
+/* 4 expanding picture + history */
+.expand { height: 210vh; background: var(--bg); }
+.expand .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.expand img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+@media (prefers-reduced-motion: reduce) { .expand { height: 100vh; } }
+.history { background: var(--frost); color: var(--frost-ink); padding: 112px 0 104px; }
+.history .wrap { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 32px; }
+.history .intro { grid-column: 1 / span 7; }
+.history h2 { font-size: var(--t-h2); }
+.history .intro p { font-size: 20px; color: var(--frost-muted); margin-top: 22px; max-width: 40ch; }
+.idline { grid-column: 9 / span 4; align-self: end; }
+.idline .label { color: var(--frost-muted); display: flex; gap: 10px; align-items: center; }
+.idline .id { font: 300 56px/1.05 var(--font-display); font-variant-numeric: tabular-nums; margin-top: 8px; }
+.idline p { margin-top: 8px; }
+.weeks { grid-column: 1 / -1; margin-top: 72px; }
+.dots { display: flex; justify-content: space-between; list-style: none; margin: 0; padding: 0; }
+.dots li { width: 30px; height: 30px; position: relative; }
+.dots li::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--frost-ink); }
+.dots li.miss::before { background: transparent; box-shadow: inset 0 0 0 1px var(--frost-muted); }
+.dots li.next::before { background: transparent; box-shadow: inset 0 0 0 3px var(--mark); }
+.dots li em { position: absolute; top: 42px; left: 50%; transform: translateX(-50%); font: 500 13px/1.2 var(--font-body); font-style: normal; white-space: nowrap; color: var(--frost-muted); font-variant-numeric: tabular-nums; }
+.dots li:first-child em { left: 0; transform: none; }
+.dots li:last-child em { left: auto; right: 0; transform: none; color: var(--mark); }
+.facts { grid-column: 1 / -1; margin-top: 76px; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 32px; row-gap: 0; border-top: 1px solid var(--frost-line); }
+.facts > div { grid-column: span 4; padding: 22px 0 0; }
+.facts dt, .facts .k { font: 500 14px/1.4 var(--font-body); color: var(--frost-muted); }
+.facts .v { font-size: 20px; line-height: 1.4; margin-top: 4px; }
+.facts .off { color: var(--frost-muted); }
+@media (max-width: 760px) {
+  .expand { height: 170vh; }
+  .history { padding: 72px 0 64px; }
+  .history .wrap { display: block; }
+  .history .intro p { font-size: 18px; margin-top: 16px; }
+  .idline { margin-top: 44px; }
+  .idline .id { font-size: 44px; }
+  .weeks { margin-top: 44px; }
+  .dots li { width: 18px; height: 18px; }
+  .dots li.next::before { box-shadow: inset 0 0 0 2px var(--mark); }
+  .dots li em { top: 28px; }
+  .dots li.mid em { display: none; }
+  .facts { display: block; margin-top: 64px; }
+  .facts > div { padding: 18px 0; border-bottom: 1px solid var(--frost-line); }
+  .facts > div:last-child { border-bottom: 0; padding-bottom: 0; }
+}
+
+/* 5 shop strip */
+.shop { background: var(--surface); padding: 104px 0 88px; }
+.shop .head { display: flex; align-items: center; gap: 14px; }
+.shop h2 { font-size: var(--t-h2); max-width: 20ch; margin-top: 14px; }
+.strip { display: flex; margin-top: 56px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 0 max(var(--pad), calc((100vw - 1280px) / 2 + var(--pad))); scroll-padding-left: var(--pad); }
+.strip::-webkit-scrollbar { display: none; }
+.strip a { flex: none; width: 272px; padding: 4px 28px 8px 24px; border-left: 1px solid var(--line); text-decoration: none; scroll-snap-align: start; transition: background-color .2s; }
+.strip a:hover { background: rgba(243, 245, 250, .06); }
+.strip .n { display: block; font: 500 18px/1.35 var(--font-body); min-height: 2.7em; }
+.strip .price { display: block; font: 200 40px/1.1 var(--font-display); margin-top: 18px; white-space: nowrap; }
+.pickup { margin-top: 48px; color: var(--ink-muted); max-width: 70ch; }
+.pickup b { color: var(--ink); font-weight: 500; }
+@media (max-width: 760px) {
+  .shop { padding: 72px 0 60px; }
+  .strip { margin-top: 36px; }
+  .strip a { width: 216px; padding: 4px 20px 8px 18px; }
+  .strip .price { font-size: 32px; }
+}
+
+/* 6 close */
+.close { background: var(--bg); padding: 128px 0 120px; }
+.close .addr { display: block; font: 200 88px/1.04 var(--font-display); text-decoration: none; margin: 18px 0 44px; max-width: 14ch; }
+.close .addr:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
+.close .row { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+footer { background: var(--bg); border-top: 1px solid var(--line); padding: 36px 0 150px; color: var(--ink-muted); font-size: 14px; }
+footer .wrap { display: flex; gap: 32px; justify-content: space-between; flex-wrap: wrap; }
+footer b { color: var(--ink); font: 400 22px/1 var(--font-display); }
+@media (max-width: 760px) {
+  .close { padding: 80px 0 72px; }
+  .close .addr { font-size: 42px; margin: 14px 0 32px; }
+  footer { padding-bottom: 110px; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="7K нүүр"><b>7K</b><span>Улаанбаатарын гүйгчид</span></a>
+    <ul>
+      <li><a href="#top" aria-current="page">Нүүр</a></li>
+      <li><a href="#kalendar">Календарь</a></li>
+      <li><a href="#hamt-olon">Хамт олон</a></li>
+      <li><a href="#arga-hemjee">Арга хэмжээ</a></li>
+      <li><a href="#delguur">Дэлгүүр</a></li>
+      <li><a href="#profile">Профайл</a></li>
+    </ul>
+    <button class="btn" type="button" data-rsvp>Гүйлтэд бүртгүүлэх</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-label="Дараагийн гүйлт">
+    <img src="/looks/img/2-hero.png" alt="Өвлийн үүрээр Туул голын дагуух цантсан замаар гүйж яваа бүлэг хүн, араас нь авсан зураг" width="1536" height="1024">
+    <div class="wrap hero-words">
+      <p class="label" style="color:var(--ink)">7K — гүйгчдийн хамт олон, гүйлтийн хувцас</p>
+      <h1>Бямба, 09:00.<br>Гол хаалган дээр.</h1>
+      <p class="lead">Долоо хоног бүрийн 7 км. Үндэсний цэцэрлэгт хүрээлэнгийн гол хаалганаас гарна. Үнэгүй.</p>
+      <p class="intent"><a class="link" href="#arga-hemjee">Анх удаа ирэх бол</a><a class="link" href="#delguur">Хувцас үзэх</a></p>
+    </div>
+  </section>
+
+  <section class="morning" id="arga-hemjee">
+    <div class="wrap">
+      <figure><img src="/looks/img/2-laces.png" alt="Цантсан асфальтан дээр гүйлтийн гутлынхаа үдээсийг боож буй гар" width="1536" height="1024" loading="lazy"></figure>
+      <div class="text">
+        <p class="label">Арга хэмжээ · Бямба гарагийн 7 км</p>
+        <h2>Бямбын өглөө ийм дарааллаар өнгөрнө</h2>
+        <ol class="route">
+          <li><i aria-hidden="true"></i><div class="t">08:45</div><h3>Гол хаалган дээр цугларна</h3><p>Зохион байгуулагчид 7K ID-гаа хэлээд ирцээ газар дээр нь бүртгүүлнэ.</p></li>
+          <li><div class="t">09:00</div><h3>Хамтдаа гарна</h3><p data-assumed>Хурдаараа гурван бүлэг болно. Хэн ч ганцаараа хоцрохгүй.</p></li>
+          <li><div class="t">7.00 км</div><h3>Туул голын дагуух замаар</h3><p data-assumed>Хүрээлэнгийн замаар тойроод гол хаалган дээрээ эргэж ирнэ.</p></li>
+          <li><div class="t" data-assumed>09:50</div><h3>Барианы ширээ, халуун цай</h3><p>Ирц тань 7K ID-д бичигдэж, түүхэнд тань үлдэнэ.</p></li>
+        </ol>
+        <div class="full">
+          <h3>60 суудал дүүрвэл</h3>
+          <p>Товч «Хүлээлгийн жагсаалтад орох» болж өөрчлөгдөнө. Суудал суларвал дарааллаараа таных болно.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="runs" id="kalendar">
+    <div class="wrap">
+      <div class="head"><p class="label">Календарь · Бямбаас гадна</p><span class="demo" style="color:#C3CCE6">Жишээ өгөгдөл</span></div>
+      <article class="run">
+        <div class="when">Лхагва, 19:00</div>
+        <div class="what"><h3>Оройн 5 км</h3><p>12-р сарын 2 · Төв цэнгэлдэх хүрээлэн · үнэгүй</p></div>
+        <a class="link go" href="#top">Оройн гүйлтэд бүртгүүлэх</a>
+      </article>
+      <article class="run">
+        <div class="when">12-р сарын 19</div>
+        <div class="what"><h3>Өвлийн 10 км уралдаан</h3><p>Бямба · хураамж <span class="price">35,000₮</span></p></div>
+        <a class="link go" href="#top">Уралдаанд бүртгүүлэх</a>
+      </article>
+      <p class="later" data-assumed>Цаашид Монголд: 2-р сард Цагаан сарын өмнөх 7 км · 5-р сард Улаанбаатар марафон · 8-р сард Хөвсгөлд нар мандахаас жаргах хүртэл 42 ба 100 км · 9-р сард Говийн марафон. <a class="link" href="#kalendar">Календарь нээх</a></p>
+    </div>
+  </section>
+
+  <section class="expand" aria-label="Барианы ширээ">
+    <div class="stick"><img src="/looks/img/2-tea.png" alt="Барианы ширээний дэргэд бээлийтэй гарт уур савссан цаасан аягатай халуун цай" width="1536" height="1024" loading="lazy"></div>
+  </section>
+
+  <section class="history" id="profile">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Ирсэн гүйлт бүр түүхэнд үлдэнэ</h2>
+        <p>Гүйгч бүр 7K ID-тай. Барианы ширээн дээр ирцээ бүртгүүлэх бүрд нэг цэг нэмэгдэнэ.</p>
+      </div>
+      <div class="idline">
+        <p class="label">Профайл <span class="demo">Жишээ өгөгдөл</span></p>
+        <div class="id">7K-0427</div>
+        <p>Номин Б. · 23 ирц · 161 км · 9 долоо хоног тасралтгүй</p>
+      </div>
+      <div class="weeks" aria-label="Сүүлийн 12 бямба гарагийн ирц">
+        <ol class="dots">
+          <li title="9-р сарын 5 — ирсэн"><em>9/5</em></li>
+          <li title="9-р сарын 12 — ирсэн" class="mid"></li>
+          <li title="9-р сарын 19 — ирээгүй" class="miss mid"><em>ирээгүй</em></li>
+          <li title="9-р сарын 26 — ирсэн" class="mid"></li>
+          <li title="10-р сарын 3 — ирсэн" class="mid"></li>
+          <li title="10-р сарын 10 — ирсэн" class="mid"></li>
+          <li title="10-р сарын 17 — ирсэн" class="mid"></li>
+          <li title="10-р сарын 24 — ирсэн" class="mid"></li>
+          <li title="10-р сарын 31 — ирсэн" class="mid"><em>9 долоо хоног тасралтгүй</em></li>
+          <li title="11-р сарын 7 — ирсэн" class="mid"></li>
+          <li title="11-р сарын 14 — ирсэн" class="mid"></li>
+          <li title="11-р сарын 21 — ирсэн" class="mid"></li>
+          <li title="11-р сарын 28 — энэ бямба" class="next"><em>энэ бямба</em></li>
+        </ol>
+      </div>
+      <div class="facts" id="hamt-olon">
+        <div><p class="k">Амжилт</p><p class="v">Анхны 7 км · 10 ирц · Өвлийн гүйгч</p></div>
+        <div><p class="k">Хамт олны сорилт</p><p class="v">Арванхоёрдугаар сард 70 км. <a class="link" href="#hamt-olon">Сорилтод нэгдэх</a></p></div>
+        <div><p class="k">Strava</p><p class="v off">Идэвхгүй — холбогдоогүй. Холбох хүртэл Strava-гийн үзүүлэлт харагдахгүй.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shop" id="delguur">
+    <div class="wrap">
+      <div class="head"><p class="label">Дэлгүүр · 7K хувцас</p></div>
+      <h2>Хүйтэнд гүйдэг хүний хувцас, цамцнаас оймс хүртэл зургаа</h2>
+    </div>
+    <div class="strip" tabindex="0" aria-label="Бараа, үнэ">
+      <a href="#delguur"><span class="n">Гүйлтийн цамц</span><span class="price">89,000₮</span></a>
+      <a href="#delguur"><span class="n">Урт ханцуйтай дулаан цамц</span><span class="price">129,000₮</span></a>
+      <a href="#delguur"><span class="n">Салхины хүрэм</span><span class="price">259,000₮</span></a>
+      <a href="#delguur"><span class="n">Өвлийн өмд</span><span class="price">149,000₮</span></a>
+      <a href="#delguur"><span class="n">Малгай</span><span class="price">49,000₮</span></a>
+      <a href="#delguur"><span class="n">Оймс</span><span class="price">25,000₮</span></a>
+    </div>
+    <div class="wrap">
+      <p class="pickup"><b>Авах цэг:</b> Хан-Уул дүүрэг, 11-р хороо, Зайсангийн гудамж. Даваа–Бямба 11:00–20:00. Утас <a class="link" href="tel:77072026">7707-2026</a></p>
+    </div>
+  </section>
+
+  <section class="close">
+    <div class="wrap">
+      <p class="label">Бямба, 11-р сарын 28 · 09:00 · үнэгүй</p>
+      <a class="addr" href="https://www.google.com/maps/search/?api=1&query=%D2%AE%D0%BD%D0%B4%D1%8D%D1%81%D0%BD%D0%B8%D0%B9+%D1%86%D1%8D%D1%86%D1%8D%D1%80%D0%BB%D1%8D%D0%B3%D1%82+%D1%85%D2%AF%D1%80%D1%8D%D1%8D%D0%BB%D1%8D%D0%BD" target="_blank" rel="noopener"><span>Үндэсний цэцэрлэгт хүрээлэн, гол хаалга</span></a>
+      <div class="row">
+        <button class="btn" type="button" data-rsvp>Гүйлтэд бүртгүүлэх</button>
+        <span class="label" data-seats-note>60 суудлаас 13 нь үлдсэн</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>7K</b>
+    <span>Жишээ өгөгдөл: энэ хуудсан дээрх гүйгч, ирц, суудлын тоо бүгд жишээ.</span>
+    <span>Зайсангийн гудамж, Хан-Уул · 7707-2026</span>
+  </div>
+</footer>
+
+<div class="float" role="region" aria-label="Дараагийн гүйлтэд бүртгүүлэх">
+  <div class="when">
+    <strong><span class="only-desk">Бямба, 11-р сарын 28 · 09:00</span><span class="only-phone">Бямба · 09:00</span></strong>
+    <span class="only-desk">Үндэсний цэцэрлэгт хүрээлэнгийн гол хаалга · 7 км</span>
+    <span class="only-phone" data-short data-assumed>13 суудал үлдсэн</span>
+  </div>
+  <div class="seats">
+    <strong data-seats data-assumed>13 суудал үлдсэн</strong>
+    <span>60-аас · үнэгүй <span class="demo">Жишээ өгөгдөл</span></span>
+  </div>
+  <button class="btn" type="button" data-rsvp data-main>Гүйлтэд бүртгүүлэх</button>
+</div>
+
+<nav class="tabs" aria-label="Хэсгүүд">
+  <a href="#top" aria-current="page" aria-label="Нүүр"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Нүүр</span></a>
+  <a href="#kalendar" aria-label="Календарь"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Календарь</span></a>
+  <a href="#hamt-olon" aria-label="Хамт олон"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Хамт олон</span></a>
+  <a href="#arga-hemjee" aria-label="Арга хэмжээ"><svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg><span>Арга хэмжээ</span></a>
+  <a href="#delguur" aria-label="Дэлгүүр"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span>Дэлгүүр</span></a>
+  <a href="#profile" aria-label="Профайл"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Профайл</span></a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script>
+(function () {
+  // бүртгүүлэх / цуцлах — жишээ төлөв
+  var joined = false, left = 13;
+  var btns = document.querySelectorAll('[data-rsvp]');
+  var seats = document.querySelector('[data-seats]');
+  var short = document.querySelector('[data-short]');
+  var note = document.querySelector('[data-seats-note]');
+  function paint() {
+    var n = joined ? left - 1 : left;
+    btns.forEach(function (b) {
+      b.textContent = joined ? 'Бүртгэл цуцлах' : 'Гүйлтэд бүртгүүлэх';
+      b.classList.toggle('btn-quiet', joined);
+      b.setAttribute('aria-pressed', joined);
+    });
+    seats.textContent = joined ? 'Та бүртгүүллээ' : n + ' суудал үлдсэн';
+    short.textContent = joined ? 'Та бүртгүүллээ' : n + ' суудал үлдсэн';
+    note.textContent = joined ? 'Бямбад 08:45-д гол хаалган дээр уулзъя' : '60 суудлаас ' + n + ' нь үлдсэн';
+  }
+  btns.forEach(function (b) { b.addEventListener('click', function () { joined = !joined; paint(); }); });
+
+  if (!window.gsap) return;
+  gsap.registerPlugin(ScrollTrigger);
+  var mm = gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference)', function () {
+    // нүүр: зураг ойроос холдон тогтоно, гарчиг бүдгээс тодорно
+    gsap.from('.hero img', { scale: 1.14, duration: 2.8, ease: 'power2.out' });
+    gsap.from('.hero h1', { filter: 'blur(18px)', opacity: 0, duration: 2, delay: .25, ease: 'power2.out' });
+    gsap.from('.hero .label, .hero .lead, .hero .intent', { opacity: 0, duration: 1.4, delay: 1.1, stagger: .15 });
+    gsap.from('.float', { yPercent: 140, duration: 1, delay: 1.5, ease: 'power3.out' });
+    // дараагийн хэсэг зургийг дарж ирэхэд зураг үл ялиг холдоно
+    gsap.to('.hero img', { yPercent: -6, ease: 'none', scrollTrigger: { trigger: '.morning', start: 'top bottom', end: 'top top', scrub: true } });
+    // өглөөний зам: шугам гүйлгэхийн хэрээр зурагдана
+    document.querySelector('.route').style.setProperty('--h', (document.querySelector('.route').offsetHeight - 56) + 'px');
+    gsap.fromTo('.route i', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.route', start: 'top 70%', end: 'bottom 60%', scrub: true } });
+    gsap.fromTo('.morning figure img', { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.morning', start: 'top bottom', end: 'bottom top', scrub: true } });
+    // барианы ширээний зураг жижиг хүрээнээс бүтэн дэлгэц болтлоо тэлнэ
+    var phone = window.matchMedia('(max-width: 760px)').matches;
+    gsap.fromTo('.expand img',
+      { clipPath: phone ? 'inset(24% 9% 24% 9% round 8px)' : 'inset(20% 26% 20% 26% round 8px)', scale: 1.18 },
+      { clipPath: 'inset(0% 0% 0% 0% round 0px)', scale: 1, ease: 'none', scrollTrigger: { trigger: '.expand', start: 'top top', end: 'bottom bottom', scrub: true } });
+  });
+})();
+</script>
+</body>
+</html>
