@@ -1,0 +1,72 @@
+/* 7K — design tokens. Every page styles only through these. See DESIGN.md. */
+:root {
+  /* ground: the7k.club's near-black, white and grey; dawn blue and one orange */
+  --bg: #101415;
+  --surface: #171C1E;
+  --surface-2: #1F2527;
+  --ink: #F7F7F7;
+  --ink-muted: #A7AEB0;
+  --line: rgba(247, 247, 247, .16);
+  --accent: #F05A28;
+  --accent-hover: #FF7140;
+  --accent-ink: #101415;
+  --disabled: #5C6466;
+
+  /* fields */
+  --field: #1B3585;            /* brand blue band */
+  --field-ink: #F7F7F7;
+  --field-muted: #C5CEEA;
+  --frost: #F7F7F7;            /* light band */
+  --frost-ink: #101415;
+  --frost-muted: #5A6163;
+  --frost-line: rgba(16, 20, 21, .16);
+  --paper: #F3F0EA;            /* warm off-white: tickets, invites */
+  --mark: #1D398D;             /* brand blue as a mark: rings, links on light */
+  --ok: #3E9B6B;
+  --danger: #E74E4D;
+
+  /* invite themes (events) — ground / ink / pop */
+  --theme-dawn-bg: #1B3585;  --theme-dawn-ink: #F7F7F7;  --theme-dawn-pop: #F05A28;
+  --theme-ember-bg: #F05A28; --theme-ember-ink: #101415; --theme-ember-pop: #F7F7F7;
+  --theme-snow-bg: #F3F0EA;  --theme-snow-ink: #101415;  --theme-snow-pop: #1D398D;
+  --theme-night-bg: #101415; --theme-night-ink: #F7F7F7; --theme-night-pop: #F05A28;
+
+  /* type */
+  --font-display: "Geologica", system-ui, sans-serif;   /* thin, big: times, numbers, titles */
+  --font-body: "Commissioner", system-ui, sans-serif;
+  --font-serif: "Literata", Georgia, serif;             /* italic editorial accents */
+  --font-mono: "JetBrains Mono", ui-monospace, monospace; /* labels, ids, coordinates */
+  --t-display: 104px;
+  --t-figure: 84px;
+  --t-h1: 72px;
+  --t-h2: 54px;
+  --t-h3: 26px;
+  --t-lead: 20px;
+  --t-price: 40px;
+  --t-body: 17px;
+  --t-small: 14px;
+  --t-label: 13px;
+
+  /* space */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
+  --pad: 48px;
+  --wrap: 1280px;
+  --nav-h: 84px;
+  --tab-h: 0px;
+  --control-h: 48px;
+
+  /* shape */
+  --radius: 8px;
+  --radius-float: 12px;
+  --radius-chip: 4px;
+  --radius-card: 20px;         /* invites and tickets only */
+  --shadow-float: 0 14px 44px rgba(0, 0, 0, .42);
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+@media (max-width: 760px) {
+  :root {
+    --t-display: 40px; --t-figure: 44px; --t-h1: 40px; --t-h2: 32px; --t-h3: 22px; --t-lead: 18px; --t-price: 28px;
+    --pad: 20px; --nav-h: 64px; --tab-h: 60px;
+  }
+}

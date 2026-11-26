@@ -1,6 +1,7 @@
 import {createHash, randomBytes} from "node:crypto";
 import {db}                      from "./db";
-import type {User}               from "./types";
+import {clubIdOf}                from "./club";
+import type {Role, User}         from "./types";
 import {
   deleteCookie, getCookie, getRequestHeader, getRequestUrl, setCookie,
 } from "@tanstack/react-start/server";
@@ -14,8 +15,15 @@ import {
 const COOKIE = "session";
 const DAYS   = 30;
 
-export interface UserRow extends User {
-  password_hash: string;
+export interface UserRow {
+  id            : number;
+  email         : string;
+  name          : string;
+  role          : Role;
+  password_hash : string;
+  club_no       : number;
+  is_demo       : boolean;
+  created_at    : Date;
 }
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -25,8 +33,8 @@ const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const https = () => (getRequestHeader("x-forwarded-proto")
   ?? getRequestUrl().protocol.replace(":", "")) === "https";
 
-export const shown = ({id, email, name, role}: UserRow): User =>
-  ({id, email, name, role});
+export const shown = ({id, email, name, role, club_no}: UserRow): User =>
+  ({id, email, name, role, clubId: clubIdOf(club_no)});
 
 export async function startSession(userId: number): Promise<void> {
   const token   = randomBytes(32).toString("base64url");

@@ -1,5 +1,6 @@
 import {createContext, useContext, type ReactNode} from "react";
 import {useQuery, useQueryClient} from "@tanstack/react-query";
+import {useNavigate} from "@tanstack/react-router";
 import * as api from "../server/auth";
 import type {User} from "../server/types";
 
@@ -44,4 +45,16 @@ export function useAuth(): Auth {
   const auth = useContext(AuthContext);
   if (!auth) throw new Error("useAuth outside AuthProvider");
   return auth;
+}
+
+/** For an action that needs an account: `if (!gate()) return;` sends a guest
+ *  to sign in and brings them back to the page they were on. */
+export function useLoginGate(): () => boolean {
+  const {user}   = useAuth();
+  const navigate = useNavigate();
+  return () => {
+    if (user) return true;
+    void navigate({to: "/login", search: {next: window.location.pathname + window.location.search}});
+    return false;
+  };
 }

@@ -1,0 +1,616 @@
+import {z}                                   from "zod";
+import {useEffect, useRef, useState, type FormEvent} from "react";
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {Link, createFileRoute}               from "@tanstack/react-router";
+import {
+  addComment, cancelRsvp, checkIn, getEvent, rsvp, toggleReaction,
+} from "../server/events";
+import {Confirm, DemoChip, toast, toastError} from "../components/ui";
+import {Avatar, AvatarStack}                 from "../components/Avatar";
+import {burst}                               from "../components/Confetti";
+import {useAuth, useLoginGate}               from "../lib/auth";
+import {dayMonth, fee, fullDay, mapLink, mnt, time} from "../lib/format";
+import type {EventDetail, EventGuest, EventItem} from "../server/types";
+
+const Search = z.object({guests: z.enum(["all"]).optional()});
+
+export const Route = createFileRoute("/events/$eventId")({
+  validateSearch: (s: Record<string, unknown>): {guests?: "all"} => {
+    const r = Search.safeParse(s);
+    return r.success ? r.data : {};
+  },
+  component: InvitePage,
+});
+
+type Answer = "going" | "maybe" | "declined";
+type Emoji  = Parameters<typeof toggleReaction>[0]["data"]["emoji"];
+
+const KIND_LABEL: Record<EventItem["kind"], string> = {
+  weekly: "Долоо хоног бүр",
+  race  : "Уралдаан",
+  social: "Уулзалт",
+};
+const HOUR = 60 * 60 * 1000;
+const GUESTS_SHOWN = 12;
+
+/** «1-д», «3-т» — the place in a line. */
+function nth(n: number): string {
+  const tens = n % 100, last = n % 10;
+  const t = last === 0 ? tens === 10 : [2, 3, 4].includes(last);
+  return `${n}-${t ? "т" : "д"}`;
+}
+const km = (n: number): string => `${Number.isInteger(n) ? n : n.toFixed(1)} км`;
+
+/** The title with its last long word in the serif accent. */
+function Title({text}: {text: string}) {
+  const words = text.split(" ");
+  let at = -1;
+  words.forEach((w, i) => { if (/^\p{L}{4,}$/u.test(w)) at = i; });
+  if (at < 0) return <>{text}</>;
+  return <>{words.slice(0, at).join(" ")}{at > 0 ? " " : ""}<i className="serif">{words[at]}</i>{at < words.length - 1 ? " " : ""}{words.slice(at + 1).join(" ")}</>;
+}
+
+// ── calendar file, built in the browser ─────────────────────────────
+function icsStamp(d: Date): string {
+  return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+function icsText(s: string): string {
+  return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+function downloadIcs(e: EventItem): void {
+  const start = new Date(e.startsAt);
+  const end   = new Date(start.getTime() + 2 * HOUR);
+  const url   = `${window.location.origin}/events/${e.id}`;
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//7K Running Club//Events//MN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:7k-event-${e.id}@${window.location.host}`,
+    `DTSTAMP:${icsStamp(new Date())}`,
+    `DTSTART:${icsStamp(start)}`,
+    `DTEND:${icsStamp(end)}`,
+    `SUMMARY:${icsText(`7K · ${e.title}`)}`,
+    `LOCATION:${icsText(e.place)}`,
+    `DESCRIPTION:${icsText(`${km(e.distanceKm)} · ${fee(e.feeMnt)}\n${e.description}\n${url}`)}`,
+    `URL:${url}`,
+    "BEGIN:VALARM", "TRIGGER:-PT2H", "ACTION:DISPLAY", `DESCRIPTION:${icsText(e.title)}`, "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR",
+  ];
+  const blob = new Blob([lines.join("\r\n") + "\r\n"], {type: "text/calendar;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `7k-${e.id}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function share(e: EventItem): Promise<void> {
+  const url  = `${window.location.origin}/events/${e.id}`;
+  const text = `${e.title} · ${fullDay(e.startsAt)}, ${time(e.startsAt)} · ${e.place}`;
+  if (navigator.share) {
+    try {
+      await navigator.share({title: `7K · ${e.title}`, text, url});
+      return;
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    toast("Урилгын холбоосыг хууллаа");
+  } catch {
+    toast("Холбоосыг хуулж чадсангүй. Хаягийн мөрөөс хуулна уу.", "error");
+  }
+}
+
+// ── the page ─────────────────────────────────────────────────────────
+function InvitePage() {
+  const {eventId} = Route.useParams();
+  const id = Number(eventId);
+  const ok = Number.isInteger(id) && id > 0;
+  const q = useQuery({
+    queryKey: ["event", id],
+    queryFn : () => getEvent({data: {id}}),
+    enabled : ok,
+    retry   : false,
+  });
+
+  if (ok && q.isPending) {
+    return (
+      <main className="page">
+        <div className="wrap ev-invite">
+          <div className="ev-ghost ev-ghost--poster"><p className="skeleton">Ачааллаж байна…</p></div>
+          <div className="ev-side" aria-busy="true" />
+        </div>
+      </main>
+    );
+  }
+  if (!ok || q.isError || !q.data) {
+    return (
+      <main className="page">
+        <div className="wrap page-head">
+          <p className="label">Арга хэмжээ</p>
+          <h1>Урилга <i className="serif">олдсонгүй</i></h1>
+          <p className="lead">Энэ арга хэмжээ цуцлагдсан эсвэл холбоос буруу байж магадгүй.</p>
+          <p className="ev-notfound"><Link className="btn btn-quiet" to="/events">Бүх арга хэмжээг харах</Link></p>
+        </div>
+      </main>
+    );
+  }
+  return <Invite ev={q.data} />;
+}
+
+function Invite({ev}: {ev: EventDetail}) {
+  const {user}  = useAuth();
+  const gate    = useLoginGate();
+  const cache   = useQueryClient();
+  const id      = ev.id;
+  const my      = ev.my;
+  const status  = my?.status ?? null;
+  const past    = Date.now() - new Date(ev.startsAt).getTime() > 4 * HOUR;
+  const mainRef = useRef<HTMLButtonElement>(null);
+  const [asking, setAsking] = useState<null | {to: Answer | "cancel"}>(null);
+
+  const refresh = () => Promise.all([
+    cache.invalidateQueries({queryKey: ["events"]}),
+    cache.invalidateQueries({queryKey: ["event", id]}),
+    cache.invalidateQueries({queryKey: ["profile"]}),
+  ]);
+  const merge = (item: EventItem) =>
+    cache.setQueryData<EventDetail>(["event", id], (old) => (old ? {...old, ...item} : old));
+
+  const answer = useMutation({
+    mutationFn: (to: Answer) => rsvp({data: {eventId: id, status: to}}),
+    onSuccess : (item) => {
+      merge(item);
+      const s = item.my?.status;
+      if (s === "going") {
+        burst(mainRef.current);
+        toast("Бүртгүүллээ. Гүйлтээр уулзъя!");
+      } else if (s === "waitlist") {
+        toast(item.my?.waitlistPosition
+          ? `Хүлээлгийн жагсаалтын ${nth(item.my.waitlistPosition)} орлоо`
+          : "Хүлээлгийн жагсаалтад орлоо");
+      } else if (s === "maybe") {
+        toast("Магадгүй гэж хариуллаа");
+      } else if (s === "declined") {
+        toast("Ойлголоо. Дараагийн гүйлтээр уулзъя");
+      }
+      void refresh();
+    },
+    onError: toastError,
+  });
+
+  const cancel = useMutation({
+    mutationFn: () => cancelRsvp({data: {eventId: id}}),
+    onSuccess : (item) => { merge(item); toast("Бүртгэлийг цуцаллаа"); void refresh(); },
+    onError   : toastError,
+  });
+
+  const busy = answer.isPending || cancel.isPending;
+
+  const choose = (to: Answer) => {
+    if (!gate()) return;
+    if (to === "going" && (status === "going" || status === "waitlist")) return;
+    if (to === status) return;
+    if ((status === "going" || status === "waitlist") && to !== "going") {
+      setAsking({to});
+      return;
+    }
+    answer.mutate(to);
+  };
+
+  const full = ev.seatsLeft === 0;
+  const mainBig =
+    status === "going" ? "Та бүртгүүлсэн"
+    : status === "waitlist" ? (my?.waitlistPosition ? `Жагсаалтын ${nth(my.waitlistPosition)}` : "Жагсаалтад")
+    : full ? "Хүлээлгийн жагсаалтад орох" : "Гүйлтэд бүртгүүлэх";
+  const mainSmall = status === "waitlist" ? "Хүлээлгийн жагсаалт" : "Ирнэ";
+
+  return (
+    <main className="page">
+      <div className="wrap">
+        <Link className="label ev-back" to="/events">← Бүх арга хэмжээ</Link>
+      </div>
+      <div className="wrap ev-invite">
+        <Poster ev={ev} />
+
+        <div className="ev-side">
+          {past ? (
+            <section className="ev-block ev-past">
+              <p className="label">Өнгөрсөн</p>
+              <h2>Энэ гүйлт болж <i className="serif">өнгөрсөн</i></h2>
+              <p className="muted">{fullDay(ev.startsAt)}, {time(ev.startsAt)}-д {ev.goingCount} хүн бүртгүүлсэн байлаа. Дараагийн гүйлтүүд <Link className="link" to="/events">арга хэмжээний хуудсанд</Link>.</p>
+              {my?.checkedIn && <Stamp eventId={id} who={user?.clubId ?? ""} />}
+            </section>
+          ) : (
+            <>
+              <section className="ev-block" aria-labelledby="ev-rsvp-h">
+                <p className="label">Хариу</p>
+                <h2 id="ev-rsvp-h">Та <i className="serif">ирэх</i> үү?</h2>
+                <div className="ev-choices" role="group" aria-label="Ирэх эсэх">
+                  <button ref={mainRef} type="button" className="ev-choice ev-choice--main"
+                    aria-pressed={status === "going" || status === "waitlist"}
+                    disabled={busy} onClick={() => choose("going")}>
+                    <span className="ev-choice-emoji" aria-hidden="true">🏃</span>
+                    <span className="ev-choice-small">{mainSmall}</span>
+                    <span className="ev-choice-word">{mainBig}</span>
+                  </button>
+                  <button type="button" className="ev-choice" aria-pressed={status === "maybe"}
+                    disabled={busy} onClick={() => choose("maybe")}>
+                    <span className="ev-choice-emoji" aria-hidden="true">🤔</span>
+                    <span className="ev-choice-word">Магадгүй</span>
+                  </button>
+                  <button type="button" className="ev-choice" aria-pressed={status === "declined"}
+                    disabled={busy} onClick={() => choose("declined")}>
+                    <span className="ev-choice-emoji" aria-hidden="true">🥲</span>
+                    <span className="ev-choice-word">Чадахгүй</span>
+                  </button>
+                </div>
+                {!user && <p className="muted ev-note">Хариулахын тулд нэвтэрнэ. 7K ID тань ирцийг тань бүртгэнэ.</p>}
+                {ev.feeMnt > 0 && (
+                  <p className="ev-note">Хураамж <b className="price">{mnt(ev.feeMnt)}</b> — гүйлтийн өдөр газар дээр нь бэлнээр эсвэл картаар төлнө. Онлайнаар төлөх шаардлагагүй.</p>
+                )}
+              </section>
+
+              {status === "going" && user && (
+                <Ticket ev={ev} name={user.name} clubId={user.clubId} busy={busy}
+                  onCancel={() => setAsking({to: "cancel"})} />
+              )}
+
+              {status === "waitlist" && (
+                <section className="ev-block ev-wait">
+                  <p className="ev-wait-no">{my?.waitlistPosition ?? "—"}</p>
+                  <div>
+                    <p className="ev-wait-title">
+                      {my?.waitlistPosition ? `Хүлээлгийн жагсаалтын ${nth(my.waitlistPosition)}` : "Хүлээлгийн жагсаалтад"}
+                    </p>
+                    <p className="muted">Суудал дүүрсэн. Бүртгүүлсэн хүн цуцлахад дарааллын эхний хүн автоматаар «Ирнэ» болно — тэр үед тасалбар тань энд гарч ирнэ.</p>
+                    <button type="button" className="btn btn-quiet btn-small ev-wait-cancel" disabled={busy}
+                      onClick={() => setAsking({to: "cancel"})}>Бүртгэл цуцлах</button>
+                  </div>
+                </section>
+              )}
+
+              {ev.checkinOpen && !my?.checkedIn && <CheckIn ev={ev} />}
+              {my?.checkedIn && status !== "going" && <Stamp eventId={id} who={user?.clubId ?? ""} solo />}
+            </>
+          )}
+
+          <div className="ev-actions">
+            <button type="button" className="btn btn-quiet" onClick={() => void share(ev)}>Урилга хуваалцах</button>
+            {!past && <button type="button" className="btn btn-quiet" onClick={() => downloadIcs(ev)}>Календарьт нэмэх</button>}
+          </div>
+
+          <Guests ev={ev} />
+          <Reactions ev={ev} />
+          <Messages ev={ev} />
+        </div>
+      </div>
+
+      {asking && (
+        <Confirm
+          title={asking.to === "cancel" ? "Бүртгэлээ цуцлах уу?" : "Суудлаасаа татгалзах уу?"}
+          body={status === "waitlist"
+            ? "Хүлээлгийн жагсаалт дахь байраа алдана. Дахин бүртгүүлбэл жагсаалтын төгсгөлд орно."
+            : "Таны суудал хүлээлгийн жагсаалтын эхний хүнд шилжинэ."}
+          yes={asking.to === "cancel" ? "Бүртгэл цуцлах" : asking.to === "maybe" ? "Магадгүй гэж хариулах" : "Чадахгүй гэж хариулах"}
+          no="Үлдэх"
+          onNo={() => setAsking(null)}
+          onYes={() => {
+            const to = asking.to;
+            setAsking(null);
+            if (to === "cancel") cancel.mutate();
+            else answer.mutate(to);
+          }}
+        />
+      )}
+    </main>
+  );
+}
+
+// ── the poster ───────────────────────────────────────────────────────
+function Poster({ev}: {ev: EventDetail}) {
+  const seats =
+    ev.seatsLeft == null ? "Суудал хязгааргүй"
+    : ev.seatsLeft === 0 ? "Дүүрсэн — хүлээлгийн жагсаалт нээлттэй"
+    : `${ev.seatsLeft} суудал үлдсэн`;
+  return (
+    <article className="ev-poster" data-theme={ev.theme}>
+      <span className="ev-sticker" aria-hidden="true">{ev.sticker}</span>
+      <p className="label">7K · {KIND_LABEL[ev.kind]}</p>
+      <h1 className="ev-poster-title"><Title text={ev.title} /></h1>
+      <time className="ev-poster-time" dateTime={ev.startsAt}>{time(ev.startsAt)}</time>
+      <p className="ev-poster-day">{fullDay(ev.startsAt)}</p>
+      <dl className="ev-facts">
+        <div className="ev-facts-wide">
+          <dt className="label">Хаана</dt>
+          <dd><a className="link" href={mapLink(ev.mapQuery || ev.place)} target="_blank" rel="noopener">{ev.place}</a></dd>
+        </div>
+        <div><dt className="label">Зай</dt><dd>{km(ev.distanceKm)}</dd></div>
+        <div><dt className="label">Хураамж</dt><dd>{ev.feeMnt > 0 ? <span className="price">{mnt(ev.feeMnt)}</span> : "үнэгүй"}</dd></div>
+        <div className="ev-facts-wide">
+          <dt className="label">Суудал</dt>
+          <dd>{seats}{ev.isDemo && <> <DemoChip /></>}</dd>
+        </div>
+      </dl>
+      {ev.description && <p className="ev-poster-text">{ev.description}</p>}
+    </article>
+  );
+}
+
+// ── the ticket (going) ───────────────────────────────────────────────
+function Ticket({ev, name, clubId, busy, onCancel}: {
+  ev: EventDetail; name: string; clubId: string; busy: boolean; onCancel: () => void;
+}) {
+  const meet = new Date(new Date(ev.startsAt).getTime() - 15 * 60 * 1000);
+  return (
+    <section className="ev-ticket" aria-label="Таны тасалбар">
+      <div className="ev-ticket-main">
+        <p className="label">7K · Тасалбар</p>
+        <p className="ev-ticket-title">{ev.title}</p>
+        <p className="ev-ticket-when">{fullDay(ev.startsAt)} · {time(ev.startsAt)}</p>
+        <p className="ev-ticket-meet">{time(meet)}-д {ev.place} дээр уулзъя. 7K ID-гаа барианы ширээнд хэлээрэй.</p>
+        <button type="button" className="btn btn-quiet btn-small" disabled={busy} onClick={onCancel}>Бүртгэл цуцлах</button>
+      </div>
+      <div className="ev-ticket-perf" aria-hidden="true" />
+      <div className="ev-ticket-stub">
+        <p className="label">Гүйгч</p>
+        <p className="ev-ticket-id">{clubId}</p>
+        <p className="ev-ticket-name">{name}</p>
+        {ev.my?.checkedIn && <Stamp eventId={ev.id} who={clubId} />}
+      </div>
+    </section>
+  );
+}
+
+// ── the checked-in stamp: confetti the first time it is seen ────────
+function Stamp({eventId, who, solo = false}: {eventId: number; who: string; solo?: boolean}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const key = `7k-stamp-${eventId}-${who}`;
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1");
+    } catch { /* private mode: celebrate anyway */ }
+    burst(ref.current);
+  }, [eventId, who]);
+  return (
+    <div ref={ref} className={`ev-stamp${solo ? " ev-stamp--solo" : ""}`} role="status">
+      <span>Ирц</span>
+      <b>бүртгэгдлээ</b>
+    </div>
+  );
+}
+
+// ── on-site check-in ─────────────────────────────────────────────────
+function CheckIn({ev}: {ev: EventDetail}) {
+  const gate  = useLoginGate();
+  const cache = useQueryClient();
+  const [digits, setDigits] = useState(["", "", "", ""]);
+  const boxes = useRef<(HTMLInputElement | null)[]>([]);
+  const code  = digits.join("");
+
+  const send = useMutation({
+    mutationFn: () => checkIn({data: {eventId: ev.id, code}}),
+    onSuccess : (item) => {
+      cache.setQueryData<EventDetail>(["event", ev.id], (old) => (old ? {...old, ...item} : old));
+      toast("Ирц бүртгэгдлээ. Сайн гүйлээ!");
+      void Promise.all([
+        cache.invalidateQueries({queryKey: ["events"]}),
+        cache.invalidateQueries({queryKey: ["event", ev.id]}),
+        cache.invalidateQueries({queryKey: ["profile"]}),
+      ]);
+    },
+    onError: (e) => {
+      toastError(e);
+      setDigits(["", "", "", ""]);
+      boxes.current[0]?.focus();
+    },
+  });
+
+  const put = (from: number, text: string) => {
+    const got = text.replace(/\D/g, "").slice(0, 4 - from).split("");
+    if (!got.length) return;
+    const next = [...digits];
+    got.forEach((d, k) => { next[from + k] = d; });
+    setDigits(next);
+    const to = Math.min(from + got.length, 3);
+    boxes.current[to]?.focus();
+    boxes.current[to]?.select();
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!gate()) return;
+    if (code.length < 4) {
+      toast("Дөрвөн оронтой кодоо бүтэн оруулна уу", "error");
+      return;
+    }
+    send.mutate();
+  };
+
+  return (
+    <section className="ev-block ev-checkin" aria-labelledby="ev-checkin-h">
+      <p className="label">Газар дээр нь</p>
+      <h2 id="ev-checkin-h">Ирцээ <i className="serif">бүртгүүлэх</i></h2>
+      <p className="muted">Барианы ширээний зохион байгуулагч 4 оронтой код хэлнэ. Кодоо оруулаад ирцээ бүртгүүлээрэй — ирсэн гүйлт тань профайлд үлдэнэ.</p>
+      <form className="ev-code-form" onSubmit={submit}>
+        <div className="ev-code" role="group" aria-label="Ирцийн код">
+          {digits.map((d, i) => (
+            <input key={i} ref={(el) => { boxes.current[i] = el; }}
+              className="ev-code-box" value={d} inputMode="numeric" pattern="[0-9]*"
+              autoComplete={i === 0 ? "one-time-code" : "off"} aria-label={`${i + 1}-р орон`}
+              disabled={send.isPending}
+              onFocus={(e) => e.currentTarget.select()}
+              onPaste={(e) => { e.preventDefault(); put(i, e.clipboardData.getData("text")); }}
+              onChange={(e) => {
+                const raw = e.currentTarget.value.replace(/\D/g, "");
+                if (!raw) {
+                  const next = [...digits]; next[i] = ""; setDigits(next);
+                  return;
+                }
+                put(i, raw.length > 1 && d && raw.startsWith(d) && raw.length === 2 ? raw.slice(1) : raw);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Backspace" && !digits[i] && i > 0) {
+                  e.preventDefault();
+                  const next = [...digits]; next[i - 1] = ""; setDigits(next);
+                  boxes.current[i - 1]?.focus();
+                } else if (e.key === "ArrowLeft" && i > 0) {
+                  e.preventDefault(); boxes.current[i - 1]?.focus();
+                } else if (e.key === "ArrowRight" && i < 3) {
+                  e.preventDefault(); boxes.current[i + 1]?.focus();
+                }
+              }} />
+          ))}
+        </div>
+        <button type="submit" className="btn ev-code-go" disabled={send.isPending || code.length < 4}>Ирц бүртгүүлэх</button>
+      </form>
+    </section>
+  );
+}
+
+// ── who is coming ────────────────────────────────────────────────────
+function Guests({ev}: {ev: EventDetail}) {
+  const {guests: all} = Route.useSearch();
+  const groups: {title: string; rows: EventGuest[]}[] = [
+    {title: "Ирнэ", rows: ev.guests.filter((g) => g.status === "going")},
+    {title: "Магадгүй", rows: ev.guests.filter((g) => g.status === "maybe")},
+    {title: "Хүлээлгийн жагсаалт", rows: ev.guests.filter((g) => g.status === "waitlist")},
+  ].filter((g) => g.rows.length > 0);
+  const going = groups[0]?.title === "Ирнэ" ? groups[0].rows : [];
+  const cut   = !all && groups.some((g) => g.rows.length > GUESTS_SHOWN);
+  const total = ev.guests.length;
+
+  return (
+    <section className="ev-block" aria-labelledby="ev-guests-h">
+      <div className="ev-block-head">
+        <h2 id="ev-guests-h">Хэн <i className="serif">ирэх</i> вэ</h2>
+        {ev.isDemo && <DemoChip />}
+      </div>
+      <p className="ev-counts">
+        {going.length > 0 && <AvatarStack names={going.map((g) => g.name)} total={ev.goingCount} />}
+        <span>
+          {ev.goingCount} ирнэ
+          {ev.maybeCount > 0 && ` · ${ev.maybeCount} магадгүй`}
+          {ev.waitlistCount > 0 && ` · ${ev.waitlistCount} хүлээж байна`}
+        </span>
+      </p>
+      {total === 0 ? (
+        <p className="empty">Хараахан хэн ч хариулаагүй. Эхнийх нь болоорой.</p>
+      ) : (
+        <>
+          {groups.map((g) => (
+            <div key={g.title} className="ev-group">
+              <p className="label">{g.title} · {g.rows.length}</p>
+              <ul className="ev-guests">
+                {(all ? g.rows : g.rows.slice(0, GUESTS_SHOWN)).map((r, i) => (
+                  <li key={`${r.clubId}-${i}`} className="ev-guest">
+                    <Avatar name={r.name} />
+                    <span className="ev-guest-who">
+                      <span className="ev-guest-name">{r.name}</span>
+                      <span className="ev-guest-id">{r.clubId}{r.checkedIn && " · ирсэн"}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {cut && (
+            <Link className="link ev-more" to="/events/$eventId" params={{eventId: String(ev.id)}}
+              search={{guests: "all"}} resetScroll={false} replace>Бүгдийг харах ({total})</Link>
+          )}
+          {all && total > GUESTS_SHOWN && (
+            <Link className="link ev-more" to="/events/$eventId" params={{eventId: String(ev.id)}}
+              search={{}} resetScroll={false} replace>Цөөнийг харуулах</Link>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+// ── reactions ────────────────────────────────────────────────────────
+function Reactions({ev}: {ev: EventDetail}) {
+  const gate  = useLoginGate();
+  const cache = useQueryClient();
+  const react = useMutation({
+    mutationFn: (emoji: string) =>
+      toggleReaction({data: {eventId: ev.id, emoji: emoji as Emoji}}),
+    onSuccess : (reactions) => {
+      cache.setQueryData<EventDetail>(["event", ev.id], (old) => (old ? {...old, reactions} : old));
+      void cache.invalidateQueries({queryKey: ["event", ev.id]});
+    },
+    onError: toastError,
+  });
+  return (
+    <section className="ev-block ev-block--tight" aria-label="Сэтгэгдэл">
+      <div className="ev-reactions">
+        {ev.reactions.map((r) => (
+          <button key={r.emoji} type="button" className="ev-reaction" aria-pressed={r.mine}
+            aria-label={`${r.emoji} ${r.count}`} disabled={react.isPending}
+            onClick={() => { if (gate()) react.mutate(r.emoji); }}>
+            <span className="ev-reaction-emoji" aria-hidden="true">{r.emoji}</span>
+            <span className="num">{r.count}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ── messages ─────────────────────────────────────────────────────────
+function Messages({ev}: {ev: EventDetail}) {
+  const gate  = useLoginGate();
+  const cache = useQueryClient();
+  const [body, setBody] = useState("");
+  const post = useMutation({
+    mutationFn: (text: string) => addComment({data: {eventId: ev.id, body: text}}),
+    onSuccess : () => {
+      setBody("");
+      void cache.invalidateQueries({queryKey: ["event", ev.id]});
+    },
+    onError: toastError,
+  });
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!gate()) return;
+    const text = body.trim();
+    if (!text) return;
+    post.mutate(text);
+  };
+  const demo = ev.comments.some((c) => c.isDemo);
+  return (
+    <section className="ev-block" aria-labelledby="ev-msg-h">
+      <div className="ev-block-head">
+        <h2 id="ev-msg-h">Мессеж</h2>
+        {demo && <DemoChip />}
+      </div>
+      <form className="ev-composer" onSubmit={submit}>
+        <input className="input" value={body} maxLength={500} placeholder="Гүйгчдэд хэлэх үг…"
+          aria-label="Мессеж" onChange={(e) => setBody(e.target.value)} disabled={post.isPending} />
+        <button type="submit" className="btn btn-ink" disabled={post.isPending || !body.trim()}>Мессеж үлдээх</button>
+      </form>
+      {ev.comments.length === 0 ? (
+        <p className="empty">Одоогоор мессеж алга. Хамт гүйх хүмүүстээ мэндээ үлдээгээрэй.</p>
+      ) : (
+        <ul className="ev-msgs">
+          {ev.comments.map((c) => (
+            <li key={c.id} className="ev-msg">
+              <Avatar name={c.name} size="s" />
+              <div>
+                <p className="ev-msg-who">
+                  <span>{c.name}</span>
+                  <span className="ev-guest-id">{c.clubId} · {dayMonth(c.createdAt)}, {time(c.createdAt)}</span>
+                </p>
+                <p className="ev-msg-body">{c.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

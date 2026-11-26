@@ -1,0 +1,122 @@
+import {useEffect, useRef, useState, type ReactNode} from "react";
+
+/** «Жишээ өгөгдөл» — on every block that shows sample rows. */
+export function DemoChip({className = ""}: {className?: string}) {
+  return <span className={`demo ${className}`}>Жишээ өгөгдөл</span>;
+}
+
+// ── Select (never the browser's own) ─────────────────────────────────
+export interface Option<T extends string | number> {value: T; label: string}
+
+export function Select<T extends string | number>({value, options, onChange, placeholder = "Сонгох", label}: {
+  value       : T | null;
+  options     : Option<T>[];
+  onChange    : (value: T) => void;
+  placeholder?: string;
+  label?      : string;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  const current = options.find((o) => o.value === value);
+  return (
+    <div className="select" ref={box}>
+      <button type="button" className="select-btn" aria-haspopup="listbox"
+        aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)}>
+        <span className={current ? "" : "muted"}>{current?.label ?? placeholder}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      {open && (
+        <ul className="select-list" role="listbox">
+          {options.map((o) => (
+            <li key={String(o.value)} role="option" aria-selected={o.value === value}
+              onClick={() => { onChange(o.value); setOpen(false); }}>
+              {o.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// ── Modal / Confirm ──────────────────────────────────────────────────
+export function Modal({title, children, actions, onClose}: {
+  title    : string;
+  children?: ReactNode;
+  actions? : ReactNode;
+  onClose  : () => void;
+}) {
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [onClose]);
+  return (
+    <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
+        <h3>{title}</h3>
+        {children && <div className="modal-body">{children}</div>}
+        {actions && <div className="modal-actions">{actions}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function Confirm({title, body, yes, no = "Болих", onYes, onNo}: {
+  title : string;
+  body? : ReactNode;
+  yes   : string;
+  no?   : string;
+  onYes : () => void;
+  onNo  : () => void;
+}) {
+  return (
+    <Modal title={title} onClose={onNo} actions={<>
+      <button type="button" className="btn btn-quiet" onClick={onNo}>{no}</button>
+      <button type="button" className="btn" onClick={onYes}>{yes}</button>
+    </>}>{body}</Modal>
+  );
+}
+
+// ── toast ────────────────────────────────────────────────────────────
+interface Toast {id: number; text: string; kind: "ok" | "error"}
+let push: ((t: Toast) => void) | null = null;
+let seq = 0;
+
+/** A short line at the top of the screen. */
+export function toast(text: string, kind: "ok" | "error" = "ok"): void {
+  push?.({id: ++seq, text, kind});
+}
+/** Show a thrown error the way a person can read it. */
+export function toastError(e: unknown): void {
+  toast(e instanceof Error && e.message ? e.message : "Алдаа гарлаа. Дахин оролдоно уу.", "error");
+}
+
+export function Toaster() {
+  const [list, setList] = useState<Toast[]>([]);
+  useEffect(() => {
+    push = (t) => {
+      setList((l) => [...l, t]);
+      setTimeout(() => setList((l) => l.filter((x) => x.id !== t.id)), 3600);
+    };
+    return () => { push = null; };
+  }, []);
+  return (
+    <div className="toasts" aria-live="polite">
+      {list.map((t) => <div key={t.id} className="toast" data-kind={t.kind}>{t.text}</div>)}
+    </div>
+  );
+}

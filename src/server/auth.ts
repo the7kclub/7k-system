@@ -32,7 +32,7 @@ export const login = createServerFn({method: "POST"})
 
 export const register = createServerFn({method: "POST"})
   .inputValidator(Credentials.extend({
-    name     : z.string().trim().max(200),
+    name     : z.string().trim().min(1, "Нэрээ бичнэ үү").max(200),
     password : z.string().min(8, "Нууц үг 8-аас дээш тэмдэгт").max(1000),
   }))
   .handler(async ({data}): Promise<User> => {
@@ -41,14 +41,24 @@ export const register = createServerFn({method: "POST"})
     const s              = await import("./session");
     const taken = await db()("users").where({email: data.email}).first("id");
     if (taken) throw new Error("Энэ имэйлээр бүртгэл байна");
-    // The first account of a new app runs it.
-    const [{n}] = await db()("users").count<{n: string}[]>("* as n");
-    const [row] = await db()<UserRow>("users").insert({
-      email         : data.email,
-      name          : data.name,
-      role          : Number(n) === 0 ? "admin" : "user",
-      password_hash : await hashPassword(data.password),
-    }).returning("*");
+    // The first real account of a new app runs it: sample runners and the
+    // preview's own QA account do not count.
+    const qa = process.env.QA_EMAIL?.trim().toLowerCase() ?? "";
+    const [{n}] = await db()("users").where({role: "admin"})
+      .whereNot({email: qa}).count<{n: string}[]>("* as n");
+    const {nextClubNo}   = await import("./club");
+    const passwordHash   = await hashPassword(data.password);
+    const row = await db().transaction(async (trx) => {
+      const [created] = await trx<UserRow>("users").insert({
+        email         : data.email,
+        name          : data.name,
+        role          : Number(n) === 0 ? "admin" : "user",
+        password_hash : passwordHash,
+        club_no       : await nextClubNo(trx),
+      }).onConflict("email").ignore().returning("*");
+      return created;
+    });
+    if (!row) throw new Error("Энэ имэйлээр бүртгэл байна");
     await s.startSession(row.id);
     return s.shown(row);
   });

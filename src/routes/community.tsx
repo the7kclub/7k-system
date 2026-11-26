@@ -1,0 +1,262 @@
+import {z}                                       from "zod";
+import {useEffect, useRef, useState}           from "react";
+import {useMutation, useQuery, useQueryClient}   from "@tanstack/react-query";
+import {Link, createFileRoute}                   from "@tanstack/react-router";
+import {joinChallenge, leaderboard, leaveChallenge, listChallenges} from "../server/community";
+import type {Challenge, LeaderRow}               from "../server/types";
+import {Confirm, DemoChip, toast, toastError}    from "../components/ui";
+import {useAuth, useLoginGate}                   from "../lib/auth";
+import {initials, parts}                         from "../lib/format";
+
+export const Route = createFileRoute("/community")({
+  validateSearch : z.object({
+    tab    : z.enum(["challenges", "leaders"]).optional().catch(undefined),
+    period : z.enum(["month", "all"]).optional().catch(undefined),
+  }),
+  component      : CommunityPage,
+});
+
+function CommunityPage() {
+  const search = Route.useSearch();
+  const tab    = search.tab ?? "challenges";
+  const period = search.period ?? "month";
+
+  return (
+    <main className="page com">
+      <div className="wrap page-head">
+        <p className="label">Хамт олон</p>
+        <h1>Хамтдаа гүйхэд <span className="serif">илүү</span> дулаан</h1>
+        <p className="lead">Сарын сорилтод нэгдээрэй. Барианы ширээн дээр ирцээ бүртгүүлэх бүрд километр тань өөрөө нэмэгдэнэ.</p>
+        <nav className="seg com-tabs" aria-label="Хэсэг">
+          <Link to="/community" search={{tab: "challenges", period}}
+            aria-current={tab === "challenges" ? "page" : undefined}>Сорилтууд</Link>
+          <Link to="/community" search={{tab: "leaders", period}}
+            aria-current={tab === "leaders" ? "page" : undefined}>Тэргүүлэгчид</Link>
+        </nav>
+      </div>
+      {tab === "challenges" ? <Challenges /> : <Leaders period={period} />}
+    </main>
+  );
+}
+
+// ── challenges ───────────────────────────────────────────────────────
+const THEMES = ["snow", "dawn", "ember"] as const;
+
+function Challenges() {
+  const query = useQuery({queryKey: ["challenges"], queryFn: () => listChallenges()});
+  useEffect(() => { if (query.error) toastError(query.error); }, [query.error]);
+  const list = query.data ?? [];
+
+  return (
+    <section className="com-section" aria-label="Сорилтууд">
+      <div className="wrap">
+        {list.some((c) => c.isDemo) && <p className="com-demo"><DemoChip /></p>}
+        {query.isPending ? (
+          <p className="skeleton">Ачааллаж байна…</p>
+        ) : list.length === 0 ? (
+          <div className="empty">
+            <p>Одоогоор нээлттэй сорилт алга. Шинэ сорилт зарлагдахаар энд гарна.</p>
+            <p className="com-empty-do"><Link className="link" to="/events">Бямба гарагийн гүйлтэд бүртгүүлэх</Link></p>
+          </div>
+        ) : (
+          <ul className="com-cards">
+            {list.map((c, i) => <ChallengeCard key={c.id} challenge={c} theme={THEMES[i % THEMES.length]} />)}
+          </ul>
+        )}
+        <div className="com-how">
+          <p>Километр нь таны барианы ширээн дээр ирц бүртгүүлсэн гүйлтүүдээс, сорилтын хугацаанд тоологдоно.</p>
+          <p className="label">Strava: идэвхгүй — холбогдоогүй</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ChallengeCard({challenge: c, theme}: {challenge: Challenge; theme: typeof THEMES[number]}) {
+  const gate    = useLoginGate();
+  const cache   = useQueryClient();
+  const [asking, setAsking] = useState(false);
+  const card    = useRef<HTMLLIElement>(null);
+  const today   = todayStr();
+  const ended   = c.endsOn < today;
+  const waiting = c.startsOn > today;
+  const pct     = c.targetKm > 0 ? Math.min(100, (c.myKm / c.targetKm) * 100) : 0;
+
+  const refresh = () => Promise.all([
+    cache.invalidateQueries({queryKey: ["challenges"]}),
+    cache.invalidateQueries({queryKey: ["leaders"]}),
+    cache.invalidateQueries({queryKey: ["profile"]}),
+  ]);
+  const join = useMutation({
+    mutationFn : () => joinChallenge({data: {id: c.id}}),
+    onSuccess  : async () => {
+      toast(`«${c.title}» сорилтод нэгдлээ`);
+      void celebrate(card.current);
+      await refresh();
+    },
+    onError    : toastError,
+  });
+  const leave = useMutation({
+    mutationFn : () => leaveChallenge({data: {id: c.id}}),
+    onSuccess  : async () => {
+      toast("Сорилтоос гарлаа");
+      await refresh();
+    },
+    onError    : toastError,
+  });
+  const busy = join.isPending || leave.isPending;
+
+  return (
+    <li ref={card} className={`com-card com-card--${theme}`}>
+      <span className="com-sticker" aria-hidden="true">{c.sticker}</span>
+      <p className="label com-when">
+        {span(c.startsOn, c.endsOn)}
+        {ended ? " · дууссан" : waiting ? ` · ${short(c.startsOn)}-нд эхэлнэ` : ""}
+      </p>
+      <h2 className="com-title">{c.title}</h2>
+      {c.description && <p className="com-desc">{c.description}</p>}
+      <dl className="com-facts">
+        <div><dt className="label">Зорилго</dt><dd><span className="com-num">{c.targetKm}</span> км</dd></div>
+        <div><dt className="label">Нэгдсэн</dt><dd><span className="com-num">{c.participants}</span> гүйгч нэгдсэн</dd></div>
+      </dl>
+      {c.joined && (
+        <div className="com-progress">
+          <div className="com-bar" role="progressbar" aria-valuemin={0} aria-valuemax={c.targetKm}
+            aria-valuenow={c.myKm} aria-label="Миний явц">
+            <i style={{width: `${pct}%`}} />
+          </div>
+          <p className="com-progress-text">
+            <span className="com-num">{fmtKm(c.myKm)} / {c.targetKm}</span> км
+            {c.myKm >= c.targetKm && <span className="com-done"> · зорилгодоо хүрлээ</span>}
+          </p>
+        </div>
+      )}
+      <div className="com-actions">
+        {c.joined ? (
+          <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => setAsking(true)}>
+            Сорилтоос гарах
+          </button>
+        ) : (
+          <button type="button" className="btn com-join" disabled={busy || ended}
+            onClick={() => { if (gate()) join.mutate(); }}>
+            {ended ? "Сорилт дууссан" : join.isPending ? "Нэгдэж байна…" : "Сорилтод нэгдэх"}
+          </button>
+        )}
+      </div>
+      {asking && (
+        <Confirm title="Сорилтоос гарах уу?"
+          body="Ирц тань хадгалагдана. Дараа дахин нэгдвэл километр тань буцаж тоологдоно."
+          yes="Сорилтоос гарах" no="Үлдэх"
+          onYes={() => { setAsking(false); leave.mutate(); }}
+          onNo={() => setAsking(false)} />
+      )}
+    </li>
+  );
+}
+
+/** A confetti burst from the card; the page never depends on it. */
+async function celebrate(from: Element | null): Promise<void> {
+  try {
+    const {burst} = await import("../components/Confetti");
+    burst(from);
+  } catch {
+    /* no confetti — the join still worked */
+  }
+}
+
+// ── leaders ──────────────────────────────────────────────────────────
+function Leaders({period}: {period: "month" | "all"}) {
+  const {user} = useAuth();
+  const query  = useQuery({
+    queryKey : ["leaders", period],
+    queryFn  : () => leaderboard({data: {period}}),
+  });
+  useEffect(() => { if (query.error) toastError(query.error); }, [query.error]);
+  const rows = query.data ?? [];
+
+  return (
+    <section className="com-section" aria-label="Тэргүүлэгчид">
+      <div className="wrap">
+        <div className="com-leaders-head">
+          <nav className="seg" aria-label="Хугацаа">
+            <Link to="/community" search={{tab: "leaders", period: "month"}}
+              aria-current={period === "month" ? "page" : undefined}>Энэ сар</Link>
+            <Link to="/community" search={{tab: "leaders", period: "all"}}
+              aria-current={period === "all" ? "page" : undefined}>Бүх цаг үе</Link>
+          </nav>
+          {rows.some((r) => r.isDemo) && <DemoChip />}
+        </div>
+        {query.isPending ? (
+          <p className="skeleton">Ачааллаж байна…</p>
+        ) : rows.length === 0 ? (
+          <div className="empty">
+            <p>{period === "month" ? "Энэ сард ирц бүртгэгдээгүй байна." : "Ирц бүртгэгдээгүй байна."} Эхний ирцээ бүртгүүлээд самбарт ороорой.</p>
+            <p className="com-empty-do"><Link className="link" to="/events">Гүйлтэд бүртгүүлэх</Link></p>
+          </div>
+        ) : (
+          <>
+            <div className="com-lb-cols label" aria-hidden="true">
+              <span>№</span><span /><span>Гүйгч</span><span>Ирц</span><span>Км</span>
+            </div>
+            <ol className="com-lb">
+              {rows.map((r) => <LeaderLine key={`${r.rank}-${r.clubId}`} row={r} />)}
+            </ol>
+            {user && !rows.some((r) => r.isMe) && (
+              <p className="com-lb-note muted">Та одоогоор эхний {rows.length}-д ороогүй байна. Бямба гарагийн гүйлтэд ирж, ирцээ бүртгүүлээрэй.</p>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function LeaderLine({row: r}: {row: LeaderRow}) {
+  const cls = ["com-lb-row", r.rank <= 3 ? "com-lb-row--top" : "", r.isMe ? "com-lb-row--me" : ""]
+    .filter(Boolean).join(" ");
+  return (
+    <li className={cls}>
+      <span className="com-rank">{r.rank}</span>
+      <span className={`com-avatar com-avatar--${avatarTone(r.clubId || r.name)}`} aria-hidden="true">{initials(r.name)}</span>
+      <span className="com-who">
+        <span className="com-name">
+          {r.name}
+          {r.isMe && <span className="com-me">Та</span>}
+        </span>
+        <span className="com-id">{r.clubId}</span>
+      </span>
+      <span className="com-att"><span className="com-att-n">{r.attendance}</span> ирц</span>
+      <span className="com-km"><span className="com-km-n">{fmtKm(r.km)}</span> км</span>
+    </li>
+  );
+}
+
+// ── helpers ──────────────────────────────────────────────────────────
+const pad   = (n: number) => String(n).padStart(2, "0");
+const fmtKm = (km: number) => (Number.isInteger(km) ? String(km) : km.toFixed(1));
+
+function todayStr(): string {
+  const p = parts(new Date());
+  return `${p.y}-${pad(p.m)}-${pad(p.d)}`;
+}
+
+/** «12-р сарын 5» */
+function short(d: string): string {
+  const p = parts(d);
+  return `${p.m}-р сарын ${p.d}`;
+}
+
+/** «12-р сарын 1 – 31», «12-р сарын 5 – 2027 оны 1-р сарын 23» */
+function span(from: string, to: string): string {
+  const a = parts(from), b = parts(to);
+  if (a.y === b.y && a.m === b.m) return `${short(from)} – ${b.d}`;
+  if (a.y === b.y) return `${short(from)} – ${short(to)}`;
+  return `${short(from)} – ${b.y} оны ${short(to)}`;
+}
+
+const TONES = ["blue", "orange", "paper", "grey"] as const;
+function avatarTone(key: string): typeof TONES[number] {
+  let h = 0;
+  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return TONES[h % TONES.length];
+}
