@@ -169,7 +169,7 @@ function Home() {
         <img className="home-hero-img" src="/img/2-hero.png" width={1536} height={1024}
           alt="Өвлийн үүрээр Туул голын дагуух цантсан замаар гүйж яваа бүлэг хүн, араас нь авсан зураг" />
         <div className="wrap home-hero-words">
-          <p className="label home-hero-label">7K — гүйгчдийн хамт олон, гүйлтийн хувцас</p>
+          <p className="label home-hero-label">Улаанбаатар · Гүйлтийн клуб</p>
           <h1>{headline}<br /><span className="serif">{second}</span></h1>
           <p className="home-hero-lead">{lead}</p>
           <p className="home-hero-intent">
@@ -178,6 +178,10 @@ function Home() {
               : <Link className="link" to="/events">Анх удаа ирэх бол</Link>}
             <a className="link" href={SHOP_URL}>Хувцас үзэх</a>
           </p>
+        </div>
+        <div className="home-course" aria-hidden="true">
+          <svg viewBox="0 0 240 320" fill="none"><rect x="15" y="15" width="210" height="290" rx="105" /><rect x="30" y="30" width="180" height="260" rx="90" /><rect x="45" y="45" width="150" height="230" rx="75" /><path d="M120 15v70" /></svg>
+          <span>Нэг зам.<br /><i>Олон хэмнэл.</i></span>
         </div>
       </section>
 

@@ -52,7 +52,7 @@
   --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
   --pad: 48px;
   --wrap: 1280px;
-  --nav-h: 84px;
+  --nav-h: 128px;
   --tab-h: 0px;
   --control-h: 48px;
 
@@ -63,10 +63,34 @@
   --radius-card: 20px;         /* invites and tickets only */
   --shadow-float: 0 14px 44px rgba(0, 0, 0, .42);
   --ease: cubic-bezier(.16, 1, .3, 1);
+
+  /* Club identity: a race bib and a full-screen route selector. */
+  --hairline: 1px;
+  --radius-pill: 999px;
+  --club-bib-w: 104px;
+  --club-bib-pad: 12px;
+  --club-bib-angle: -6deg;
+  --club-control-h: 64px;
+  --club-track-w: 40px;
+  --club-row-h: 80px;
+  --club-scene-h: 540px;
+  --club-scene-mark: 176px;
+  --club-footer-mark: 440px;
+  --club-route-type: 40px;
+  --club-note-type: 10px;
+  --club-dot: 8px;
+  --club-menu-z: 110;
+  --club-corner-z: 50;
+  --club-motion: .35s;
+  --club-scrim: linear-gradient(0deg, rgba(16, 20, 21, .94), rgba(16, 20, 21, .12) 85%);
+  --hero-word-scrim: linear-gradient(90deg, rgba(16, 20, 21, .72), rgba(16, 20, 21, .2) 65%, transparent);
 }
 @media (max-width: 760px) {
   :root {
     --t-display: 40px; --t-figure: 44px; --t-h1: 40px; --t-h2: 32px; --t-h3: 22px; --t-lead: 18px; --t-price: 28px;
-    --pad: 20px; --nav-h: 64px; --tab-h: 60px;
+    --pad: 20px; --nav-h: 104px; --tab-h: 0px;
+    --club-bib-w: 80px; --club-bib-pad: 8px; --club-control-h: 56px;
+    --club-row-h: 68px; --club-scene-h: 96px; --club-scene-mark: 80px;
+    --club-route-type: 28px; --club-footer-mark: 240px;
   }
 }
