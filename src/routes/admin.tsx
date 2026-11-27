@@ -1,3 +1,4 @@
+import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {z}                              from "zod";
 import type {ReactNode}                 from "react";
 import {Link, createFileRoute}          from "@tanstack/react-router";
@@ -31,32 +32,33 @@ export const Route = createFileRoute("/admin")({
 });
 
 const LABELS: Record<Tab, string> = {
-  events   : "Арга хэмжээ",
-  roster   : "Ирц",
-  orders   : "Захиалга",
-  products : "Бараа",
-  races    : "Уралдаан",
-  users    : "Гүйгчид",
+  get events(){return uiText("Арга хэмжээ");},
+  get roster(){return uiText("Ирц");},
+  get orders(){return uiText("Захиалга");},
+  get products(){return uiText("Бараа");},
+  get races(){return uiText("Уралдаан");},
+  get users(){return uiText("Гүйгчид");},
 };
 
 function AdminPage() {
+  useSiteLanguage();
   const {user, loading} = useAuth();
   const search          = Route.useSearch();
   const navigate        = Route.useNavigate();
 
   if (loading) {
-    return <Frame><p className="skeleton">Ачааллаж байна…</p></Frame>;
+    return <Frame><p className="skeleton">{uiText("Ачааллаж байна…")}</p></Frame>;
   }
   if (!user) {
     return (
       <Frame>
-        <p className="adm-gate">Удирдлагын хэсэгт нэвтэрч орно.</p>
-        <Link className="btn" to="/login" search={{next: "/admin"}}>Нэвтрэх</Link>
+        <p className="adm-gate">{uiText("Удирдлагын хэсэгт нэвтэрч орно.")}</p>
+        <Link className="btn" to="/login" search={{next: "/admin"}}>{uiText("Нэвтрэх")}</Link>
       </Frame>
     );
   }
   if (user.role === "user") {
-    return <Frame><p className="adm-gate">Энэ хэсэг зохион байгуулагч, админд нээлттэй.</p></Frame>;
+    return <Frame><p className="adm-gate">{uiText("Энэ хэсэг зохион байгуулагч, админд нээлттэй.")}</p></Frame>;
   }
 
   const isAdmin = user.role === "admin";
@@ -75,8 +77,8 @@ function AdminPage() {
 
   const props = {search: {...search, tab}, go, isAdmin, meId: user.id};
   return (
-    <Frame role={isAdmin ? "Админ" : "Зохион байгуулагч"}>
-      <nav className="seg adm-tabs" aria-label="Удирдлагын хэсгүүд">
+    <Frame role={isAdmin ? uiText("Админ") : uiText("Зохион байгуулагч")}>
+      <nav className="seg adm-tabs" aria-label={uiText("Удирдлагын хэсгүүд")}>
         {allowed.map((t) => (
           <Link key={t} to="/admin" search={{tab: t}}
             aria-current={t === tab ? "page" : undefined}>{LABELS[t]}</Link>
@@ -95,12 +97,13 @@ function AdminPage() {
 }
 
 function Frame({children, role}: {children: ReactNode; role?: string}) {
+  useSiteLanguage();
   return (
     <main className="page adm">
       <div className="wrap">
         <header className="adm-head">
-          <p className="label">{role ? `Удирдлага · ${role}` : "Удирдлага"}</p>
-          <h1>Удирдлага</h1>
+          <p className="label">{role ? uiText("Удирдлага · {0}", role) : uiText("Удирдлага")}</p>
+          <h1>{uiText("Удирдлага")}</h1>
         </header>
         {children}
       </div>

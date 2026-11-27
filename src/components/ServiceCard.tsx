@@ -1,3 +1,4 @@
+import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import type {ReactNode} from "react";
 import {Link} from "@tanstack/react-router";
 
@@ -11,9 +12,10 @@ export type ServiceCardProps = Destination & {
 
 /** A whole-card destination, adapted from the supplied service-card reference. */
 export function ServiceCard({title,variant,graphic,to,href}:ServiceCardProps) {
+  useSiteLanguage();
   const content=<>
     <h2>{title}</h2>
-    <span className="home-card-open">Нээх <span className="home-card-arrow" aria-hidden="true">{href?"↗":"→"}</span></span>
+    <span className="home-card-open">{uiText("Нээх ")}<span className="home-card-arrow" aria-hidden="true">{href?"↗":"→"}</span></span>
     <span className="home-card-art" aria-hidden="true">{graphic}</span>
   </>;
   const className=`home-service home-service--${variant}`;
@@ -23,6 +25,7 @@ export function ServiceCard({title,variant,graphic,to,href}:ServiceCardProps) {
 }
 
 export function ServiceGraphic({kind}:{kind:"events"|"calendar"|"community"|"shop"|"profile"|"admin"}) {
+  useSiteLanguage();
   return <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {kind==="events"&&<><rect x="27" y="12" width="106" height="144" rx="53" /><rect x="41" y="26" width="78" height="116" rx="39" /><rect x="55" y="40" width="50" height="88" rx="25" /><path d="M80 12v44M27 91h43" /></>}
     {kind==="calendar"&&<><rect x="24" y="28" width="116" height="120" rx="12" /><path d="M24 64h116M51 14v29M113 14v29M53 90h12M91 90h12M53 116h12M91 116h12" /><path d="m95 116 9 9 23-26" /></>}

@@ -1,3 +1,4 @@
+import {useLanguage as useSiteLanguage, translate as uiText, getLanguage} from "../lib/i18n";
 import {z}                                   from "zod";
 import {useEffect, useRef, useState, type FormEvent} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
@@ -28,23 +29,25 @@ type Answer = "going" | "maybe" | "declined";
 type Emoji  = Parameters<typeof toggleReaction>[0]["data"]["emoji"];
 
 const KIND_LABEL: Record<EventItem["kind"], string> = {
-  weekly: "Долоо хоног бүр",
-  race  : "Уралдаан",
-  social: "Уулзалт",
+  get weekly(){return uiText("Долоо хоног бүр");},
+  get race(){return uiText("Уралдаан");},
+  get social(){return uiText("Уулзалт");},
 };
 const HOUR = 60 * 60 * 1000;
 const GUESTS_SHOWN = 12;
 
 /** «1-д», «3-т» — the place in a line. */
 function nth(n: number): string {
+  if(getLanguage()==="en")return `#${n}`;
   const tens = n % 100, last = n % 10;
   const t = last === 0 ? tens === 10 : [2, 3, 4].includes(last);
-  return `${n}-${t ? "т" : "д"}`;
+  return `${n}-${t ? uiText("т") : uiText("д")}`;
 }
-const km = (n: number): string => `${Number.isInteger(n) ? n : n.toFixed(1)} км`;
+const km = (n: number): string => uiText("{0} км", Number.isInteger(n) ? n : n.toFixed(1));
 
 /** The title with its last long word in the serif accent. */
 function Title({text}: {text: string}) {
+  useSiteLanguage();
   const words = text.split(" ");
   let at = -1;
   words.forEach((w, i) => { if (/^\p{L}{4,}$/u.test(w)) at = i; });
@@ -100,14 +103,15 @@ async function share(e: EventItem): Promise<void> {
   }
   try {
     await navigator.clipboard.writeText(url);
-    toast("Урилгын холбоосыг хууллаа");
+    toast(uiText("Урилгын холбоосыг хууллаа"));
   } catch {
-    toast("Холбоосыг хуулж чадсангүй. Хаягийн мөрөөс хуулна уу.", "error");
+    toast(uiText("Холбоосыг хуулж чадсангүй. Хаягийн мөрөөс хуулна уу."), "error");
   }
 }
 
 // ── the page ─────────────────────────────────────────────────────────
 function InvitePage() {
+  useSiteLanguage();
   const {eventId} = Route.useParams();
   const id = Number(eventId);
   const ok = Number.isInteger(id) && id > 0;
@@ -123,7 +127,7 @@ function InvitePage() {
     return (
       <main className="page">
         <div className="wrap ev-invite">
-          <div className="ev-ghost ev-ghost--poster"><p className="skeleton">Ачааллаж байна…</p></div>
+          <div className="ev-ghost ev-ghost--poster"><p className="skeleton">{uiText("Ачааллаж байна…")}</p></div>
           <div className="ev-side" aria-busy="true" />
         </div>
       </main>
@@ -133,10 +137,10 @@ function InvitePage() {
     return (
       <main className="page">
         <div className="wrap page-head">
-          <p className="label">Арга хэмжээ</p>
-          <h1>Урилга <i className="serif">олдсонгүй</i></h1>
-          <p className="lead">Энэ арга хэмжээ цуцлагдсан эсвэл холбоос буруу байж магадгүй.</p>
-          <p className="ev-notfound"><Link className="btn btn-quiet" to="/events">Бүх арга хэмжээг харах</Link></p>
+          <p className="label">{uiText("Арга хэмжээ")}</p>
+          <h1>{uiText("Урилга ")}<i className="serif">{uiText("олдсонгүй")}</i></h1>
+          <p className="lead">{uiText("Энэ арга хэмжээ цуцлагдсан эсвэл холбоос буруу байж магадгүй.")}</p>
+          <p className="ev-notfound"><Link className="btn btn-quiet" to="/events">{uiText("Бүх арга хэмжээг харах")}</Link></p>
         </div>
       </main>
     );
@@ -145,6 +149,7 @@ function InvitePage() {
 }
 
 function Invite({ev}: {ev: EventDetail}) {
+  useSiteLanguage();
   const {user}  = useAuth();
   const gate    = useLoginGate();
   const cache   = useQueryClient();
@@ -173,15 +178,15 @@ function Invite({ev}: {ev: EventDetail}) {
       const s = item.my?.status;
       if (s === "going") {
         burst(mainRef.current);
-        toast("Бүртгүүллээ. Гүйлтээр уулзъя!");
+        toast(uiText("Бүртгүүллээ. Гүйлтээр уулзъя!"));
       } else if (s === "waitlist") {
         toast(item.my?.waitlistPosition
-          ? `Хүлээлгийн жагсаалтын ${nth(item.my.waitlistPosition)} орлоо`
-          : "Хүлээлгийн жагсаалтад орлоо");
+          ? uiText("Хүлээлгийн жагсаалтын {0} орлоо", nth(item.my.waitlistPosition))
+          : uiText("Хүлээлгийн жагсаалтад орлоо"));
       } else if (s === "maybe") {
-        toast("Магадгүй гэж хариуллаа");
+        toast(uiText("Магадгүй гэж хариуллаа"));
       } else if (s === "declined") {
-        toast("Ойлголоо. Дараагийн гүйлтээр уулзъя");
+        toast(uiText("Ойлголоо. Дараагийн гүйлтээр уулзъя"));
       }
       void refresh();
     },
@@ -190,7 +195,7 @@ function Invite({ev}: {ev: EventDetail}) {
 
   const cancel = useMutation({
     mutationFn: () => cancelRsvp({data: {eventId: id}}),
-    onSuccess : (item) => { merge(item); toast("Бүртгэлийг цуцаллаа"); void refresh(); },
+    onSuccess : (item) => { merge(item); toast(uiText("Бүртгэлийг цуцаллаа")); void refresh(); },
     onError   : toastError,
   });
 
@@ -209,17 +214,17 @@ function Invite({ev}: {ev: EventDetail}) {
 
   const full = ev.seatsLeft === 0;
   const mainBig =
-    status === "going" ? "Та бүртгүүлсэн"
-    : status === "waitlist" ? (my?.waitlistPosition ? `Жагсаалтын ${nth(my.waitlistPosition)}` : "Жагсаалтад")
-    : full ? "Хүлээлгийн жагсаалтад орох" : "Гүйлтэд бүртгүүлэх";
-  const mainSmall = status === "waitlist" ? "Хүлээлгийн жагсаалт" : "Ирнэ";
+    status === "going" ? uiText("Та бүртгүүлсэн")
+    : status === "waitlist" ? (my?.waitlistPosition ? uiText("Жагсаалтын {0}", nth(my.waitlistPosition)) : uiText("Жагсаалтад"))
+    : full ? uiText("Хүлээлгийн жагсаалтад орох") : uiText("Гүйлтэд бүртгүүлэх");
+  const mainSmall = status === "waitlist" ? uiText("Хүлээлгийн жагсаалт") : uiText("Ирнэ");
 
   return (
     <main className="page ev-experience">
       <div className="wrap">
-        <div className="ev-detail-nav"><Link className="label ev-back" to="/events" search={{view: past ? undefined : "upcoming"}}>← Арга хэмжээ</Link>
-          <Link className="ev-glass-button" to="/calendar" search={{year: parts(ev.startsAt).y, show: "7k"}} hash={`event-${ev.id}`}>Календарьт харах ↗</Link></div>
-        {staff && <div className="ev-host-tools"><span className="label">Зохион байгуулагч · 7K</span><Link className="ev-glass-button" to="/admin" search={{tab: "events", edit: String(id)}}>Урилга засах</Link><Link className="ev-glass-button" to="/admin" search={{tab: "roster", event: id}}>Бүртгэл ба ирц</Link></div>}
+        <div className="ev-detail-nav"><Link className="label ev-back" to="/events" search={{view: past ? undefined : "upcoming"}}>{uiText("← Арга хэмжээ")}</Link>
+          <Link className="ev-glass-button" to="/calendar" search={{year: parts(ev.startsAt).y, show: "7k"}} hash={`event-${ev.id}`}>{uiText("Календарьт харах ↗")}</Link></div>
+        {staff && <div className="ev-host-tools"><span className="label">{uiText("Зохион байгуулагч · 7K")}</span><Link className="ev-glass-button" to="/admin" search={{tab: "events", edit: String(id)}}>{uiText("Урилга засах")}</Link><Link className="ev-glass-button" to="/admin" search={{tab: "roster", event: id}}>{uiText("Бүртгэл ба ирц")}</Link></div>}
       </div>
       <div className="wrap ev-invite">
         <Poster ev={ev} />
@@ -227,18 +232,18 @@ function Invite({ev}: {ev: EventDetail}) {
         <div className="ev-side">
           {past ? (
             <section className="ev-block ev-past">
-              <p className="label">Өнгөрсөн</p>
-              <h2>Энэ гүйлт болж <i className="serif">өнгөрсөн</i></h2>
-              <p className="muted">{fullDay(ev.startsAt)}, {time(ev.startsAt)}. Энэ арга хэмжээний бүртгэл хаагдсан.</p><Link className="ev-glass-button" to="/events" search={{view: "upcoming"}}>Дараагийн гүйлтүүд →</Link>
+              <p className="label">{uiText("Өнгөрсөн")}</p>
+              <h2>{uiText("Энэ гүйлт болж ")}<i className="serif">{uiText("өнгөрсөн")}</i></h2>
+              <p className="muted">{fullDay(ev.startsAt)}, {time(ev.startsAt)}{uiText(". Энэ арга хэмжээний бүртгэл хаагдсан.")}</p><Link className="ev-glass-button" to="/events" search={{view: "upcoming"}}>{uiText("Дараагийн гүйлтүүд →")}</Link>
               {my?.checkedIn && <Stamp eventId={id} who={user?.clubId ?? ""} />}
             </section>
           ) : (
             <>
               {phase === "open" ? <section className="ev-block" aria-labelledby="ev-rsvp-h">
-                <p className="label">Хариу</p>
-                <p className="ev-deadline"><span className="ev-live-dot" aria-hidden="true" />RSVP · {fullDay(ev.rsvpClosesAt)}, {time(ev.rsvpClosesAt)} хүртэл</p>
-                <h2 id="ev-rsvp-h">Та <i className="serif">ирэх</i> үү?</h2>
-                <div className="ev-choices" role="group" aria-label="Ирэх эсэх">
+                <p className="label">{uiText("Хариу")}</p>
+                <p className="ev-deadline"><span className="ev-live-dot" aria-hidden="true" />RSVP · {fullDay(ev.rsvpClosesAt)}, {time(ev.rsvpClosesAt)} {uiText(" хүртэл")}</p>
+                <h2 id="ev-rsvp-h">{uiText("Та ")}<i className="serif">{uiText("ирэх")}</i> {uiText(" үү?")}</h2>
+                <div className="ev-choices" role="group" aria-label={uiText("Ирэх эсэх")}>
                   <button ref={mainRef} type="button" className="ev-choice ev-choice--main"
                     aria-pressed={status === "going" || status === "waitlist"}
                     disabled={busy} onClick={() => choose("going")}>
@@ -249,19 +254,19 @@ function Invite({ev}: {ev: EventDetail}) {
                   <button type="button" className="ev-choice" aria-pressed={status === "maybe"}
                     disabled={busy} onClick={() => choose("maybe")}>
                     <span className="ev-choice-emoji" aria-hidden="true">🤔</span>
-                    <span className="ev-choice-word">Магадгүй</span>
+                    <span className="ev-choice-word">{uiText("Магадгүй")}</span>
                   </button>
                   <button type="button" className="ev-choice" aria-pressed={status === "declined"}
                     disabled={busy} onClick={() => choose("declined")}>
                     <span className="ev-choice-emoji" aria-hidden="true">🥲</span>
-                    <span className="ev-choice-word">Чадахгүй</span>
+                    <span className="ev-choice-word">{uiText("Чадахгүй")}</span>
                   </button>
                 </div>
-                {!user && <p className="muted ev-note">Хариулахын тулд нэвтэрнэ. 7K ID тань ирцийг тань бүртгэнэ.</p>}
+                {!user && <p className="muted ev-note">{uiText("Хариулахын тулд нэвтэрнэ. 7K ID тань ирцийг тань бүртгэнэ.")}</p>}
                 {ev.feeMnt > 0 && (
-                  <p className="ev-note">Хураамж <b className="price">{mnt(ev.feeMnt)}</b> — гүйлтийн өдөр газар дээр нь бэлнээр эсвэл картаар төлнө. Онлайнаар төлөх шаардлагагүй.</p>
+                  <p className="ev-note">{uiText("Хураамж ")}<b className="price">{mnt(ev.feeMnt)}</b> {uiText(" — гүйлтийн өдөр газар дээр нь бэлнээр эсвэл картаар төлнө. Онлайнаар төлөх шаардлагагүй.")}</p>
                 )}
-              </section> : <section className="ev-block ev-closed" role="status"><p className="label">RSVP хаагдсан</p><h2>Бүртгэлийн хугацаа <i className="serif">дууссан.</i></h2><p className="muted">{fullDay(ev.rsvpClosesAt)}, {time(ev.rsvpClosesAt)}-д бүртгэл хаагдсан. Арга хэмжээ {fullDay(ev.startsAt)}, {time(ev.startsAt)}-д болно.</p></section>}
+              </section> : <section className="ev-block ev-closed" role="status"><p className="label">{uiText("RSVP хаагдсан")}</p><h2>{uiText("Бүртгэлийн хугацаа ")}<i className="serif">{uiText("дууссан.")}</i></h2><p className="muted">{fullDay(ev.rsvpClosesAt)}, {time(ev.rsvpClosesAt)}{uiText("-д бүртгэл хаагдсан. Арга хэмжээ ")}{fullDay(ev.startsAt)}, {time(ev.startsAt)}{uiText("-д болно.")}</p></section>}
 
               {status === "going" && user && (
                 <Ticket ev={ev} name={user.name} clubId={user.clubId} busy={busy}
@@ -273,11 +278,11 @@ function Invite({ev}: {ev: EventDetail}) {
                   <p className="ev-wait-no">{my?.waitlistPosition ?? "—"}</p>
                   <div>
                     <p className="ev-wait-title">
-                      {my?.waitlistPosition ? `Хүлээлгийн жагсаалтын ${nth(my.waitlistPosition)}` : "Хүлээлгийн жагсаалтад"}
+                      {my?.waitlistPosition ? uiText("Хүлээлгийн жагсаалтын {0}", nth(my.waitlistPosition)) : uiText("Хүлээлгийн жагсаалтад")}
                     </p>
-                    <p className="muted">Суудал дүүрсэн. Бүртгэл нээлттэй хугацаанд суудал гарвал дарааллын эхний хүн автоматаар «Ирнэ» болно.</p>
+                    <p className="muted">{uiText("Суудал дүүрсэн. Бүртгэл нээлттэй хугацаанд суудал гарвал дарааллын эхний хүн автоматаар «Ирнэ» болно.")}</p>
                     <button type="button" className="btn btn-quiet btn-small ev-wait-cancel" disabled={busy}
-                      onClick={() => setAsking({to: "cancel"})}>Бүртгэл цуцлах</button>
+                      onClick={() => setAsking({to: "cancel"})}>{uiText("Бүртгэл цуцлах")}</button>
                   </div>
                 </section>
               )}
@@ -290,8 +295,8 @@ function Invite({ev}: {ev: EventDetail}) {
           {ev.checkinOpen && !my?.checkedIn && <CheckIn ev={ev} />}
           <Guests ev={ev} past={past} />
           <div className="ev-actions">
-            <button type="button" className="btn btn-quiet" onClick={() => void share(ev)}>Урилга хуваалцах</button>
-            {!past && <button type="button" className="btn btn-quiet" onClick={() => downloadIcs(ev)}>Хувийн календарьт нэмэх</button>}
+            <button type="button" className="btn btn-quiet" onClick={() => void share(ev)}>{uiText("Урилга хуваалцах")}</button>
+            {!past && <button type="button" className="btn btn-quiet" onClick={() => downloadIcs(ev)}>{uiText("Хувийн календарьт нэмэх")}</button>}
           </div>
 
           <Reactions ev={ev} />
@@ -301,12 +306,12 @@ function Invite({ev}: {ev: EventDetail}) {
 
       {asking && (
         <Confirm
-          title={asking.to === "cancel" ? "Бүртгэлээ цуцлах уу?" : "Суудлаасаа татгалзах уу?"}
+          title={asking.to === "cancel" ? uiText("Бүртгэлээ цуцлах уу?") : uiText("Суудлаасаа татгалзах уу?")}
           body={status === "waitlist"
-            ? "Хүлээлгийн жагсаалт дахь байраа алдана. Дахин бүртгүүлбэл жагсаалтын төгсгөлд орно."
-            : phase === "open" ? "Таны суудал хүлээлгийн жагсаалтын эхний хүнд шилжинэ." : "Бүртгэл хаагдсан тул хүлээлгийн жагсаалтаас шинэ хүн шилжихгүй."}
-          yes={asking.to === "cancel" ? "Бүртгэл цуцлах" : asking.to === "maybe" ? "Магадгүй гэж хариулах" : "Чадахгүй гэж хариулах"}
-          no="Үлдэх"
+            ? uiText("Хүлээлгийн жагсаалт дахь байраа алдана. Дахин бүртгүүлбэл жагсаалтын төгсгөлд орно.")
+            : phase === "open" ? uiText("Таны суудал хүлээлгийн жагсаалтын эхний хүнд шилжинэ.") : uiText("Бүртгэл хаагдсан тул хүлээлгийн жагсаалтаас шинэ хүн шилжихгүй.")}
+          yes={asking.to === "cancel" ? uiText("Бүртгэл цуцлах") : asking.to === "maybe" ? uiText("Магадгүй гэж хариулах") : uiText("Чадахгүй гэж хариулах")}
+          no={uiText("Үлдэх")}
           onNo={() => setAsking(null)}
           onYes={() => {
             const to = asking.to;
@@ -322,11 +327,12 @@ function Invite({ev}: {ev: EventDetail}) {
 
 // ── the poster ───────────────────────────────────────────────────────
 function Poster({ev}: {ev: EventDetail}) {
+  useSiteLanguage();
   const phase = eventPhase(ev.startsAt, ev.rsvpClosesAt, useEventClock());
-  const seats = phase !== "open" ? "RSVP хаагдсан" :
-    ev.seatsLeft == null ? "Суудал хязгааргүй"
-    : ev.seatsLeft === 0 ? "Дүүрсэн — хүлээлгийн жагсаалт нээлттэй"
-    : `${ev.seatsLeft} суудал үлдсэн`;
+  const seats = phase !== "open" ? uiText("RSVP хаагдсан") :
+    ev.seatsLeft == null ? uiText("Суудал хязгааргүй")
+    : ev.seatsLeft === 0 ? uiText("Дүүрсэн — хүлээлгийн жагсаалт нээлттэй")
+    : uiText("{0} суудал үлдсэн", ev.seatsLeft);
   return (
     <article className="ev-poster" data-theme={ev.theme}>
       <span className="ev-sticker" aria-hidden="true">{ev.sticker}</span>
@@ -337,13 +343,13 @@ function Poster({ev}: {ev: EventDetail}) {
       <p className="ev-poster-day">{parts(ev.startsAt).y} · {fullDay(ev.startsAt)}</p>
       <dl className="ev-facts">
         <div className="ev-facts-wide">
-          <dt className="label">Хаана</dt>
+          <dt className="label">{uiText("Хаана")}</dt>
           <dd><a className="link" href={mapLink(ev.mapQuery || ev.place)} target="_blank" rel="noopener">{ev.place}</a></dd>
         </div>
-        <div><dt className="label">Зай</dt><dd>{km(ev.distanceKm)}</dd></div>
-        <div><dt className="label">Хураамж</dt><dd>{ev.feeMnt > 0 ? <span className="price">{mnt(ev.feeMnt)}</span> : "үнэгүй"}</dd></div>
+        <div><dt className="label">{uiText("Зай")}</dt><dd>{km(ev.distanceKm)}</dd></div>
+        <div><dt className="label">{uiText("Хураамж")}</dt><dd>{ev.feeMnt > 0 ? <span className="price">{mnt(ev.feeMnt)}</span> : uiText("үнэгүй")}</dd></div>
         <div className="ev-facts-wide">
-          <dt className="label">Суудал</dt>
+          <dt className="label">{uiText("Суудал")}</dt>
           <dd>{seats}{ev.isDemo && <> <DemoChip /></>}</dd>
         </div>
       </dl>
@@ -356,19 +362,20 @@ function Poster({ev}: {ev: EventDetail}) {
 function Ticket({ev, name, clubId, busy, onCancel}: {
   ev: EventDetail; name: string; clubId: string; busy: boolean; onCancel: () => void;
 }) {
+  useSiteLanguage();
   const meet = new Date(new Date(ev.startsAt).getTime() - 15 * 60 * 1000);
   return (
-    <section className="ev-ticket" aria-label="Таны тасалбар">
+    <section className="ev-ticket" aria-label={uiText("Таны тасалбар")}>
       <div className="ev-ticket-main">
-        <p className="label">7K · Тасалбар</p>
+        <p className="label">{uiText("7K · Тасалбар")}</p>
         <p className="ev-ticket-title">{ev.title}</p>
         <p className="ev-ticket-when">{fullDay(ev.startsAt)} · {time(ev.startsAt)}</p>
-        <p className="ev-ticket-meet">{time(meet)}-д {ev.place} дээр уулзъя. 7K ID-гаа барианы ширээнд хэлээрэй.</p>
-        <button type="button" className="btn btn-quiet btn-small" disabled={busy} onClick={onCancel}>Бүртгэл цуцлах</button>
+        <p className="ev-ticket-meet">{time(meet)}{uiText("-д ")}{ev.place} {uiText(" дээр уулзъя. 7K ID-гаа барианы ширээнд хэлээрэй.")}</p>
+        <button type="button" className="btn btn-quiet btn-small" disabled={busy} onClick={onCancel}>{uiText("Бүртгэл цуцлах")}</button>
       </div>
       <div className="ev-ticket-perf" aria-hidden="true" />
       <div className="ev-ticket-stub">
-        <p className="label">Гүйгч</p>
+        <p className="label">{uiText("Гүйгч")}</p>
         <p className="ev-ticket-id">{clubId}</p>
         <p className="ev-ticket-name">{name}</p>
         {ev.my?.checkedIn && <Stamp eventId={ev.id} who={clubId} />}
@@ -379,6 +386,7 @@ function Ticket({ev, name, clubId, busy, onCancel}: {
 
 // ── the checked-in stamp: confetti the first time it is seen ────────
 function Stamp({eventId, who, solo = false}: {eventId: number; who: string; solo?: boolean}) {
+  useSiteLanguage();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const key = `7k-stamp-${eventId}-${who}`;
@@ -390,14 +398,15 @@ function Stamp({eventId, who, solo = false}: {eventId: number; who: string; solo
   }, [eventId, who]);
   return (
     <div ref={ref} className={`ev-stamp${solo ? " ev-stamp--solo" : ""}`} role="status">
-      <span>Ирц</span>
-      <b>бүртгэгдлээ</b>
+      <span>{uiText("Ирц")}</span>
+      <b>{uiText("бүртгэгдлээ")}</b>
     </div>
   );
 }
 
 // ── on-site check-in ─────────────────────────────────────────────────
 function CheckIn({ev}: {ev: EventDetail}) {
+  useSiteLanguage();
   const gate  = useLoginGate();
   const cache = useQueryClient();
   const [digits, setDigits] = useState(["", "", "", ""]);
@@ -408,7 +417,7 @@ function CheckIn({ev}: {ev: EventDetail}) {
     mutationFn: () => checkIn({data: {eventId: ev.id, code}}),
     onSuccess : (item) => {
       cache.setQueryData<EventDetail>(["event", ev.id], (old) => (old ? {...old, ...item} : old));
-      toast("Ирц бүртгэгдлээ. Сайн гүйлээ!");
+      toast(uiText("Ирц бүртгэгдлээ. Сайн гүйлээ!"));
       void Promise.all([
         cache.invalidateQueries({queryKey: ["events"]}),
         cache.invalidateQueries({queryKey: ["event", ev.id]}),
@@ -437,7 +446,7 @@ function CheckIn({ev}: {ev: EventDetail}) {
     e.preventDefault();
     if (!gate()) return;
     if (code.length < 4) {
-      toast("Дөрвөн оронтой кодоо бүтэн оруулна уу", "error");
+      toast(uiText("Дөрвөн оронтой кодоо бүтэн оруулна уу"), "error");
       return;
     }
     send.mutate();
@@ -445,15 +454,15 @@ function CheckIn({ev}: {ev: EventDetail}) {
 
   return (
     <section className="ev-block ev-checkin" aria-labelledby="ev-checkin-h">
-      <p className="label">Газар дээр нь</p>
-      <h2 id="ev-checkin-h">Ирцээ <i className="serif">бүртгүүлэх</i></h2>
-      <p className="muted">Барианы ширээний зохион байгуулагч 4 оронтой код хэлнэ. Кодоо оруулаад ирцээ бүртгүүлээрэй — ирсэн гүйлт тань профайлд үлдэнэ.</p>
+      <p className="label">{uiText("Газар дээр нь")}</p>
+      <h2 id="ev-checkin-h">{uiText("Ирцээ ")}<i className="serif">{uiText("бүртгүүлэх")}</i></h2>
+      <p className="muted">{uiText("Барианы ширээний зохион байгуулагч 4 оронтой код хэлнэ. Кодоо оруулаад ирцээ бүртгүүлээрэй — ирсэн гүйлт тань профайлд үлдэнэ.")}</p>
       <form className="ev-code-form" onSubmit={submit}>
-        <div className="ev-code" role="group" aria-label="Ирцийн код">
+        <div className="ev-code" role="group" aria-label={uiText("Ирцийн код")}>
           {digits.map((d, i) => (
             <input key={i} ref={(el) => { boxes.current[i] = el; }}
               className="ev-code-box" value={d} inputMode="numeric" pattern="[0-9]*"
-              autoComplete={i === 0 ? "one-time-code" : "off"} aria-label={`${i + 1}-р орон`}
+              autoComplete={i === 0 ? "one-time-code" : "off"} aria-label={uiText("{0}-р орон", i + 1)}
               disabled={send.isPending}
               onFocus={(e) => e.currentTarget.select()}
               onPaste={(e) => { e.preventDefault(); put(i, e.clipboardData.getData("text")); }}
@@ -478,7 +487,7 @@ function CheckIn({ev}: {ev: EventDetail}) {
               }} />
           ))}
         </div>
-        <button type="submit" className="btn ev-code-go" disabled={send.isPending || code.length < 4}>Ирц бүртгүүлэх</button>
+        <button type="submit" className="btn ev-code-go" disabled={send.isPending || code.length < 4}>{uiText("Ирц бүртгүүлэх")}</button>
       </form>
     </section>
   );
@@ -486,11 +495,12 @@ function CheckIn({ev}: {ev: EventDetail}) {
 
 // ── who is coming ────────────────────────────────────────────────────
 function Guests({ev, past}: {ev: EventDetail; past: boolean}) {
+  useSiteLanguage();
   const {guests: all} = Route.useSearch();
   const groups: {title: string; rows: EventGuest[]}[] = [
-    {title: past ? "Ирнэ гэж бүртгүүлсэн" : "Ирнэ", rows: ev.guests.filter((g) => g.status === "going")},
-    {title: "Магадгүй", rows: ev.guests.filter((g) => g.status === "maybe")},
-    {title: "Хүлээлгийн жагсаалт", rows: ev.guests.filter((g) => g.status === "waitlist")},
+    {title: past ? uiText("Ирнэ гэж бүртгүүлсэн") : uiText("Ирнэ"), rows: ev.guests.filter((g) => g.status === "going")},
+    {title: uiText("Магадгүй"), rows: ev.guests.filter((g) => g.status === "maybe")},
+    {title: uiText("Хүлээлгийн жагсаалт"), rows: ev.guests.filter((g) => g.status === "waitlist")},
   ].filter((g) => g.rows.length > 0);
   const going = ev.guests.filter(g => g.status === "going");
   const cut   = !all && groups.some((g) => g.rows.length > GUESTS_SHOWN);
@@ -499,19 +509,19 @@ function Guests({ev, past}: {ev: EventDetail; past: boolean}) {
   return (
     <section className="ev-block" id="ev-guests" aria-labelledby="ev-guests-h">
       <div className="ev-block-head">
-        <h2 id="ev-guests-h">{past ? "Бүртгүүлсэн хүмүүс" : <>Хэн <i className="serif">ирэх</i> вэ?</>}</h2>
+        <h2 id="ev-guests-h">{past ? uiText("Бүртгүүлсэн хүмүүс") : <>{uiText("Хэн ")}<i className="serif">{uiText("ирэх")}</i> {uiText(" вэ?")}</>}</h2>
         {ev.isDemo && <DemoChip />}
       </div>
       <p className="ev-counts">
         {going.length > 0 && <AvatarStack names={going.map((g) => g.name)} total={ev.goingCount} />}
         <span>
-          {ev.goingCount} {past ? "хүн бүртгүүлсэн" : "хүн ирнэ"}
-          {ev.maybeCount > 0 && ` · ${ev.maybeCount} магадгүй`}
-          {ev.waitlistCount > 0 && ` · ${ev.waitlistCount} хүлээж байна`}
+          {ev.goingCount} {past ? uiText("хүн бүртгүүлсэн") : uiText("хүн ирнэ")}
+          {ev.maybeCount > 0 && uiText(" · {0} магадгүй", ev.maybeCount)}
+          {ev.waitlistCount > 0 && uiText(" · {0} хүлээж байна", ev.waitlistCount)}
         </span>
       </p>
       {total === 0 ? (
-        <p className="empty">Бүртгүүлсэн хүн одоогоор алга.</p>
+        <p className="empty">{uiText("Бүртгүүлсэн хүн одоогоор алга.")}</p>
       ) : (
         <>
           {groups.map((g) => (
@@ -523,7 +533,7 @@ function Guests({ev, past}: {ev: EventDetail; past: boolean}) {
                     <Avatar name={r.name} />
                     <span className="ev-guest-who">
                       <span className="ev-guest-name">{r.name}</span>
-                      <span className="ev-guest-id">{r.clubId}{r.checkedIn && " · ирсэн"}</span>
+                      <span className="ev-guest-id">{r.clubId}{r.checkedIn && uiText(" · ирсэн")}</span>
                     </span>
                   </li>
                 ))}
@@ -532,11 +542,11 @@ function Guests({ev, past}: {ev: EventDetail; past: boolean}) {
           ))}
           {cut && (
             <Link className="link ev-more" to="/events/$eventId" params={{eventId: String(ev.id)}}
-              search={{guests: "all"}} resetScroll={false} replace>Бүгдийг харах ({total})</Link>
+              search={{guests: "all"}} resetScroll={false} replace>{uiText("Бүгдийг харах (")}{total})</Link>
           )}
           {all && total > GUESTS_SHOWN && (
             <Link className="link ev-more" to="/events/$eventId" params={{eventId: String(ev.id)}}
-              search={{}} resetScroll={false} replace>Цөөнийг харуулах</Link>
+              search={{}} resetScroll={false} replace>{uiText("Цөөнийг харуулах")}</Link>
           )}
         </>
       )}
@@ -546,6 +556,7 @@ function Guests({ev, past}: {ev: EventDetail; past: boolean}) {
 
 // ── reactions ────────────────────────────────────────────────────────
 function Reactions({ev}: {ev: EventDetail}) {
+  useSiteLanguage();
   const gate  = useLoginGate();
   const cache = useQueryClient();
   const react = useMutation({
@@ -558,7 +569,7 @@ function Reactions({ev}: {ev: EventDetail}) {
     onError: toastError,
   });
   return (
-    <section className="ev-block ev-block--tight" aria-label="Сэтгэгдэл">
+    <section className="ev-block ev-block--tight" aria-label={uiText("Сэтгэгдэл")}>
       <div className="ev-reactions">
         {ev.reactions.map((r) => (
           <button key={r.emoji} type="button" className="ev-reaction" aria-pressed={r.mine}
@@ -575,6 +586,7 @@ function Reactions({ev}: {ev: EventDetail}) {
 
 // ── messages ─────────────────────────────────────────────────────────
 function Messages({ev}: {ev: EventDetail}) {
+  useSiteLanguage();
   const gate  = useLoginGate();
   const cache = useQueryClient();
   const [body, setBody] = useState("");
@@ -597,16 +609,16 @@ function Messages({ev}: {ev: EventDetail}) {
   return (
     <section className="ev-block" aria-labelledby="ev-msg-h">
       <div className="ev-block-head">
-        <h2 id="ev-msg-h">Мессеж</h2>
+        <h2 id="ev-msg-h">{uiText("Мессеж")}</h2>
         {demo && <DemoChip />}
       </div>
       <form className="ev-composer" onSubmit={submit}>
-        <input className="input" value={body} maxLength={500} placeholder="Гүйгчдэд хэлэх үг…"
-          aria-label="Мессеж" onChange={(e) => setBody(e.target.value)} disabled={post.isPending} />
-        <button type="submit" className="btn btn-ink" disabled={post.isPending || !body.trim()}>Мессеж үлдээх</button>
+        <input className="input" value={body} maxLength={500} placeholder={uiText("Гүйгчдэд хэлэх үг…")}
+          aria-label={uiText("Мессеж")} onChange={(e) => setBody(e.target.value)} disabled={post.isPending} />
+        <button type="submit" className="btn btn-ink" disabled={post.isPending || !body.trim()}>{uiText("Мессеж үлдээх")}</button>
       </form>
       {ev.comments.length === 0 ? (
-        <p className="empty">Одоогоор мессеж алга. Хамт гүйх хүмүүстээ мэндээ үлдээгээрэй.</p>
+        <p className="empty">{uiText("Одоогоор мессеж алга. Хамт гүйх хүмүүстээ мэндээ үлдээгээрэй.")}</p>
       ) : (
         <ul className="ev-msgs">
           {ev.comments.map((c) => (

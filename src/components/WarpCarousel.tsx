@@ -1,3 +1,4 @@
+import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 // Warp Carousel by Louis Studios — https://studios.lou15.com/?ref=21st-code
 // Adapted from the supplied component: original ring geometry, spin curve,
 // mesh interpolation and lens rendering, with club tokens and accessible controls.
@@ -256,7 +257,8 @@ export function useReducedMotion() {
   return reduced;
 }
 
-export function WarpCarousel({cards,index,onIndexChange,autoplay=false,interval=6,warp=1,ariaLabel="Гүйлтийн эргэдэг картууд"}:WarpCarouselProps) {
+export function WarpCarousel({cards,index,onIndexChange,autoplay=false,interval=6,warp=1,ariaLabel=uiText("Гүйлтийн эргэдэг картууд")}:WarpCarouselProps) {
+  useSiteLanguage();
   const wrap=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const reduced=useReducedMotion();
   const [fallback,setFallback]=useState(false);
@@ -343,7 +345,7 @@ export function WarpCarousel({cards,index,onIndexChange,autoplay=false,interval=
   const front=cards[current];
   return (
     <div ref={wrap} className={`warp-stage${fallback?" warp-stage--fallback":""}`} role="region"
-      aria-roledescription="эргэдэг карт" aria-label={ariaLabel} tabIndex={0}
+      aria-roledescription={uiText("эргэдэг карт")} aria-label={ariaLabel} tabIndex={0}
       onKeyDown={event=>{if(event.key==="ArrowRight"||event.key==="ArrowLeft"){event.preventDefault();select(index+(event.key==="ArrowRight"?1:-1));}}}
       onPointerDown={event=>{if(event.button!==0||cards.length<2)return;gesture.current={x:event.clientX,y:event.clientY,p:engine.current.position,active:false};}}
       onPointerMove={event=>{

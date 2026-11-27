@@ -1,3 +1,4 @@
+import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {z} from "zod";
 import {useEffect, useRef, useState, type FormEvent, type ReactNode} from "react";
 import {createFileRoute, Link} from "@tanstack/react-router";
@@ -19,14 +20,15 @@ export const Route = createFileRoute("/shop")({
 });
 
 const PICKUP = {
-  street : "Хан-Уул дүүрэг, 11-р хороо, Зайсангийн гудамж",
-  hours  : "Даваа–Бямба 11:00–20:00",
+  get street(){return uiText("Хан-Уул дүүрэг, 11-р хороо, Зайсангийн гудамж");},
+  get hours(){return uiText("Даваа–Бямба 11:00–20:00");},
   phone  : "7707-2026",
   tel    : "77072026",
-  map    : "Зайсангийн гудамж, Хан-Уул дүүрэг, Улаанбаатар",
+  get map(){return uiText("Зайсангийн гудамж, Хан-Уул дүүрэг, Улаанбаатар");},
 };
 
 function ShopPage() {
+  useSiteLanguage();
   const search   = Route.useSearch();
   const navigate = Route.useNavigate();
   const cart     = useCart();
@@ -42,34 +44,34 @@ function ShopPage() {
   const list   = products.data ?? [];
   const isDemo = list.some((p) => p.isDemo);
   const open   = search.item != null ? list.find((p) => p.id === search.item) : undefined;
-  const cartLabel = cart.count > 0 ? `Сагс · ${cart.count} · ${mnt(cart.total)}` : "Сагс";
+  const cartLabel = cart.count > 0 ? uiText("Сагс · {0} · {1}", cart.count, mnt(cart.total)) : uiText("Сагс");
 
   return (
     <main className="page shop-page">
       <div className="wrap page-head shop-head">
         <div>
-          <p className="label">Дэлгүүр · 7K хувцас</p>
-          <h1>Хүйтэнд гүйдэг хүний <i className="serif">хувцас</i></h1>
-          <p className="lead">Цамцнаас оймс хүртэл зургаа. Энд захиалаад, авах цэг дээр үзэж, төлж авна.</p>
+          <p className="label">{uiText("Дэлгүүр · 7K хувцас")}</p>
+          <h1>{uiText("Хүйтэнд гүйдэг хүний ")}<i className="serif">{uiText("хувцас")}</i></h1>
+          <p className="lead">{uiText("Цамцнаас оймс хүртэл зургаа. Энд захиалаад, авах цэг дээр үзэж, төлж авна.")}</p>
         </div>
         <Link to="/shop" search={(s) => ({...s, item: undefined, order: undefined, cart: 1})} resetScroll={false}
           className="btn btn-quiet shop-cart-head">{cartLabel}</Link>
       </div>
 
-      <section className="wrap shop-list" aria-label="Бараа">
+      <section className="wrap shop-list" aria-label={uiText("Бараа")}>
         <div className="shop-grid-head">
-          <p className="label">Бүх бараа{list.length ? ` · ${list.length}` : ""}</p>
+          <p className="label">{uiText("Бүх бараа")}{list.length ? ` · ${list.length}` : ""}</p>
           {isDemo && <DemoChip />}
         </div>
         {products.isPending ? (
-          <p className="skeleton">Ачааллаж байна…</p>
+          <p className="skeleton">{uiText("Ачааллаж байна…")}</p>
         ) : products.error ? (
           <div className="empty">
-            <p>Бараа ачаалж чадсангүй.</p>
-            <button type="button" className="btn btn-quiet btn-small shop-retry" onClick={() => void products.refetch()}>Дахин ачаалах</button>
+            <p>{uiText("Бараа ачаалж чадсангүй.")}</p>
+            <button type="button" className="btn btn-quiet btn-small shop-retry" onClick={() => void products.refetch()}>{uiText("Дахин ачаалах")}</button>
           </div>
         ) : list.length === 0 ? (
-          <p className="empty">Одоогоор худалдаанд бараа алга. Удахгүй нэмэгдэнэ.</p>
+          <p className="empty">{uiText("Одоогоор худалдаанд бараа алга. Удахгүй нэмэгдэнэ.")}</p>
         ) : (
           <ul className="shop-grid">
             {list.map((p) => (
@@ -79,8 +81,8 @@ function ShopPage() {
                   <figure className="shop-photo">
                     {p.imageUrl
                       ? <img src={p.imageUrl} alt={p.name} loading="lazy" />
-                      : <span className="label">Зураг удахгүй</span>}
-                    {!p.inStock && <span className="shop-out">Дууссан</span>}
+                      : <span className="label">{uiText("Зураг удахгүй")}</span>}
+                    {!p.inStock && <span className="shop-out">{uiText("Дууссан")}</span>}
                   </figure>
                   <span className="shop-name">{p.name}</span>
                   <span className="shop-price price">{mnt(p.priceMnt)}</span>
@@ -91,18 +93,18 @@ function ShopPage() {
         )}
       </section>
 
-      <section className="band band--frost shop-pickup" aria-label="Авах цэг">
+      <section className="band band--frost shop-pickup" aria-label={uiText("Авах цэг")}>
         <div className="wrap shop-pickup-grid">
           <div>
-            <p className="label">Авах цэг</p>
+            <p className="label">{uiText("Авах цэг")}</p>
             <a className="shop-addr" href={mapLink(PICKUP.map)} target="_blank" rel="noopener">
               <span>{PICKUP.street}</span>
             </a>
           </div>
           <dl className="shop-facts">
-            <div><dt>Цаг</dt><dd>{PICKUP.hours}</dd></div>
-            <div><dt>Утас</dt><dd><a className="link" href={`tel:${PICKUP.tel}`}>{PICKUP.phone}</a></dd></div>
-            <div><dt>Төлбөр</dt><dd>Захиалгаа авах цэг дээр үзээд, тэнд төлнө.</dd></div>
+            <div><dt>{uiText("Цаг")}</dt><dd>{PICKUP.hours}</dd></div>
+            <div><dt>{uiText("Утас")}</dt><dd><a className="link" href={`tel:${PICKUP.tel}`}>{PICKUP.phone}</a></dd></div>
+            <div><dt>{uiText("Төлбөр")}</dt><dd>{uiText("Захиалгаа авах цэг дээр үзээд, тэнд төлнө.")}</dd></div>
           </dl>
         </div>
       </section>
@@ -114,16 +116,16 @@ function ShopPage() {
 
       {search.item != null && (
         open
-          ? <Sheet label="7K хувцас" onClose={close}><ItemView key={open.id} product={open} /></Sheet>
+          ? <Sheet label={uiText("7K хувцас")} onClose={close}><ItemView key={open.id} product={open} /></Sheet>
           : products.isPending
-            ? <Sheet label="7K хувцас" onClose={close}><p className="skeleton">Ачааллаж байна…</p></Sheet>
-            : <Sheet label="7K хувцас" onClose={close}><p className="empty">Энэ бараа олдсонгүй.</p></Sheet>
+            ? <Sheet label={uiText("7K хувцас")} onClose={close}><p className="skeleton">{uiText("Ачааллаж байна…")}</p></Sheet>
+            : <Sheet label={uiText("7K хувцас")} onClose={close}><p className="empty">{uiText("Энэ бараа олдсонгүй.")}</p></Sheet>
       )}
       {search.item == null && !!search.cart && (
-        <Sheet label="Сагс" onClose={close}><CartView products={list} onClose={close} /></Sheet>
+        <Sheet label={uiText("Сагс")} onClose={close}><CartView products={list} onClose={close} /></Sheet>
       )}
       {search.item == null && !search.cart && search.order && (
-        <Sheet label="Захиалга" onClose={close}><OrderView code={search.order} onClose={close} /></Sheet>
+        <Sheet label={uiText("Захиалга")} onClose={close}><OrderView code={search.order} onClose={close} /></Sheet>
       )}
     </main>
   );
@@ -131,6 +133,7 @@ function ShopPage() {
 
 // ── the sheet: full height at the side on a desk, from the bottom on a phone ──
 function Sheet({label, onClose, children}: {label: string; onClose: () => void; children: ReactNode}) {
+  useSiteLanguage();
   const box = useRef<HTMLElement>(null);
   const shut = useRef(onClose);
   shut.current = onClose;
@@ -150,7 +153,7 @@ function Sheet({label, onClose, children}: {label: string; onClose: () => void; 
       <aside className="shop-sheet" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={box}>
         <div className="shop-sheet-top">
           <span className="label">{label}</span>
-          <button type="button" className="btn btn-quiet btn-small" onClick={onClose}>Хаах</button>
+          <button type="button" className="btn btn-quiet btn-small" onClick={onClose}>{uiText("Хаах")}</button>
         </div>
         <div className="shop-sheet-body">{children}</div>
       </aside>
@@ -160,15 +163,16 @@ function Sheet({label, onClose, children}: {label: string; onClose: () => void; 
 
 // ── one product ──────────────────────────────────────────────────────
 function ItemView({product: p}: {product: Product}) {
+  useSiteLanguage();
   const cart     = useCart();
   const navigate = Route.useNavigate();
   const [size, setSize]   = useState<string | null>(p.sizes.length ? null : "");
   const [error, setError] = useState("");
 
   const add = () => {
-    if (size === null) { setError("Размераа сонгоно уу."); return; }
+    if (size === null) { setError(uiText("Размераа сонгоно уу.")); return; }
     cart.add(p, size);
-    toast(`«${p.name}» сагсанд орлоо`);
+    toast(uiText("«{0}» сагсанд орлоо", p.name));
     void navigate({search: (s) => ({...s, item: undefined, cart: 1}), resetScroll: false});
   };
 
@@ -177,7 +181,7 @@ function ItemView({product: p}: {product: Product}) {
       <figure className="shop-photo shop-item-photo">
         {p.imageUrl
           ? <img src={p.imageUrl} alt={p.name} />
-          : <span className="label">Зураг удахгүй</span>}
+          : <span className="label">{uiText("Зураг удахгүй")}</span>}
       </figure>
       <div className="shop-item-text">
         {p.isDemo && <DemoChip />}
@@ -186,8 +190,8 @@ function ItemView({product: p}: {product: Product}) {
         {p.description && <p className="shop-desc">{p.description}</p>}
       </div>
       {p.sizes.length > 0 && (
-        <div className="shop-sizes" role="group" aria-label="Размер">
-          <p className="label">Размер</p>
+        <div className="shop-sizes" role="group" aria-label={uiText("Размер")}>
+          <p className="label">{uiText("Размер")}</p>
           <div className="shop-size-row">
             {p.sizes.map((s) => (
               <button key={s} type="button" className="shop-size" aria-pressed={size === s}
@@ -196,17 +200,18 @@ function ItemView({product: p}: {product: Product}) {
           </div>
         </div>
       )}
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <p className="error" role="alert">{uiText(error)}</p>}
       {p.inStock
-        ? <button type="button" className="btn shop-wide" onClick={add}>Сагсанд хийх</button>
-        : <button type="button" className="btn shop-wide" disabled>Дууссан</button>}
-      <p className="muted shop-small">Авах цэг дээр үзээд, тэнд төлнө · {PICKUP.hours}</p>
+        ? <button type="button" className="btn shop-wide" onClick={add}>{uiText("Сагсанд хийх")}</button>
+        : <button type="button" className="btn shop-wide" disabled>{uiText("Дууссан")}</button>}
+      <p className="muted shop-small">{uiText("Авах цэг дээр үзээд, тэнд төлнө · ")}{PICKUP.hours}</p>
     </div>
   );
 }
 
 // ── the cart ─────────────────────────────────────────────────────────
 function CartView({products, onClose}: {products: Product[]; onClose: () => void}) {
+  useSiteLanguage();
   const cart     = useCart();
   const gate     = useLoginGate();
   const {user}   = useAuth();
@@ -241,7 +246,7 @@ function CartView({products, onClose}: {products: Product[]; onClose: () => void
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!gate()) return;
-    if (!/^\d{8}$/.test(phone.replace(/\D/g, ""))) { setError("Утасны дугаараа 8 оронгоор бичнэ үү."); return; }
+    if (!/^\d{8}$/.test(phone.replace(/\D/g, ""))) { setError(uiText("Утасны дугаараа 8 оронгоор бичнэ үү.")); return; }
     setError("");
     order.mutate();
   };
@@ -249,8 +254,8 @@ function CartView({products, onClose}: {products: Product[]; onClose: () => void
   if (cart.lines.length === 0) {
     return (
       <div className="empty shop-cart-empty">
-        <p>Сагс хоосон байна.</p>
-        <button type="button" className="btn btn-quiet" onClick={onClose}>Бараа үзэх</button>
+        <p>{uiText("Сагс хоосон байна.")}</p>
+        <button type="button" className="btn btn-quiet" onClick={onClose}>{uiText("Бараа үзэх")}</button>
       </div>
     );
   }
@@ -264,16 +269,16 @@ function CartView({products, onClose}: {products: Product[]; onClose: () => void
             <div className="shop-line-main">
               <p className="shop-line-name">{l.name}</p>
               <p className="muted shop-small">
-                {l.size ? `Размер ${l.size}` : "Нэг размер"}{l.gone && " · одоогоор дууссан"}
+                {l.size ? uiText("Размер {0}", l.size) : uiText("Нэг размер")}{l.gone && uiText(" · одоогоор дууссан")}
               </p>
-              <div className="shop-step" role="group" aria-label={`${l.name} — тоо`}>
-                <button type="button" aria-label="Нэгээр хасах"
+              <div className="shop-step" role="group" aria-label={uiText("{0} — тоо", l.name)}>
+                <button type="button" aria-label={uiText("Нэгээр хасах")}
                   onClick={() => cart.setQty(l.productId, l.size, l.qty - 1)}>−</button>
                 <span className="num" aria-live="polite">{l.qty}</span>
-                <button type="button" aria-label="Нэгээр нэмэх" disabled={l.qty >= cart.maxQty}
+                <button type="button" aria-label={uiText("Нэгээр нэмэх")} disabled={l.qty >= cart.maxQty}
                   onClick={() => cart.setQty(l.productId, l.size, l.qty + 1)}>+</button>
                 <button type="button" className="link shop-remove"
-                  onClick={() => cart.remove(l.productId, l.size)}>Хасах</button>
+                  onClick={() => cart.remove(l.productId, l.size)}>{uiText("Хасах")}</button>
               </div>
             </div>
             <p className="shop-line-price price">{mnt(l.qty * l.priceMnt)}</p>
@@ -281,31 +286,31 @@ function CartView({products, onClose}: {products: Product[]; onClose: () => void
         ))}
       </ul>
       <div className="shop-total">
-        <span className="label">Нийт</span>
+        <span className="label">{uiText("Нийт")}</span>
         <span className="shop-price price">{mnt(total)}</span>
       </div>
 
       <form className="form shop-form" onSubmit={submit} noValidate>
         <label className="field">
-          <span>Утас</span>
+          <span>{uiText("Утас")}</span>
           <input className="input" type="tel" inputMode="numeric" autoComplete="tel" maxLength={9}
-            placeholder="8 оронтой дугаар" value={phone}
+            placeholder={uiText("8 оронтой дугаар")} value={phone}
             onChange={(e) => { setPhone(e.target.value.replace(/[^\d ]/g, "")); setError(""); }} />
         </label>
         <label className="field">
-          <span>Тэмдэглэл</span>
-          <textarea className="input" maxLength={1000} placeholder="Жишээ нь: Бямба гарагт очиж авна"
+          <span>{uiText("Тэмдэглэл")}</span>
+          <textarea className="input" maxLength={1000} placeholder={uiText("Жишээ нь: Бямба гарагт очиж авна")}
             value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && <p className="error" role="alert">{uiText(error)}</p>}
         <div className="shop-pay">
-          <p>Төлбөрийг авах цэг дээр төлнө</p>
-          <p className="muted shop-small">{PICKUP.street} · {PICKUP.hours} · Утас {PICKUP.phone}</p>
+          <p>{uiText("Төлбөрийг авах цэг дээр төлнө")}</p>
+          <p className="muted shop-small">{PICKUP.street} · {PICKUP.hours} {uiText(" · Утас ")}{PICKUP.phone}</p>
         </div>
         <button type="submit" className="btn shop-wide" disabled={order.isPending}>
-          {order.isPending ? "Илгээж байна…" : "Захиалга өгөх"}
+          {order.isPending ? uiText("Илгээж байна…") : uiText("Захиалга өгөх")}
         </button>
-        {!user && <p className="muted shop-small">Захиалахын өмнө нэвтэрнэ. Сагс тань хадгалагдана.</p>}
+        {!user && <p className="muted shop-small">{uiText("Захиалахын өмнө нэвтэрнэ. Сагс тань хадгалагдана.")}</p>}
       </form>
     </div>
   );
@@ -313,28 +318,29 @@ function CartView({products, onClose}: {products: Product[]; onClose: () => void
 
 // ── the order, as a paper ticket ─────────────────────────────────────
 function OrderView({code, onClose}: {code: string; onClose: () => void}) {
+  useSiteLanguage();
   const {user, loading} = useAuth();
   const orders = useQuery({queryKey: ["orders"], queryFn: () => myOrders(), enabled: !!user});
 
   useEffect(() => { if (orders.error) toastError(orders.error); }, [orders.error]);
 
-  if (loading || (user && orders.isPending)) return <p className="skeleton">Ачааллаж байна…</p>;
+  if (loading || (user && orders.isPending)) return <p className="skeleton">{uiText("Ачааллаж байна…")}</p>;
   const o = orders.data?.find((x) => x.code === code);
   if (!o) {
     return (
       <div className="empty shop-cart-empty">
-        <p>Энэ захиалга олдсонгүй.</p>
-        <button type="button" className="btn btn-quiet" onClick={onClose}>Дэлгүүр рүү буцах</button>
+        <p>{uiText("Энэ захиалга олдсонгүй.")}</p>
+        <button type="button" className="btn btn-quiet" onClick={onClose}>{uiText("Дэлгүүр рүү буцах")}</button>
       </div>
     );
   }
 
   return (
     <div className="shop-done">
-      <p className="shop-done-head">Захиалга бүртгэгдлээ</p>
+      <p className="shop-done-head">{uiText("Захиалга бүртгэгдлээ")}</p>
       <article className="shop-ticket">
         <div className="shop-ticket-top">
-          <p className="label">Захиалгын код · {dayMonth(o.createdAt)}</p>
+          <p className="label">{uiText("Захиалгын код · ")}{dayMonth(o.createdAt)}</p>
           <p className="shop-code">{o.code}</p>
         </div>
         <ul className="shop-ticket-lines">
@@ -346,22 +352,22 @@ function OrderView({code, onClose}: {code: string; onClose: () => void}) {
           ))}
         </ul>
         <div className="shop-ticket-total">
-          <span className="label">Нийт · авах цэг дээр төлнө</span>
+          <span className="label">{uiText("Нийт · авах цэг дээр төлнө")}</span>
           <span className="shop-price price">{mnt(o.totalMnt)}</span>
         </div>
       </article>
       <div className="shop-next">
-        <p className="label">Дараа нь</p>
+        <p className="label">{uiText("Дараа нь")}</p>
         <ol>
-          <li>{PICKUP.hours} цагт авах цэг дээр очоод энэ кодыг хэлнэ.</li>
-          <li>Бараагаа үзээд төлбөрөө тэнд төлнө.</li>
-          <li>Захиалгын явцыг Профайл хэсгээс харна.</li>
+          <li>{PICKUP.hours} {uiText(" цагт авах цэг дээр очоод энэ кодыг хэлнэ.")}</li>
+          <li>{uiText("Бараагаа үзээд төлбөрөө тэнд төлнө.")}</li>
+          <li>{uiText("Захиалгын явцыг Профайл хэсгээс харна.")}</li>
         </ol>
-        <p className="muted shop-small">{PICKUP.street} · Утас {PICKUP.phone}</p>
+        <p className="muted shop-small">{PICKUP.street} {uiText(" · Утас ")}{PICKUP.phone}</p>
       </div>
       <div className="shop-done-actions">
-        <Link to="/profile" className="btn btn-quiet">Профайл руу</Link>
-        <button type="button" className="btn btn-quiet" onClick={onClose}>Дэлгүүр рүү буцах</button>
+        <Link to="/profile" className="btn btn-quiet">{uiText("Профайл руу")}</Link>
+        <button type="button" className="btn btn-quiet" onClick={onClose}>{uiText("Дэлгүүр рүү буцах")}</button>
       </div>
     </div>
   );

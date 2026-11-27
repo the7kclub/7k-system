@@ -1,6 +1,6 @@
 /* 7K — design tokens. Every page styles only through these. See DESIGN.md. */
 :root {
-  --nav-edge-h: 12px;
+  --nav-panel-w: 720px;
   --nav-glass: rgba(5,5,6,.94);
 
   /* Shared calendar palette; legacy field names remain compatible. */

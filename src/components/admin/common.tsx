@@ -1,3 +1,4 @@
+import {useLanguage as useSiteLanguage, translate as uiText} from "../../lib/i18n";
 import {useEffect, useRef, useState, type ReactNode} from "react";
 import {useQueryClient} from "@tanstack/react-query";
 import type {OrderStatus} from "../../server/types";
@@ -54,6 +55,7 @@ export function Switch({on, onChange, yes, no, label, big = false, busy = false}
   big?     : boolean;
   busy?    : boolean;
 }) {
+  useSiteLanguage();
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label}
       aria-busy={busy || undefined}
@@ -73,12 +75,13 @@ export function Field({label, error, children, wide = false, as = "div"}: {
   wide?     : boolean;
   as?       : "div" | "label";
 }) {
+  useSiteLanguage();
   const Tag = as;
   return (
     <Tag className={`field adm-field${wide ? " adm-field--wide" : ""}`}>
       <span>{label}</span>
       {children}
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error">{uiText(error)}</p>}
     </Tag>
   );
 }
@@ -91,6 +94,7 @@ export function Sheet({title, children, onSubmit, onCancel, busy}: {
   onCancel : () => void;
   busy     : boolean;
 }) {
+  useSiteLanguage();
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     ref.current?.scrollIntoView({behavior: "smooth", block: "start"});
@@ -101,9 +105,9 @@ export function Sheet({title, children, onSubmit, onCancel, busy}: {
       <form className="adm-form" noValidate onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
         {children}
         <div className="adm-form-actions">
-          <button type="button" className="btn btn-quiet" onClick={onCancel}>Болих</button>
+          <button type="button" className="btn btn-quiet" onClick={onCancel}>{uiText("Болих")}</button>
           <button type="submit" className="btn" disabled={busy}>
-            {busy ? "Хадгалж байна…" : "Хадгалах"}
+            {busy ? uiText("Хадгалж байна…") : uiText("Хадгалах")}
           </button>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {z}                                       from "zod";
 import {useEffect, useRef, useState}           from "react";
 import {useMutation, useQuery, useQueryClient}   from "@tanstack/react-query";
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/community")({
 });
 
 function CommunityPage() {
+  useSiteLanguage();
   const search = Route.useSearch();
   const tab    = search.tab ?? "challenges";
   const period = search.period ?? "month";
@@ -24,14 +26,14 @@ function CommunityPage() {
   return (
     <main className="page com">
       <div className="wrap page-head">
-        <p className="label">Хамт олон</p>
-        <h1>Хамтдаа гүйхэд <span className="serif">илүү</span> дулаан</h1>
-        <p className="lead">Сарын сорилтод нэгдээрэй. Барианы ширээн дээр ирцээ бүртгүүлэх бүрд километр тань өөрөө нэмэгдэнэ.</p>
-        <nav className="seg com-tabs" aria-label="Хэсэг">
+        <p className="label">{uiText("Хамт олон")}</p>
+        <h1>{uiText("Хамтдаа гүйхэд ")}<span className="serif">{uiText("илүү")}</span> {uiText(" дулаан")}</h1>
+        <p className="lead">{uiText("Сарын сорилтод нэгдээрэй. Барианы ширээн дээр ирцээ бүртгүүлэх бүрд километр тань өөрөө нэмэгдэнэ.")}</p>
+        <nav className="seg com-tabs" aria-label={uiText("Хэсэг")}>
           <Link to="/community" search={{tab: "challenges", period}}
-            aria-current={tab === "challenges" ? "page" : undefined}>Сорилтууд</Link>
+            aria-current={tab === "challenges" ? "page" : undefined}>{uiText("Сорилтууд")}</Link>
           <Link to="/community" search={{tab: "leaders", period}}
-            aria-current={tab === "leaders" ? "page" : undefined}>Тэргүүлэгчид</Link>
+            aria-current={tab === "leaders" ? "page" : undefined}>{uiText("Тэргүүлэгчид")}</Link>
         </nav>
       </div>
       {tab === "challenges" ? <Challenges /> : <Leaders period={period} />}
@@ -43,20 +45,21 @@ function CommunityPage() {
 const THEMES = ["snow", "dawn", "ember"] as const;
 
 function Challenges() {
+  useSiteLanguage();
   const query = useQuery({queryKey: ["challenges"], queryFn: () => listChallenges()});
   useEffect(() => { if (query.error) toastError(query.error); }, [query.error]);
   const list = query.data ?? [];
 
   return (
-    <section className="com-section" aria-label="Сорилтууд">
+    <section className="com-section" aria-label={uiText("Сорилтууд")}>
       <div className="wrap">
         {list.some((c) => c.isDemo) && <p className="com-demo"><DemoChip /></p>}
         {query.isPending ? (
-          <p className="skeleton">Ачааллаж байна…</p>
+          <p className="skeleton">{uiText("Ачааллаж байна…")}</p>
         ) : list.length === 0 ? (
           <div className="empty">
-            <p>Одоогоор нээлттэй сорилт алга. Шинэ сорилт зарлагдахаар энд гарна.</p>
-            <p className="com-empty-do"><Link className="link" to="/events" search={{view: "upcoming"}}>Бямба гарагийн гүйлтэд бүртгүүлэх</Link></p>
+            <p>{uiText("Одоогоор нээлттэй сорилт алга. Шинэ сорилт зарлагдахаар энд гарна.")}</p>
+            <p className="com-empty-do"><Link className="link" to="/events" search={{view: "upcoming"}}>{uiText("Бямба гарагийн гүйлтэд бүртгүүлэх")}</Link></p>
           </div>
         ) : (
           <ul className="com-cards">
@@ -64,8 +67,8 @@ function Challenges() {
           </ul>
         )}
         <div className="com-how">
-          <p>Километр нь таны барианы ширээн дээр ирц бүртгүүлсэн гүйлтүүдээс, сорилтын хугацаанд тоологдоно.</p>
-          <p className="label">Strava: идэвхгүй — холбогдоогүй</p>
+          <p>{uiText("Километр нь таны барианы ширээн дээр ирц бүртгүүлсэн гүйлтүүдээс, сорилтын хугацаанд тоологдоно.")}</p>
+          <p className="label">{uiText("Strava: идэвхгүй — холбогдоогүй")}</p>
         </div>
       </div>
     </section>
@@ -73,6 +76,7 @@ function Challenges() {
 }
 
 function ChallengeCard({challenge: c, theme}: {challenge: Challenge; theme: typeof THEMES[number]}) {
+  useSiteLanguage();
   const gate    = useLoginGate();
   const cache   = useQueryClient();
   const [asking, setAsking] = useState(false);
@@ -90,7 +94,7 @@ function ChallengeCard({challenge: c, theme}: {challenge: Challenge; theme: type
   const join = useMutation({
     mutationFn : () => joinChallenge({data: {id: c.id}}),
     onSuccess  : async () => {
-      toast(`«${c.title}» сорилтод нэгдлээ`);
+      toast(uiText("«{0}» сорилтод нэгдлээ", c.title));
       void celebrate(card.current);
       await refresh();
     },
@@ -99,7 +103,7 @@ function ChallengeCard({challenge: c, theme}: {challenge: Challenge; theme: type
   const leave = useMutation({
     mutationFn : () => leaveChallenge({data: {id: c.id}}),
     onSuccess  : async () => {
-      toast("Сорилтоос гарлаа");
+      toast(uiText("Сорилтоос гарлаа"));
       await refresh();
     },
     onError    : toastError,
@@ -111,42 +115,40 @@ function ChallengeCard({challenge: c, theme}: {challenge: Challenge; theme: type
       <span className="com-sticker" aria-hidden="true">{c.sticker}</span>
       <p className="label com-when">
         {span(c.startsOn, c.endsOn)}
-        {ended ? " · дууссан" : waiting ? ` · ${short(c.startsOn)}-нд эхэлнэ` : ""}
+        {ended ? uiText(" · дууссан") : waiting ? uiText(" · {0}-нд эхэлнэ", short(c.startsOn)) : ""}
       </p>
       <h2 className="com-title">{c.title}</h2>
       {c.description && <p className="com-desc">{c.description}</p>}
       <dl className="com-facts">
-        <div><dt className="label">Зорилго</dt><dd><span className="com-num">{c.targetKm}</span> км</dd></div>
-        <div><dt className="label">Нэгдсэн</dt><dd><span className="com-num">{c.participants}</span> гүйгч нэгдсэн</dd></div>
+        <div><dt className="label">{uiText("Зорилго")}</dt><dd><span className="com-num">{c.targetKm}</span> {uiText(" км")}</dd></div>
+        <div><dt className="label">{uiText("Нэгдсэн")}</dt><dd><span className="com-num">{c.participants}</span> {uiText(" гүйгч нэгдсэн")}</dd></div>
       </dl>
       {c.joined && (
         <div className="com-progress">
           <div className="com-bar" role="progressbar" aria-valuemin={0} aria-valuemax={c.targetKm}
-            aria-valuenow={c.myKm} aria-label="Миний явц">
+            aria-valuenow={c.myKm} aria-label={uiText("Миний явц")}>
             <i style={{width: `${pct}%`}} />
           </div>
           <p className="com-progress-text">
-            <span className="com-num">{fmtKm(c.myKm)} / {c.targetKm}</span> км
-            {c.myKm >= c.targetKm && <span className="com-done"> · зорилгодоо хүрлээ</span>}
+            <span className="com-num">{fmtKm(c.myKm)} / {c.targetKm}</span> {uiText("км")}{c.myKm >= c.targetKm && <span className="com-done"> {uiText(" · зорилгодоо хүрлээ")}</span>}
           </p>
         </div>
       )}
       <div className="com-actions">
         {c.joined ? (
           <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => setAsking(true)}>
-            Сорилтоос гарах
-          </button>
+            {uiText("Сорилтоос гарах")}</button>
         ) : (
           <button type="button" className="btn com-join" disabled={busy || ended}
             onClick={() => { if (gate()) join.mutate(); }}>
-            {ended ? "Сорилт дууссан" : join.isPending ? "Нэгдэж байна…" : "Сорилтод нэгдэх"}
+            {ended ? uiText("Сорилт дууссан") : join.isPending ? uiText("Нэгдэж байна…") : uiText("Сорилтод нэгдэх")}
           </button>
         )}
       </div>
       {asking && (
-        <Confirm title="Сорилтоос гарах уу?"
-          body="Ирц тань хадгалагдана. Дараа дахин нэгдвэл километр тань буцаж тоологдоно."
-          yes="Сорилтоос гарах" no="Үлдэх"
+        <Confirm title={uiText("Сорилтоос гарах уу?")}
+          body={uiText("Ирц тань хадгалагдана. Дараа дахин нэгдвэл километр тань буцаж тоологдоно.")}
+          yes={uiText("Сорилтоос гарах")} no={uiText("Үлдэх")}
           onYes={() => { setAsking(false); leave.mutate(); }}
           onNo={() => setAsking(false)} />
       )}
@@ -166,6 +168,7 @@ async function celebrate(from: Element | null): Promise<void> {
 
 // ── leaders ──────────────────────────────────────────────────────────
 function Leaders({period}: {period: "month" | "all"}) {
+  useSiteLanguage();
   const {user} = useAuth();
   const query  = useQuery({
     queryKey : ["leaders", period],
@@ -175,34 +178,34 @@ function Leaders({period}: {period: "month" | "all"}) {
   const rows = query.data ?? [];
 
   return (
-    <section className="com-section" aria-label="Тэргүүлэгчид">
+    <section className="com-section" aria-label={uiText("Тэргүүлэгчид")}>
       <div className="wrap">
         <div className="com-leaders-head">
-          <nav className="seg" aria-label="Хугацаа">
+          <nav className="seg" aria-label={uiText("Хугацаа")}>
             <Link to="/community" search={{tab: "leaders", period: "month"}}
-              aria-current={period === "month" ? "page" : undefined}>Энэ сар</Link>
+              aria-current={period === "month" ? "page" : undefined}>{uiText("Энэ сар")}</Link>
             <Link to="/community" search={{tab: "leaders", period: "all"}}
-              aria-current={period === "all" ? "page" : undefined}>Бүх цаг үе</Link>
+              aria-current={period === "all" ? "page" : undefined}>{uiText("Бүх цаг үе")}</Link>
           </nav>
           {rows.some((r) => r.isDemo) && <DemoChip />}
         </div>
         {query.isPending ? (
-          <p className="skeleton">Ачааллаж байна…</p>
+          <p className="skeleton">{uiText("Ачааллаж байна…")}</p>
         ) : rows.length === 0 ? (
           <div className="empty">
-            <p>{period === "month" ? "Энэ сард ирц бүртгэгдээгүй байна." : "Ирц бүртгэгдээгүй байна."} Эхний ирцээ бүртгүүлээд самбарт ороорой.</p>
-            <p className="com-empty-do"><Link className="link" to="/events" search={{view: "upcoming"}}>Гүйлтэд бүртгүүлэх</Link></p>
+            <p>{period === "month" ? uiText("Энэ сард ирц бүртгэгдээгүй байна.") : uiText("Ирц бүртгэгдээгүй байна.")} {uiText(" Эхний ирцээ бүртгүүлээд самбарт ороорой.")}</p>
+            <p className="com-empty-do"><Link className="link" to="/events" search={{view: "upcoming"}}>{uiText("Гүйлтэд бүртгүүлэх")}</Link></p>
           </div>
         ) : (
           <>
             <div className="com-lb-cols label" aria-hidden="true">
-              <span>№</span><span /><span>Гүйгч</span><span>Ирц</span><span>Км</span>
+              <span>№</span><span /><span>{uiText("Гүйгч")}</span><span>{uiText("Ирц")}</span><span>{uiText("Км")}</span>
             </div>
             <ol className="com-lb">
               {rows.map((r) => <LeaderLine key={`${r.rank}-${r.clubId}`} row={r} />)}
             </ol>
             {user && !rows.some((r) => r.isMe) && (
-              <p className="com-lb-note muted">Та одоогоор эхний {rows.length}-д ороогүй байна. Бямба гарагийн гүйлтэд ирж, ирцээ бүртгүүлээрэй.</p>
+              <p className="com-lb-note muted">{uiText("Та одоогоор эхний ")}{rows.length}{uiText("-д ороогүй байна. Бямба гарагийн гүйлтэд ирж, ирцээ бүртгүүлээрэй.")}</p>
             )}
           </>
         )}
@@ -212,6 +215,7 @@ function Leaders({period}: {period: "month" | "all"}) {
 }
 
 function LeaderLine({row: r}: {row: LeaderRow}) {
+  useSiteLanguage();
   const cls = ["com-lb-row", r.rank <= 3 ? "com-lb-row--top" : "", r.isMe ? "com-lb-row--me" : ""]
     .filter(Boolean).join(" ");
   return (
@@ -221,12 +225,12 @@ function LeaderLine({row: r}: {row: LeaderRow}) {
       <span className="com-who">
         <span className="com-name">
           {r.name}
-          {r.isMe && <span className="com-me">Та</span>}
+          {r.isMe && <span className="com-me">{uiText("Та")}</span>}
         </span>
         <span className="com-id">{r.clubId}</span>
       </span>
-      <span className="com-att"><span className="com-att-n">{r.attendance}</span> ирц</span>
-      <span className="com-km"><span className="com-km-n">{fmtKm(r.km)}</span> км</span>
+      <span className="com-att"><span className="com-att-n">{r.attendance}</span> {uiText(" ирц")}</span>
+      <span className="com-km"><span className="com-km-n">{fmtKm(r.km)}</span> {uiText(" км")}</span>
     </li>
   );
 }
@@ -243,7 +247,7 @@ function todayStr(): string {
 /** «12-р сарын 5» */
 function short(d: string): string {
   const p = parts(d);
-  return `${p.m}-р сарын ${p.d}`;
+  return uiText("{0}-р сарын {1}", p.m, p.d);
 }
 
 /** «12-р сарын 1 – 31», «12-р сарын 5 – 2027 оны 1-р сарын 23» */
@@ -251,7 +255,7 @@ function span(from: string, to: string): string {
   const a = parts(from), b = parts(to);
   if (a.y === b.y && a.m === b.m) return `${short(from)} – ${b.d}`;
   if (a.y === b.y) return `${short(from)} – ${short(to)}`;
-  return `${short(from)} – ${b.y} оны ${short(to)}`;
+  return uiText("{0} – {1} оны {2}", short(from), b.y, short(to));
 }
 
 const TONES = ["blue", "orange", "paper", "grey"] as const;

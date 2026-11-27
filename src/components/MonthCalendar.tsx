@@ -1,11 +1,13 @@
+import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {useEffect,useRef,useState} from 'react';
 import {monthCells,shiftDate,shiftMonth} from '../lib/races/model';
 
 export interface CalendarMark {id:string;date:string;title:string;kind?:string}
 interface Props {month:string;items:CalendarMark[];selectedDay?:string;onMonthChange:(month:string)=>void;onSelectDay:(day:string,trigger:HTMLElement)=>void;lang?:'mn'|'en';toolbar?:boolean}
 const WEEKDAYS={mn:['Дав','Мяг','Лха','Пүр','Баа','Бям','Ням'],en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']};
-export function monthLabel(month:string,lang:'mn'|'en'='mn'){return lang==='mn'?`${month.slice(0,4)} оны ${Number(month.slice(5))}-р сар`:new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(`${month}-01T00:00:00Z`));}
+export function monthLabel(month:string,lang:'mn'|'en'='mn'){return lang==='mn'?uiText("{0} оны {1}-р сар", month.slice(0,4), Number(month.slice(5))):new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(`${month}-01T00:00:00Z`));}
 export function MonthCalendar({month,items,selectedDay,onMonthChange,onSelectDay,lang='mn',toolbar=true}:Props){
+  useSiteLanguage();
  const grid=useRef<HTMLDivElement>(null),pending=useRef<string|null>(null),[focus,setFocus]=useState(`${month}-01`);
  // Focus is transient. The month remains controlled by the route, including browser Back.
  const currentFocus=focus.startsWith(month+'-')?focus:`${month}-01`;
@@ -16,7 +18,7 @@ export function MonthCalendar({month,items,selectedDay,onMonthChange,onSelectDay
  useEffect(()=>{const date=pending.current;if(date?.startsWith(month+'-')){const cell=grid.current?.querySelector<HTMLElement>(`[data-date="${date}"]`);if(cell){pending.current=null;cell.focus();}}},[month,currentFocus]);
  function move(date:string){pending.current=date;setFocus(date);if(!date.startsWith(month+'-'))onMonthChange(date.slice(0,7));}
  return <div className="month-calendar">
-  {toolbar&&<div className="mc-toolbar"><button className="rc-icon" type="button" aria-label={lang==='mn'?'Өмнөх сар':'Previous month'} onClick={()=>onMonthChange(shiftMonth(month,-1))}>←</button><h2 className="mc-title" aria-live="polite">{label}</h2><button className="rc-icon" type="button" aria-label={lang==='mn'?'Дараагийн сар':'Next month'} onClick={()=>onMonthChange(shiftMonth(month,1))}>→</button></div>}
+  {toolbar&&<div className="mc-toolbar"><button className="rc-icon" type="button" aria-label={lang==='mn'?uiText("Өмнөх сар"):'Previous month'} onClick={()=>onMonthChange(shiftMonth(month,-1))}>←</button><h2 className="mc-title" aria-live="polite">{label}</h2><button className="rc-icon" type="button" aria-label={lang==='mn'?uiText("Дараагийн сар"):'Next month'} onClick={()=>onMonthChange(shiftMonth(month,1))}>→</button></div>}
   <div className="rc-weekdays" aria-hidden="true">{WEEKDAYS[lang].map(w=><span key={w}>{w}</span>)}</div>
   <div className="rc-grid" role="grid" aria-label={label} ref={grid}>
    {Array.from({length:cells.length/7},(_,week)=><div className="rc-week" role="row" key={week}>{cells.slice(week*7,week*7+7).map((date,i)=>{

@@ -1,3 +1,4 @@
+import {useLanguage as useSiteLanguage, translate as uiText} from "../../lib/i18n";
 import {useState,type FormEvent} from 'react';
 import {useMutation,useQueryClient} from '@tanstack/react-query';
 import {Select,toast,toastError} from '../ui';
@@ -6,6 +7,7 @@ import {categories,statuses,emptyRace,raceSchema,type RaceDraft} from '../../lib
 import {useRaceLanguage,type RaceLabel} from '../../lib/races/i18n';
 import {DateField} from './DateField';
 export function RaceForm({initial=emptyRace,raceId,submissionId,adminMode=false,organizer=false,onDone}:{initial?:RaceDraft;raceId?:number;submissionId?:number;adminMode?:boolean;organizer?:boolean;onDone?:()=>void}){
+  useSiteLanguage();
  const {t}=useRaceLanguage(),cache=useQueryClient();const [form,set]=useState<RaceDraft>(initial),[key]=useState(()=>crypto.randomUUID()),[error,setError]=useState(''),[distanceText,setDistanceText]=useState(initial.distances.join(', '));
  const field=<K extends keyof RaceDraft>(k:K,v:RaceDraft[K])=>set(p=>({...p,[k]:v}));
  const save=useMutation({mutationFn:async(draft:boolean)=>{if(adminMode)await adminSaveNativeRace({data:{payload:form,id:raceId}});else await contributeRace({data:{payload:form,key,raceId,draft,submissionId}});return {ok:true};},onSuccess:()=>{toast(t('success'));void cache.invalidateQueries({queryKey:['race-workspace']});onDone?.();},onError:toastError});
@@ -20,7 +22,7 @@ export function RaceForm({initial=emptyRace,raceId,submissionId,adminMode=false,
   <label className="rc-field"><span>{t('elevation')}</span><input className="input" inputMode="numeric" value={form.elevationGainM??''} onChange={e=>field('elevationGainM',e.target.value===''?null:Number(e.target.value))}/></label>
   <div className="rc-field rc-wide"><span>{t('deadline')}</span><DateField optional value={form.regDeadline??''} onChange={v=>field('regDeadline',v||null)}/></div>
   {(['descriptionMn','descriptionEn'] as const).map(k=><label className="rc-field rc-wide" key={k}><span>{t(k)}</span><textarea className="input" rows={4} maxLength={10000} value={form[k]} onChange={e=>field(k,e.target.value)}/></label>)}
-  {error&&<p className="error rc-wide" role="alert">{error}</p>}
+  {error&&<p className="error rc-wide" role="alert">{uiText(error)}</p>}
   <div className="rc-row rc-wide"><button className="rc-button rc-primary" disabled={save.isPending} type="submit">{t('submit')}</button>{organizer&&<button className="rc-button" disabled={save.isPending} type="button" onClick={e=>send(e,true)}>{t('draftSave')}</button>}</div>
  </form>;
 }

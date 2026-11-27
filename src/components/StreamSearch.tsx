@@ -1,3 +1,4 @@
+import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 // Stream Search by Louis Studios — https://studios.lou15.com/?ref=21st-code
 // Club adaptation: controlled URL search, token colours, accessible orb and motion controls.
 import {useEffect, useRef, useState} from "react";
@@ -11,6 +12,7 @@ interface StreamSearchProps {
 const PIGMENTS=["teal","lime","gold","sky","violet","indigo","pink","red","orange"];
 
 export function StreamSearch({value,onChange,onSubmit}:StreamSearchProps) {
+  useSiteLanguage();
   const rootRef=useRef<HTMLDivElement>(null),canvasRef=useRef<HTMLCanvasElement>(null),fallbackRef=useRef<HTMLCanvasElement>(null);
   const [layout,setLayout]=useState<StreamLayout|null>(null);
   const [fallback,setFallback]=useState(false),[paused,setPaused]=useState(false),[reduced,setReduced]=useState(false);
@@ -66,21 +68,21 @@ export function StreamSearch({value,onChange,onSubmit}:StreamSearchProps) {
     <div className={`stream-search${fallback?" stream-search--fallback":""}`} ref={rootRef} data-renderer={fallback?"2d":"webgl"}>
       <canvas ref={canvasRef} className="stream-canvas" aria-hidden="true" />
       <canvas ref={fallbackRef} className="stream-backup" aria-hidden="true" />
-      {layout&&<form className={`stream-form${value?" stream-form--filled":""}`} role="search" aria-label="Календарийн хайлт"
+      {layout&&<form className={`stream-form${value?" stream-form--filled":""}`} role="search" aria-label={uiText("Календарийн хайлт")}
         style={{left:layout.pl,top:layout.cy-layout.radius,width:layout.pr-layout.pl,height:layout.radius*2}}
         onSubmit={event=>{event.preventDefault();live.current.submitAt=performance.now();live.current.invalidate();onSubmit();}}>
-        <input ref={input} type="search" name="q" aria-label="Уралдаан, байршил хайх" value={value} maxLength={120}
-          placeholder="Уралдаан, газар хайх" autoComplete="off" spellCheck={false} enterKeyHint="search"
+        <input ref={input} type="search" name="q" aria-label={uiText("Уралдаан, байршил хайх")} value={value} maxLength={120}
+          placeholder={uiText("Уралдаан, газар хайх")} autoComplete="off" spellCheck={false} enterKeyHint="search"
           onChange={event=>{onChange(event.target.value);pulse();}}
           onFocus={()=>{live.current.focusTarget=1;live.current.invalidate();}} onBlur={()=>{live.current.focusTarget=0;live.current.invalidate();}} />
-        {value&&<button type="button" className="stream-clear" aria-label="Хайлтыг цэвэрлэх" onClick={()=>{onChange("");pulse();input.current?.focus();}}>×</button>}
-        <button type="submit" className="stream-orb" aria-label="Хайх"
+        {value&&<button type="button" className="stream-clear" aria-label={uiText("Хайлтыг цэвэрлэх")} onClick={()=>{onChange("");pulse();input.current?.focus();}}>×</button>}
+        <button type="submit" className="stream-orb" aria-label={uiText("Хайх")}
           onPointerEnter={()=>{live.current.orbTarget=1;live.current.invalidate();}} onPointerLeave={()=>{live.current.orbTarget=0;live.current.invalidate();}}
           onFocus={()=>{live.current.orbTarget=1;live.current.invalidate();}} onBlur={()=>{live.current.orbTarget=0;live.current.invalidate();}}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" /><path d="m15 15 5 5" /></svg>
         </button>
       </form>}
-      {!reduced&&!fallback&&<button type="button" className="stream-motion" aria-pressed={!paused} onClick={()=>setPaused(p=>!p)}>{paused?"Хөдөлгөөн асаах":"Хөдөлгөөн зогсоох"}</button>}
+      {!reduced&&!fallback&&<button type="button" className="stream-motion" aria-pressed={!paused} onClick={()=>setPaused(p=>!p)}>{paused?uiText("Хөдөлгөөн асаах"):uiText("Хөдөлгөөн зогсоох")}</button>}
     </div>
   );
 }

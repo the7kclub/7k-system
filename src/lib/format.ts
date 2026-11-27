@@ -1,3 +1,4 @@
+import {getLanguage,translate} from "./i18n";
 // Words and numbers the way the pages show them. Ulaanbaatar time everywhere.
 const TZ = "Asia/Ulaanbaatar";
 const DAYS = ["Ням", "Даваа", "Мягмар", "Лхагва", "Пүрэв", "Баасан", "Бямба"];
@@ -29,7 +30,7 @@ export function parts(iso: string | Date): Parts {
 }
 
 /** «Бямба» */
-export const weekday = (iso: string | Date): string => DAYS[parts(iso).wd];
+export const weekday = (iso: string | Date): string => getLanguage()==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][parts(iso).wd]:DAYS[parts(iso).wd];
 /** «09:00» */
 export const time = (iso: string | Date): string => {
   const p = parts(iso);
@@ -38,7 +39,7 @@ export const time = (iso: string | Date): string => {
 /** «11-р сарын 28» */
 export const dayMonth = (iso: string | Date): string => {
   const p = parts(iso);
-  return `${p.m}-р сарын ${p.d}`;
+  return getLanguage()==="en"?new Intl.DateTimeFormat("en-GB",{timeZone:TZ,month:"short",day:"numeric"}).format(new Date(`${p.y}-${String(p.m).padStart(2,"0")}-${String(p.d).padStart(2,"0")}T12:00:00+08:00`)):`${p.m}-р сарын ${p.d}`;
 };
 /** «Бямба, 11-р сарын 28» */
 export const fullDay = (iso: string | Date): string =>
@@ -49,9 +50,9 @@ export const shortDay = (iso: string | Date): string => {
   return `${p.m}/${p.d}`;
 };
 /** «2026 оны 11-р сар» */
-export const monthTitle = (y: number, m: number): string => `${y} оны ${m}-р сар`;
+export const monthTitle = (y: number, m: number): string => getLanguage()==="en"?new Intl.DateTimeFormat("en-GB",{timeZone:TZ,month:"long",year:"numeric"}).format(new Date(`${y}-${String(m).padStart(2,"0")}-01T12:00:00+08:00`)):`${y} оны ${m}-р сар`;
 /** 0 → «үнэгүй», 35000 → «35,000₮» */
-export const fee = (n: number): string => (n > 0 ? mnt(n) : "үнэгүй");
+export const fee = (n: number): string => (n > 0 ? mnt(n) : translate("үнэгүй"));
 
 /** A maps search link for a place. */
 export const mapLink = (query: string): string =>

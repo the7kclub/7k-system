@@ -1,3 +1,4 @@
+import {useLanguage as useSiteLanguage, translate as uiText} from "../../lib/i18n";
 import {useState} from "react";
 import {Link} from "@tanstack/react-router";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
@@ -8,10 +9,10 @@ import {fullDay, time} from "../../lib/format";
 import {useDebounced, useRefresh, type TabProps} from "./common";
 
 const STATUS: Record<RsvpStatus, string> = {
-  going    : "Ирнэ",
-  waitlist : "Хүлээлгэнд",
-  maybe    : "Магадгүй",
-  declined : "Ирэхгүй",
+  get going(){return uiText("Ирнэ");},
+  get waitlist(){return uiText("Хүлээлгэнд");},
+  get maybe(){return uiText("Магадгүй");},
+  get declined(){return uiText("Ирэхгүй");},
 };
 const ATT_KEYS = [["events"], ["event"], ["profile"], ["leaderboard"], ["challenges"]];
 
@@ -24,13 +25,14 @@ function defaultEvent(list: AdminEvent[]): AdminEvent | undefined {
 }
 
 export default function RosterTab({search, go}: TabProps) {
+  useSiteLanguage();
   const events = useQuery({queryKey: ["admin", "events"], queryFn: () => adminEvents()});
   const chosen = search.event ?? (events.data ? defaultEvent(events.data)?.id : undefined);
 
-  if (events.isPending) return <p className="skeleton">Ачааллаж байна…</p>;
-  if (events.isError) return <p className="empty">Арга хэмжээнүүдийг ачаалж чадсангүй. <button type="button" className="link" onClick={() => void events.refetch()}>Дахин ачаалах</button></p>;
+  if (events.isPending) return <p className="skeleton">{uiText("Ачааллаж байна…")}</p>;
+  if (events.isError) return <p className="empty">{uiText("Арга хэмжээнүүдийг ачаалж чадсангүй. ")}<button type="button" className="link" onClick={() => void events.refetch()}>{uiText("Дахин ачаалах")}</button></p>;
   if (!events.data.length || chosen == null) {
-    return <p className="empty">Арга хэмжээ алга. <Link className="link" to="/admin" search={{tab: "events", edit: "new"}}>Арга хэмжээ нэмэх</Link></p>;
+    return <p className="empty">{uiText("Арга хэмжээ алга. ")}<Link className="link" to="/admin" search={{tab: "events", edit: "new"}}>{uiText("Арга хэмжээ нэмэх")}</Link></p>;
   }
 
   const options = [...events.data]
@@ -41,7 +43,7 @@ export default function RosterTab({search, go}: TabProps) {
     <>
       <div className="adm-bar adm-bar--pick">
         <div className="adm-pick">
-          <Select label="Арга хэмжээ" value={chosen} options={options}
+          <Select label={uiText("Арга хэмжээ")} value={chosen} options={options}
             onChange={(id) => go({event: id, q: undefined})} />
         </div>
       </div>
@@ -51,6 +53,7 @@ export default function RosterTab({search, go}: TabProps) {
 }
 
 function Roster({eventId, q, setQ}: {eventId: number; q: string; setQ: (q: string) => void}) {
+  useSiteLanguage();
   const qc      = useQueryClient();
   const refresh = useRefresh();
   const key     = ["admin", "roster", eventId];
@@ -76,8 +79,8 @@ function Roster({eventId, q, setQ}: {eventId: number; q: string; setQ: (q: strin
     },
   });
 
-  if (data.isPending) return <p className="skeleton">Ачааллаж байна…</p>;
-  if (data.isError) return <p className="empty">Ирцийн жагсаалтыг ачаалж чадсангүй. <button type="button" className="link" onClick={() => void data.refetch()}>Дахин ачаалах</button></p>;
+  if (data.isPending) return <p className="skeleton">{uiText("Ачааллаж байна…")}</p>;
+  if (data.isError) return <p className="empty">{uiText("Ирцийн жагсаалтыг ачаалж чадсангүй. ")}<button type="button" className="link" onClick={() => void data.refetch()}>{uiText("Дахин ачаалах")}</button></p>;
 
   const {event, rows} = data.data;
   const came    = rows.filter((r) => r.checkedIn).length;
@@ -88,28 +91,28 @@ function Roster({eventId, q, setQ}: {eventId: number; q: string; setQ: (q: strin
 
   return (
     <>
-      <section className="adm-code-band" aria-label="Ирцийн код">
+      <section className="adm-code-band" aria-label={uiText("Ирцийн код")}>
         <div>
-          <p className="label">Ирцийн код · барианы ширээнд хэлнэ</p>
+          <p className="label">{uiText("Ирцийн код · барианы ширээнд хэлнэ")}</p>
           <p className="adm-code">{event.checkinCode}</p>
         </div>
         <div className="adm-code-meta">
           <p className="adm-code-title">{event.sticker} {event.title}</p>
           <p className="muted">{fullDay(event.startsAt)} · {time(event.startsAt)} · {event.place}</p>
-          <p className="adm-counts"><b>{event.goingCount}</b> бүртгүүлсэн · <b>{came}</b> ирсэн</p>
+          <p className="adm-counts"><b>{event.goingCount}</b> {uiText(" бүртгүүлсэн · ")}<b>{came}</b> {uiText(" ирсэн")}</p>
         </div>
       </section>
 
       <div className="adm-bar">
-        <input className="input adm-search" type="search" value={q} placeholder="Нэр эсвэл 7K ID-аар хайх"
-          aria-label="Гүйгч хайх" onChange={(e) => setQ(e.target.value)} />
-        <button type="button" className="btn btn-quiet" onClick={() => setAdding(true)}>Гүйгч нэмэх</button>
+        <input className="input adm-search" type="search" value={q} placeholder={uiText("Нэр эсвэл 7K ID-аар хайх")}
+          aria-label={uiText("Гүйгч хайх")} onChange={(e) => setQ(e.target.value)} />
+        <button type="button" className="btn btn-quiet" onClick={() => setAdding(true)}>{uiText("Гүйгч нэмэх")}</button>
       </div>
 
       {rows.length === 0 ? (
-        <p className="empty">Одоохондоо бүртгүүлсэн хүн алга. Бүртгэлгүй ирсэн гүйгчийг «Гүйгч нэмэх»-ээр тэмдэглэнэ.</p>
+        <p className="empty">{uiText("Одоохондоо бүртгүүлсэн хүн алга. Бүртгэлгүй ирсэн гүйгчийг «Гүйгч нэмэх»-ээр тэмдэглэнэ.")}</p>
       ) : shown.length === 0 ? (
-        <p className="empty">«{q}» нэртэй гүйгч жагсаалтад алга. <button type="button" className="link" onClick={() => setAdding(true)}>Гүйгч нэмэх</button></p>
+        <p className="empty">«{q}{uiText("» нэртэй гүйгч жагсаалтад алга. ")}<button type="button" className="link" onClick={() => setAdding(true)}>{uiText("Гүйгч нэмэх")}</button></p>
       ) : (
         <ul className="adm-roster">
           {shown.map((r) => (
@@ -117,14 +120,14 @@ function Roster({eventId, q, setQ}: {eventId: number; q: string; setQ: (q: strin
               <div className="adm-roster-who">
                 <span className="adm-roster-name">{r.name}</span>
                 <span className="adm-mono muted">{r.clubId}</span>
-                <span className="muted">{r.status ? STATUS[r.status] : "Бүртгэлгүй ирсэн"}</span>
+                <span className="muted">{r.status ? STATUS[r.status] : uiText("Бүртгэлгүй ирсэн")}</span>
               </div>
               <button type="button" className="adm-check" aria-pressed={r.checkedIn}
-                aria-label={`${r.name}: ${r.checkedIn ? "Ирсэн" : "Ирээгүй"}`}
+                aria-label={`${r.name}: ${r.checkedIn ? uiText("Ирсэн") : uiText("Ирээгүй")}`}
                 disabled={busy.has(r.userId)}
                 onClick={() => mark.mutate({userId: r.userId, present: !r.checkedIn})}>
                 <span className="adm-check-box" aria-hidden="true">{r.checkedIn ? "✓" : ""}</span>
-                {r.checkedIn ? "Ирсэн" : "Ирээгүй"}
+                {r.checkedIn ? uiText("Ирсэн") : uiText("Ирээгүй")}
               </button>
             </li>
           ))}
@@ -146,6 +149,7 @@ function AddRunner({eventId, present, onClose, onAdded}: {
   onClose : () => void;
   onAdded : () => void;
 }) {
+  useSiteLanguage();
   const [q, setQ] = useState("");
   const [done, setDone] = useState<Set<number>>(new Set());
   const term   = useDebounced(q.trim());
@@ -157,25 +161,25 @@ function AddRunner({eventId, present, onClose, onAdded}: {
   const add = useMutation({
     mutationFn : (r: {userId: number; name: string}) =>
       setAttendance({data: {eventId, userId: r.userId, present: true}}),
-    onSuccess  : (_d, r) => { setDone((s) => new Set(s).add(r.userId)); toast(`${r.name} ирсэн гэж тэмдэглэлээ`); onAdded(); },
+    onSuccess  : (_d, r) => { setDone((s) => new Set(s).add(r.userId)); toast(uiText("{0} ирсэн гэж тэмдэглэлээ", r.name)); onAdded(); },
     onError    : toastError,
   });
 
   return (
-    <Modal title="Гүйгч нэмэх" onClose={onClose}
-      actions={<button type="button" className="btn btn-quiet" onClick={onClose}>Хаах</button>}>
-      <p>Бүртгэлгүй ирсэн гүйгчийг нэр эсвэл 7K ID-аар нь олоод ирсэн гэж тэмдэглэнэ.</p>
+    <Modal title={uiText("Гүйгч нэмэх")} onClose={onClose}
+      actions={<button type="button" className="btn btn-quiet" onClick={onClose}>{uiText("Хаах")}</button>}>
+      <p>{uiText("Бүртгэлгүй ирсэн гүйгчийг нэр эсвэл 7K ID-аар нь олоод ирсэн гэж тэмдэглэнэ.")}</p>
       <input className="input adm-modal-search" type="search" autoFocus value={q}
-        placeholder="Жишээ нь: Анужин эсвэл 7K-0427" aria-label="Нэр эсвэл 7K ID"
+        placeholder={uiText("Жишээ нь: Анужин эсвэл 7K-0427")} aria-label={uiText("Нэр эсвэл 7K ID")}
         onChange={(e) => setQ(e.target.value)} />
       {term.length < 2 ? (
-        <p className="adm-hint">Хоёроос дээш үсэг бичнэ үү.</p>
+        <p className="adm-hint">{uiText("Хоёроос дээш үсэг бичнэ үү.")}</p>
       ) : found.isPending ? (
-        <p className="adm-hint">Хайж байна…</p>
+        <p className="adm-hint">{uiText("Хайж байна…")}</p>
       ) : found.isError ? (
-        <p className="adm-hint">Хайж чадсангүй. Дахин оролдоно уу.</p>
+        <p className="adm-hint">{uiText("Хайж чадсангүй. Дахин оролдоно уу.")}</p>
       ) : found.data.length === 0 ? (
-        <p className="adm-hint">Олдсонгүй. Гүйгч эхлээд сайтад бүртгүүлсэн байх хэрэгтэй.</p>
+        <p className="adm-hint">{uiText("Олдсонгүй. Гүйгч эхлээд сайтад бүртгүүлсэн байх хэрэгтэй.")}</p>
       ) : (
         <ul className="adm-found">
           {found.data.map((r) => {
@@ -183,9 +187,9 @@ function AddRunner({eventId, present, onClose, onAdded}: {
             return (
               <li key={r.userId}>
                 <span><span className="adm-roster-name">{r.name}</span> <span className="adm-mono">{r.clubId}</span></span>
-                {isIn ? <span className="adm-pill adm-pill--on">Ирсэн</span> : (
+                {isIn ? <span className="adm-pill adm-pill--on">{uiText("Ирсэн")}</span> : (
                   <button type="button" className="btn btn-small" disabled={add.isPending}
-                    onClick={() => add.mutate({userId: r.userId, name: r.name})}>Ирсэн гэж тэмдэглэх</button>
+                    onClick={() => add.mutate({userId: r.userId, name: r.name})}>{uiText("Ирсэн гэж тэмдэглэх")}</button>
                 )}
               </li>
             );

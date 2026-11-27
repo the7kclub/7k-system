@@ -1,3 +1,4 @@
+import {useLanguage as useSiteLanguage, translate as uiText} from "../../lib/i18n";
 import {Select, type Option} from "../ui";
 import {parts, weekday} from "../../lib/format";
 
@@ -26,13 +27,14 @@ export function DateSelects({y, m, d, onChange, monthOnly = false}: {
   onChange  : (y: number, m: number, d: number) => void;
   monthOnly?: boolean;
 }) {
+  useSiteLanguage();
   const now   = parts(new Date()).y;
   const years = Array.from(new Set([y, now - 1, now, now + 1, now + 2])).sort((a, b) => a - b);
   const max   = daysIn(y, m);
   const set   = (ny: number, nm: number, nd: number) =>
     onChange(ny, nm, Math.min(nd, daysIn(ny, nm)));
   const yearOpts : Option<number>[] = years.map((v) => ({value: v, label: String(v)}));
-  const monthOpts: Option<number>[] = Array.from({length: 12}, (_, i) => ({value: i + 1, label: `${i + 1}-р сар`}));
+  const monthOpts: Option<number>[] = Array.from({length: 12}, (_, i) => ({value: i + 1, label: uiText("{0}-р сар", i + 1)}));
   const dayOpts  : Option<number>[] = Array.from({length: max}, (_, i) => ({
     value: i + 1,
     label: `${i + 1} · ${weekday(`${y}-${pad(m)}-${pad(i + 1)}`)}`,
@@ -40,14 +42,14 @@ export function DateSelects({y, m, d, onChange, monthOnly = false}: {
   return (
     <>
       <div className="adm-dt-cell">
-        <Select label="Он" value={y} options={yearOpts} onChange={(v) => set(v, m, d)} />
+        <Select label={uiText("Он")} value={y} options={yearOpts} onChange={(v) => set(v, m, d)} />
       </div>
       <div className="adm-dt-cell">
-        <Select label="Сар" value={m} options={monthOpts} onChange={(v) => set(y, v, d)} />
+        <Select label={uiText("Сар")} value={m} options={monthOpts} onChange={(v) => set(y, v, d)} />
       </div>
       {!monthOnly && (
         <div className="adm-dt-cell">
-          <Select label="Өдөр" value={Math.min(d, max)} options={dayOpts} onChange={(v) => set(y, m, v)} />
+          <Select label={uiText("Өдөр")} value={Math.min(d, max)} options={dayOpts} onChange={(v) => set(y, m, v)} />
         </div>
       )}
     </>
@@ -58,6 +60,7 @@ export default function DateTimeField({value, onChange}: {
   value    : string | null;
   onChange : (iso: string) => void;
 }) {
+  useSiteLanguage();
   const p    = fromIso(value);
   const emit = (patch: Partial<P>) => onChange(toIso({...p, ...patch}));
   const hours: Option<number>[] = Array.from({length: 24}, (_, i) => ({value: i, label: pad(i)}));
@@ -67,9 +70,9 @@ export default function DateTimeField({value, onChange}: {
     <div className="adm-dt">
       <DateSelects y={p.y} m={p.m} d={p.d} onChange={(y, m, d) => emit({y, m, d})} />
       <div className="adm-dt-cell adm-dt-time">
-        <Select label="Цаг" value={p.h} options={hours} onChange={(h) => emit({h})} />
+        <Select label={uiText("Цаг")} value={p.h} options={hours} onChange={(h) => emit({h})} />
         <span aria-hidden="true">:</span>
-        <Select label="Минут" value={p.min} options={mins.sort((a, b) => a.value - b.value)} onChange={(min) => emit({min})} />
+        <Select label={uiText("Минут")} value={p.min} options={mins.sort((a, b) => a.value - b.value)} onChange={(min) => emit({min})} />
       </div>
     </div>
   );

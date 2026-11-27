@@ -1,20 +1,23 @@
+import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {useEffect, useRef, useState, type ReactNode} from "react";
 
 /** «Жишээ өгөгдөл» — on every block that shows sample rows. */
 export function DemoChip({className = ""}: {className?: string}) {
-  return <span className={`demo ${className}`}>Жишээ өгөгдөл</span>;
+  useSiteLanguage();
+  return <span className={`demo ${className}`}>{uiText("Жишээ өгөгдөл")}</span>;
 }
 
 // ── Select (never the browser's own) ─────────────────────────────────
 export interface Option<T extends string | number> {value: T; label: string}
 
-export function Select<T extends string | number>({value, options, onChange, placeholder = "Сонгох", label}: {
+export function Select<T extends string | number>({value, options, onChange, placeholder = uiText("Сонгох"), label}: {
   value       : T | null;
   options     : Option<T>[];
   onChange    : (value: T) => void;
   placeholder?: string;
   label?      : string;
 }) {
+  useSiteLanguage();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -34,8 +37,8 @@ export function Select<T extends string | number>({value, options, onChange, pla
   return (
     <div className="select" ref={box}>
       <button type="button" className="select-btn" aria-haspopup="listbox"
-        aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)}>
-        <span className={current ? "" : "muted"}>{current?.label ?? placeholder}</span>
+        aria-expanded={open} aria-label={label?uiText(label):undefined} onClick={() => setOpen(!open)}>
+        <span className={current ? "" : "muted"}>{uiText(current?.label ?? placeholder)}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
@@ -43,7 +46,7 @@ export function Select<T extends string | number>({value, options, onChange, pla
           {options.map((o) => (
             <li key={String(o.value)} role="option" aria-selected={o.value === value}
               onClick={() => { onChange(o.value); setOpen(false); }}>
-              {o.label}
+              {uiText(o.label)}
             </li>
           ))}
         </ul>
@@ -59,6 +62,7 @@ export function Modal({title, children, actions, onClose}: {
   actions? : ReactNode;
   onClose  : () => void;
 }) {
+  useSiteLanguage();
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", esc);
@@ -75,7 +79,7 @@ export function Modal({title, children, actions, onClose}: {
   );
 }
 
-export function Confirm({title, body, yes, no = "Болих", onYes, onNo}: {
+export function Confirm({title, body, yes, no = uiText("Болих"), onYes, onNo}: {
   title : string;
   body? : ReactNode;
   yes   : string;
@@ -83,6 +87,7 @@ export function Confirm({title, body, yes, no = "Болих", onYes, onNo}: {
   onYes : () => void;
   onNo  : () => void;
 }) {
+  useSiteLanguage();
   return (
     <Modal title={title} onClose={onNo} actions={<>
       <button type="button" className="btn btn-quiet" onClick={onNo}>{no}</button>
@@ -102,10 +107,11 @@ export function toast(text: string, kind: "ok" | "error" = "ok"): void {
 }
 /** Show a thrown error the way a person can read it. */
 export function toastError(e: unknown): void {
-  toast(e instanceof Error && e.message ? e.message : "Алдаа гарлаа. Дахин оролдоно уу.", "error");
+  toast(e instanceof Error && e.message ? e.message : uiText("Алдаа гарлаа. Дахин оролдоно уу."), "error");
 }
 
 export function Toaster() {
+  useSiteLanguage();
   const [list, setList] = useState<Toast[]>([]);
   useEffect(() => {
     push = (t) => {
@@ -116,7 +122,7 @@ export function Toaster() {
   }, []);
   return (
     <div className="toasts" aria-live="polite">
-      {list.map((t) => <div key={t.id} className="toast" data-kind={t.kind}>{t.text}</div>)}
+      {list.map((t) => <div key={t.id} className="toast" data-kind={t.kind}>{uiText(t.text)}</div>)}
     </div>
   );
 }
