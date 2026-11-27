@@ -48,6 +48,7 @@ export interface EventItem {
 }
 
 export interface EventGuest {
+  avatarUrl? : string|null;
   name      : string;
   clubId    : string;                 // «7K-0427»
   status    : RsvpStatus;
@@ -56,6 +57,7 @@ export interface EventGuest {
 }
 
 export interface EventComment {
+  avatarUrl? : string|null;
   id        : number;
   name      : string;
   clubId    : string;
@@ -114,6 +116,7 @@ export interface AttendanceRow {
 }
 
 export interface Profile {
+  avatarUrl? : string|null;
   name         : string;
   clubId       : string;
   role         : Role;
@@ -148,6 +151,7 @@ export interface Challenge {
 }
 
 export interface LeaderRow {
+  avatarUrl? : string|null;
   rank       : number;
   name       : string;
   clubId     : string;

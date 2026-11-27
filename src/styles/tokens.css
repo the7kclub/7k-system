@@ -1,5 +1,7 @@
 /* 7K — design tokens. Every page styles only through these. See DESIGN.md. */
 :root {
+  --member-card-min: 280px;
+  --memory-view-h: 70svh;
   --com-timeline-chapter-w: 128px;
   --com-portrait-ratio: 4 / 5;
   --cal-popover-w: 320px;

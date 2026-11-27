@@ -59,8 +59,9 @@ export const leaderboard = createServerFn({method: "GET"})
     const q = db()("attendance as a")
       .join("events as e", "e.id", "a.event_id")
       .join("users as u", "u.id", "a.user_id")
-      .groupBy("u.id", "u.name", "u.club_no", "u.is_demo")
-      .select("u.id", "u.name", "u.club_no", "u.is_demo",
+      .leftJoin("member_details as md","md.user_id","u.id").leftJoin("club_media as ma","ma.id","md.avatar_media_id")
+      .groupBy("u.id", "u.name", "u.club_no", "u.is_demo", "ma.id")
+      .select("u.id", "u.name", "u.club_no", "u.is_demo", "ma.id as avatar_asset", "ma.external_url as avatar_external", "ma.storage_path as avatar_storage",
         db().raw("sum(e.distance_km) as km"),
         db().raw("count(*) as n"))
       .orderBy([{column: "km", order: "desc"}, {column: "n", order: "desc"},
@@ -70,9 +71,10 @@ export const leaderboard = createServerFn({method: "GET"})
       const {from, to} = club.ubMonth();
       q.where("e.starts_at", ">=", from).where("e.starts_at", "<", to);
     }
-    const rows: {id: number; name: string; club_no: number; is_demo: boolean;
+    const rows: {id: number; name: string; club_no: number; is_demo: boolean; avatar_asset:string|null;avatar_external:string|null;avatar_storage:string|null;
       km: string; n: string}[] = await q;
     return rows.map((r, i) => ({
+      avatarUrl  : user ? r.avatar_external || (r.avatar_storage ? `/media/${r.avatar_asset}` : null) : null,
       rank       : i + 1,
       name       : r.name,
       clubId     : club.clubIdOf(r.club_no),

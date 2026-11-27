@@ -12,8 +12,9 @@ import {AnimatedSegments} from "../components/AnimatedSegments";
 import {useAuth} from "../lib/auth";
 import {useEventClock} from "../lib/useEventClock";
 import {SHOP_URL} from "../lib/links";
+import {MemberAvatar} from "../components/MemberBasics";
 import {StravaConnection} from "../components/StravaConnection";
-import {dayMonth, fullDay, initials, mnt, parts, shortDay, time} from "../lib/format";
+import {dayMonth, fullDay, mnt, parts, shortDay, time} from "../lib/format";
 
 const profileTabs=["overview","activity","achievements","orders","account"] as const;
 export const Route = createFileRoute("/profile")({
@@ -63,7 +64,7 @@ function ProfileView({profile:p}:{profile:Profile}){
   return <div className="wrap pro-dashboard">
     <header className="pro-dashboard-head">
       <p className="label">{uiText("Миний профайл")}{p.isDemo&&<DemoChip/>}</p>
-      <div className="pro-identity"><span className="pro-avatar" aria-hidden="true">{initials(p.name)}</span><div className="pro-identity-text"><h1>{p.name}</h1><div className="pro-identity-meta"><button className="pro-id-copy" onClick={()=>void copyId()} aria-label={uiText("7K ID хуулах")}>{p.clubId}<span aria-hidden="true">⧉</span></button><span>{ROLE[p.role]}</span><span>{uiText("{0} оноос гишүүн",parts(p.joinedAt).y)}</span></div></div><div className="pro-header-actions"><Link className="rc-button" to="/calendar">{uiText("Хуанли")}</Link><Link className="rc-button" to="/profile" search={{tab:"account"}} resetScroll={false}>{uiText("Тохиргоо")}</Link></div></div>
+      <div className="pro-identity"><MemberAvatar name={p.name} src={p.avatarUrl} large/><div className="pro-identity-text"><h1>{p.name}</h1><div className="pro-identity-meta"><button className="pro-id-copy" onClick={()=>void copyId()} aria-label={uiText("7K ID хуулах")}>{p.clubId}<span aria-hidden="true">⧉</span></button><span>{ROLE[p.role]}</span><span>{uiText("{0} оноос гишүүн",parts(p.joinedAt).y)}</span></div></div><div className="pro-header-actions"><Link className="rc-button" to="/members/$clubId" params={{clubId:p.clubId}}>{uiText("Гишүүний профайл")}</Link><Link className="rc-button" to="/calendar">{uiText("Хуанли")}</Link><Link className="rc-button" to="/profile" search={{tab:"account"}} resetScroll={false}>{uiText("Тохиргоо")}</Link></div></div>
     </header>
     <dl className="pro-stat-cards" aria-label={uiText("Гүйлтийн үзүүлэлт")}>
       <div><dt>{uiText("Нийт ирц")}</dt><dd><Link to="/profile" search={{tab:"activity"}} resetScroll={false}>{p.stats.attendanceCount}<span>{uiText("гүйлт")}</span></Link></dd><dd className="pro-stat-note">{uiText("Ирц бүртгүүлсэн гүйлт")}</dd></div>
@@ -76,7 +77,7 @@ function ProfileView({profile:p}:{profile:Profile}){
     <div key={tab} className="pro-tab-panel" id={`profile-${tab}`}>
       {tab==="overview"&&<div className="pro-overview"><div className="pro-main"><Upcoming list={p.upcoming} own/><Weeks profile={p}/></div><aside className="pro-aside"><section className="pro-sec pro-shortcuts"><h2>{uiText("Хурдан үйлдэл")}</h2><Link to="/events" search={{view:"upcoming"}}>{uiText("Гүйлтэд бүртгүүлэх")}<span aria-hidden="true">↗</span></Link><Link to="/calendar">{uiText("Гараагаа төлөвлөх")}<span aria-hidden="true">↗</span></Link><Link to="/profile" search={{tab:"account"}} resetScroll={false}>{uiText("Бүртгэлээ удирдах")}<span aria-hidden="true">↗</span></Link>{p.role!=="user"&&<Link to="/admin">{uiText("Удирдлага")}<span aria-hidden="true">↗</span></Link>}</section><Stamps list={p.achievements} demo={p.isDemo} limit={3}/></aside></div>}
       {tab==="activity"&&<div className="pro-activity"><History profile={p}/><Weeks profile={p}/></div>}
-      {tab==="achievements"&&<Stamps list={p.achievements} demo={p.isDemo}/>}
+      {tab==="achievements"&&<><Stamps list={p.achievements} demo={p.isDemo}/><Link className="btn btn-quiet" to="/members/$clubId" params={{clubId:p.clubId}} search={{section:"medals"}}>{uiText("Медалиуд")}</Link></>}
       {tab==="orders"&&<Orders/>}
       {tab==="account"&&<Account profile={p}/>}
     </div>
@@ -87,14 +88,14 @@ function Account({profile:p}:{profile:Profile}){
   useSiteLanguage();
   const {user,logout}=useAuth(),cache=useQueryClient(),navigate=Route.useNavigate();
   const [name,setName]=useState(p.name),[leaving,setLeaving]=useState(false);
-  const save=useMutation({mutationFn:()=>updateName({data:{name:name.trim()}}),onSuccess:async updated=>{cache.setQueryData(["me"],updated);await cache.invalidateQueries({queryKey:["profile"]});toast(uiText("Нэр хадгалагдлаа"));},onError:toastError});
+  const save=useMutation({mutationFn:()=>updateName({data:{name:name.trim()}}),onSuccess:async updated=>{cache.setQueryData(["me"],updated);await Promise.all([cache.invalidateQueries({queryKey:["profile"]}),cache.invalidateQueries({queryKey:["member"]}),cache.invalidateQueries({queryKey:["members"]}),cache.invalidateQueries({queryKey:["leaders"]}),cache.invalidateQueries({queryKey:["event"]})]);toast(uiText("Нэр хадгалагдлаа"));},onError:toastError});
   const submit=(e:FormEvent)=>{e.preventDefault();if(name.trim()&&name.trim()!==p.name&&!save.isPending)save.mutate();};
   const signOut=async()=>{setLeaving(true);try{await logout();await navigate({to:"/"});}catch(e){toastError(e);setLeaving(false);}};
   return <div className="pro-account"><section className="pro-sec"><div className="pro-sec-head"><h2>{uiText("Хувийн мэдээлэл")}</h2></div><form className="pro-settings-form" onSubmit={submit} aria-busy={save.isPending}>
     <label className="field"><span>{uiText("Нэр")}</span><input className="input" name="name" autoComplete="name" value={name} maxLength={200} required onChange={e=>setName(e.target.value)}/></label>
     <label className="field"><span>{uiText("Имэйл")}</span><input className="input" type="email" autoComplete="email" value={user?.email??""} readOnly/><small className="muted">{uiText("Нэвтрэхэд ашигладаг имэйл хаяг.")}</small></label>
     <div className="pro-save-row"><button className="btn" type="submit" disabled={save.isPending||!name.trim()||name.trim()===p.name}>{save.isPending?uiText("Хадгалж байна…"):uiText("Хадгалах")}</button>{name!==p.name&&<button className="btn btn-quiet" type="button" disabled={save.isPending} onClick={()=>setName(p.name)}>{uiText("Болих")}</button>}</div>
-  </form></section><section className="pro-sec"><StravaConnection own/></section><section className="pro-sec pro-signout"><div><h2>{uiText("Бүртгэлээс гарах")}</h2><p className="muted">{uiText("Энэ төхөөрөмж дээрх нэвтрэлтийг дуусгана.")}</p></div><button className="btn btn-quiet" type="button" disabled={leaving} onClick={()=>void signOut()}>{leaving?uiText("Гарч байна…"):uiText("Гарах")}</button></section></div>;
+  </form></section><section className="pro-sec"><h2>{uiText("Гишүүдэд харагдах мэдээлэл")}</h2><p className="muted">{uiText("Зураг, нийгмийн холбоос, медалиа гишүүний профайлаас засна.")}</p><Link className="btn btn-quiet" to="/members/$clubId" params={{clubId:p.clubId}}>{uiText("Гишүүний профайл")}</Link></section><section className="pro-sec"><StravaConnection own/></section><section className="pro-sec pro-signout"><div><h2>{uiText("Бүртгэлээс гарах")}</h2><p className="muted">{uiText("Энэ төхөөрөмж дээрх нэвтрэлтийг дуусгана.")}</p></div><button className="btn btn-quiet" type="button" disabled={leaving} onClick={()=>void signOut()}>{leaving?uiText("Гарч байна…"):uiText("Гарах")}</button></section></div>;
 }
 
 function Weeks({profile:p}:{profile:Profile}){

@@ -1,3 +1,5 @@
+import {MemberLink,MemberAvatar} from "../components/MemberBasics";
+import {EventAlbumLink} from "../components/ClubMemories";
 import {useLanguage as useSiteLanguage, translate as uiText, getLanguage} from "../lib/i18n";
 import {z}                                   from "zod";
 import {useEffect, useRef, useState, type FormEvent} from "react";
@@ -299,7 +301,7 @@ function Invite({ev}: {ev: EventDetail}) {
             {!past && <button type="button" className="btn btn-quiet" onClick={() => downloadIcs(ev)}>{uiText("Хувийн календарьт нэмэх")}</button>}
           </div>
 
-          <Reactions ev={ev} />
+          <EventAlbumLink eventId={ev.id} past={past}/><Reactions ev={ev} />
           <Messages ev={ev} />
         </div>
       </div>
@@ -530,9 +532,9 @@ function Guests({ev, past}: {ev: EventDetail; past: boolean}) {
               <ul className="ev-guests">
                 {(all ? g.rows : g.rows.slice(0, GUESTS_SHOWN)).map((r, i) => (
                   <li key={`${r.clubId}-${i}`} className="ev-guest">
-                    <Avatar name={r.name} />
+                    <MemberLink clubId={r.clubId} ariaLabel={uiText("{0} · Профайл үзэх",r.name)}><MemberAvatar name={r.name} src={r.avatarUrl}/></MemberLink>
                     <span className="ev-guest-who">
-                      <span className="ev-guest-name">{r.name}</span>
+                      <MemberLink className="ev-guest-name member-link" clubId={r.clubId}>{r.name}</MemberLink>
                       <span className="ev-guest-id">{r.clubId}{r.checkedIn && uiText(" · ирсэн")}</span>
                     </span>
                   </li>
@@ -623,10 +625,10 @@ function Messages({ev}: {ev: EventDetail}) {
         <ul className="ev-msgs">
           {ev.comments.map((c) => (
             <li key={c.id} className="ev-msg">
-              <Avatar name={c.name} size="s" />
+              <MemberLink clubId={c.clubId} ariaLabel={uiText("{0} · Профайл үзэх",c.name)}><MemberAvatar name={c.name} src={c.avatarUrl}/></MemberLink>
               <div>
                 <p className="ev-msg-who">
-                  <span>{c.name}</span>
+                  <MemberLink clubId={c.clubId}>{c.name}</MemberLink>
                   <span className="ev-guest-id">{c.clubId} · {dayMonth(c.createdAt)}, {time(c.createdAt)}</span>
                 </p>
                 <p className="ev-msg-body">{c.body}</p>

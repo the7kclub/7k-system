@@ -307,13 +307,14 @@ const ACHIEVEMENTS: {key: string; title: string; description: string}[] = [
 /** A runner's profile as myProfile and sampleProfile show it. `viewerId`
  *  fills `my` on the upcoming events (null for a guest). */
 export async function buildProfile(
-  q: Q, u: ProfileUser, viewerId: number | null,
+  q: Q, u: ProfileUser, viewerId: number | null, membersOnly = false,
 ): Promise<Profile> {
   const att: {event_id: number; title: string; kind: string;
     starts_at: Date | string; distance_km: string | number;
     checked_at: Date | string}[] = await q("attendance as a")
     .join("events as e", "e.id", "a.event_id")
     .where("a.user_id", u.id)
+    .modify(query=>{if(membersOnly)query.where("e.published",true);})
     .orderBy("e.starts_at", "asc")
     .select("a.event_id", "e.title", "e.kind", "e.starts_at", "e.distance_km",
       "a.checked_at");
@@ -378,6 +379,7 @@ export async function buildProfile(
   const upcomingRows = await q<EventRow>("events as e")
     .join("rsvps as r", "r.event_id", "e.id")
     .where("r.user_id", u.id).whereIn("r.status", ["going", "waitlist"])
+    .modify(query=>{if(membersOnly)query.whereRaw("false");})
     .where("e.published", true)
     .where("e.starts_at", ">", new Date(Date.now() - CHECKIN_AFTER_MS))
     .orderBy("e.starts_at", "asc").select("e.*");
@@ -385,6 +387,7 @@ export async function buildProfile(
   const totalKm = att.reduce((s, a) => s + Number(a.distance_km), 0);
   const strava = viewerId === u.id ? await q("strava_accounts").where({user_id:u.id}).first("user_id") : null;
   return {
+    avatarUrl: await (await import("./member-store")).memberAvatar(q,u.id),
     name     : u.name,
     clubId   : clubIdOf(u.club_no),
     role     : u.role as Role,

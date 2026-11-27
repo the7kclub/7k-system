@@ -53,6 +53,7 @@ export const getEvent = createServerFn({method: "GET"})
     const order: Record<string, number> = {going: 0, maybe: 1, waitlist: 2};
     const guests: EventGuest[] = (await db()("rsvps as r")
       .join("users as u", "u.id", "r.user_id")
+      .leftJoin("member_details as md","md.user_id","u.id").leftJoin("club_media as ma","ma.id","md.avatar_media_id")
       .leftJoin("attendance as a", function () {
         this.on("a.event_id", "r.event_id").andOn("a.user_id", "r.user_id");
       })
@@ -60,9 +61,10 @@ export const getEvent = createServerFn({method: "GET"})
       .whereIn("r.status", ["going", "maybe", "waitlist"])
       .orderBy([{column: "r.updated_at"}, {column: "r.id"}])
       .select("u.name", "u.club_no", "u.is_demo", "r.status",
-        "a.id as attended"))
+        "ma.id as avatar_asset", "ma.external_url as avatar_external", "ma.storage_path as avatar_storage", "a.id as attended"))
       .sort((a, b) => order[a.status] - order[b.status])
       .map((g) => ({
+        avatarUrl : user ? g.avatar_external || (g.avatar_storage ? `/media/${g.avatar_asset}` : null) : null,
         name      : g.name,
         clubId    : club.clubIdOf(g.club_no),
         status    : g.status as RsvpStatus,
@@ -72,13 +74,14 @@ export const getEvent = createServerFn({method: "GET"})
 
     const comments: EventComment[] = (await db()("event_comments as c")
       .join("users as u", "u.id", "c.user_id")
+      .leftJoin("member_details as md","md.user_id","u.id").leftJoin("club_media as ma","ma.id","md.avatar_media_id")
       .where("c.event_id", row.id)
       .orderBy([{column: "c.created_at", order: "desc"},
         {column: "c.id", order: "desc"}])
       .limit(200)
       .select("c.id", "c.body", "c.created_at", "u.name", "u.club_no",
-        "u.is_demo"))
-      .map((c) => toComment(c, club.clubIdOf, club.iso));
+        "u.is_demo", "ma.id as avatar_asset", "ma.external_url as avatar_external", "ma.storage_path as avatar_storage"))
+      .map((c) => ({...toComment(c, club.clubIdOf, club.iso),avatarUrl:user ? c.avatar_external || (c.avatar_storage ? `/media/${c.avatar_asset}` : null) : null}));
 
     return {
       ...item,

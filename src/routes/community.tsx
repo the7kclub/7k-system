@@ -10,10 +10,18 @@ import {Confirm, DemoChip, toast, toastError}    from "../components/ui";
 import {useAuth, useLoginGate}                   from "../lib/auth";
 import {initials, parts}                         from "../lib/format";
 import {ClubAbout} from "../components/ClubAbout";
+import {MemberDirectory} from "../components/MemberDirectory";
+import {ClubMemories} from "../components/ClubMemories";
+import {MemberLink,MemberAvatar} from "../components/MemberBasics";
 
 export const Route = createFileRoute("/community")({
   validateSearch : z.object({
-    tab    : z.enum(["challenges", "leaders", "about"]).optional().catch(undefined),
+    tab    : z.enum(["challenges", "leaders", "about", "members", "memories"]).optional().catch(undefined),
+    q:z.string().max(120).optional().catch(undefined),
+    page:z.coerce.number().int().min(1).max(10000).optional().catch(undefined),
+    year:z.coerce.number().int().min(2000).max(2100).optional().catch(undefined),
+    album:z.coerce.number().int().positive().optional().catch(undefined),
+    photo:z.coerce.number().int().positive().optional().catch(undefined),
     period : z.enum(["month", "all"]).optional().catch(undefined),
   }),
   component      : CommunityPage,
@@ -24,13 +32,14 @@ function CommunityPage() {
   const search = Route.useSearch();
   const tab    = search.tab ?? "challenges";
   const period = search.period ?? "month";
+  const go=Route.useNavigate();
 
   return (
     <main className="page com">
       <div className="wrap page-head">
         <p className="label">{uiText("Хамт олон")}</p>
         <h1>{uiText("Хамтдаа гүйхэд ")}<span className="serif">{uiText("илүү")}</span> {uiText(" дулаан")}</h1>
-        <p className="lead">{tab==="about"?uiText("Бидний түүх, биднийг нэгтгэсэн гүйлт, 7K-ийн ард буй хүмүүс."):uiText("Сарын сорилтод нэгдээрэй. Барианы ширээн дээр ирцээ бүртгүүлэх бүрд километр тань өөрөө нэмэгдэнэ.")}</p>
+        <p className="lead">{tab==="members"?uiText("Клубын гүйгчидтэй танилцаарай."):tab==="memories"?uiText("Хамтдаа гүйсэн өдрүүд, нэг цомогт."):tab==="about"?uiText("Бидний түүх, биднийг нэгтгэсэн гүйлт, 7K-ийн ард буй хүмүүс."):uiText("Сарын сорилтод нэгдээрэй. Барианы ширээн дээр ирцээ бүртгүүлэх бүрд километр тань өөрөө нэмэгдэнэ.")}</p>
         <AnimatedSegments className="seg com-tabs" label={uiText("Хэсэг")}>
           <Link to="/community" search={{tab: "challenges", period}}
             activeOptions={{exact:true,explicitUndefined:true}}
@@ -41,9 +50,11 @@ function CommunityPage() {
           <Link to="/community" search={{tab:"about",period}}
             activeOptions={{exact:true,explicitUndefined:true}}
             aria-current={tab==="about"?"page":undefined}>{uiText("Бидний тухай")}</Link>
+          <Link to="/community" search={{tab:"members"}} activeOptions={{exact:true,explicitUndefined:true}} aria-current={tab==="members"?"page":undefined}>{uiText("Гишүүд")}</Link>
+          <Link to="/community" search={{tab:"memories"}} activeOptions={{exact:true,explicitUndefined:true}} aria-current={tab==="memories"?"page":undefined}>{uiText("Дурсамж")}</Link>
         </AnimatedSegments>
       </div>
-      {tab === "about" ? <ClubAbout/> : tab === "challenges" ? <Challenges /> : <Leaders period={period} />}
+      {tab==="members"?<MemberDirectory q={search.q??""} page={search.page??1} onQuery={q=>void go({search:p=>({...p,q:q||undefined,page:undefined}),replace:true,resetScroll:false})}/>:tab==="memories"?<ClubMemories search={search} onChange={change=>void go({search:p=>({...p,album:change.album,photo:change.photo,year:change.year}),resetScroll:false})}/>:tab === "about" ? <ClubAbout/> : tab === "challenges" ? <Challenges /> : <Leaders period={period} />}
     </main>
   );
 }
@@ -228,10 +239,10 @@ function LeaderLine({row: r}: {row: LeaderRow}) {
   return (
     <li className={cls}>
       <span className="com-rank">{r.rank}</span>
-      <span className={`com-avatar com-avatar--${avatarTone(r.clubId || r.name)}`} aria-hidden="true">{initials(r.name)}</span>
+      <MemberLink clubId={r.clubId} ariaLabel={uiText("{0} · Профайл үзэх",r.name)}><MemberAvatar name={r.name} src={r.avatarUrl}/></MemberLink>
       <span className="com-who">
         <span className="com-name">
-          {r.name}
+          <MemberLink clubId={r.clubId}>{r.name}</MemberLink>
           {r.isMe && <span className="com-me">{uiText("Та")}</span>}
         </span>
         <span className="com-id">{r.clubId}</span>

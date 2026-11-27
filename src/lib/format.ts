@@ -44,6 +44,12 @@ export const dayMonth = (iso: string | Date): string => {
 /** «Бямба, 11-р сарын 28» */
 export const fullDay = (iso: string | Date): string =>
   `${weekday(iso)}, ${dayMonth(iso)}`;
+/** Complete date for member histories, medals and photo archives. */
+export const fullDate = (iso:string|Date):string => {
+  const p=parts(iso);
+  if(getLanguage()==="mn")return `${p.y} оны ${p.m}-р сарын ${p.d}`;
+  return new Intl.DateTimeFormat("en-GB",{timeZone:TZ,year:"numeric",month:"long",day:"numeric"}).format(new Date(`${p.y}-${String(p.m).padStart(2,"0")}-${String(p.d).padStart(2,"0")}T12:00:00+08:00`));
+};
 /** «11/28» */
 export const shortDay = (iso: string | Date): string => {
   const p = parts(iso);

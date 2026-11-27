@@ -23,6 +23,8 @@ import { Route as RacesWorkspaceRouteImport } from './routes/races.workspace'
 import { Route as RacesOrganizersRouteImport } from './routes/races.organizers'
 import { Route as RacesContributeRouteImport } from './routes/races.contribute'
 import { Route as RacesAdminRouteImport } from './routes/races.admin'
+import { Route as MembersClubIdRouteImport } from './routes/members.$clubId'
+import { Route as MediaAssetIdRouteImport } from './routes/media.$assetId'
 import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
 import { Route as AuthStravaCallbackRouteImport } from './routes/auth.strava.callback'
 import { Route as AuthGoogleCallbackRouteImport } from './routes/auth.google.callback'
@@ -98,6 +100,16 @@ const RacesAdminRoute = RacesAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => RacesRoute,
 } as any)
+const MembersClubIdRoute = MembersClubIdRouteImport.update({
+  id: '/members/$clubId',
+  path: '/members/$clubId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaAssetIdRoute = MediaAssetIdRouteImport.update({
+  id: '/media/$assetId',
+  path: '/media/$assetId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsEventIdRoute = EventsEventIdRouteImport.update({
   id: '/events/$eventId',
   path: '/events/$eventId',
@@ -129,6 +141,8 @@ export interface FileRoutesByFullPath {
   '/races': typeof RacesRouteWithChildren
   '/shop': typeof ShopRoute
   '/events/$eventId': typeof EventsEventIdRoute
+  '/media/$assetId': typeof MediaAssetIdRoute
+  '/members/$clubId': typeof MembersClubIdRoute
   '/races/admin': typeof RacesAdminRoute
   '/races/contribute': typeof RacesContributeRoute
   '/races/organizers': typeof RacesOrganizersRoute
@@ -148,6 +162,8 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/shop': typeof ShopRoute
   '/events/$eventId': typeof EventsEventIdRoute
+  '/media/$assetId': typeof MediaAssetIdRoute
+  '/members/$clubId': typeof MembersClubIdRoute
   '/races/admin': typeof RacesAdminRoute
   '/races/contribute': typeof RacesContributeRoute
   '/races/organizers': typeof RacesOrganizersRoute
@@ -169,6 +185,8 @@ export interface FileRoutesById {
   '/races': typeof RacesRouteWithChildren
   '/shop': typeof ShopRoute
   '/events/$eventId': typeof EventsEventIdRoute
+  '/media/$assetId': typeof MediaAssetIdRoute
+  '/members/$clubId': typeof MembersClubIdRoute
   '/races/admin': typeof RacesAdminRoute
   '/races/contribute': typeof RacesContributeRoute
   '/races/organizers': typeof RacesOrganizersRoute
@@ -191,6 +209,8 @@ export interface FileRouteTypes {
     | '/races'
     | '/shop'
     | '/events/$eventId'
+    | '/media/$assetId'
+    | '/members/$clubId'
     | '/races/admin'
     | '/races/contribute'
     | '/races/organizers'
@@ -210,6 +230,8 @@ export interface FileRouteTypes {
     | '/profile'
     | '/shop'
     | '/events/$eventId'
+    | '/media/$assetId'
+    | '/members/$clubId'
     | '/races/admin'
     | '/races/contribute'
     | '/races/organizers'
@@ -230,6 +252,8 @@ export interface FileRouteTypes {
     | '/races'
     | '/shop'
     | '/events/$eventId'
+    | '/media/$assetId'
+    | '/members/$clubId'
     | '/races/admin'
     | '/races/contribute'
     | '/races/organizers'
@@ -251,6 +275,8 @@ export interface RootRouteChildren {
   RacesRoute: typeof RacesRouteWithChildren
   ShopRoute: typeof ShopRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
+  MediaAssetIdRoute: typeof MediaAssetIdRoute
+  MembersClubIdRoute: typeof MembersClubIdRoute
   EventsIndexRoute: typeof EventsIndexRoute
   AuthAppleCallbackRoute: typeof AuthAppleCallbackRoute
   AuthGoogleCallbackRoute: typeof AuthGoogleCallbackRoute
@@ -357,6 +383,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RacesAdminRouteImport
       parentRoute: typeof RacesRoute
     }
+    '/members/$clubId': {
+      id: '/members/$clubId'
+      path: '/members/$clubId'
+      fullPath: '/members/$clubId'
+      preLoaderRoute: typeof MembersClubIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media/$assetId': {
+      id: '/media/$assetId'
+      path: '/media/$assetId'
+      fullPath: '/media/$assetId'
+      preLoaderRoute: typeof MediaAssetIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events/$eventId': {
       id: '/events/$eventId'
       path: '/events/$eventId'
@@ -416,6 +456,8 @@ const rootRouteChildren: RootRouteChildren = {
   RacesRoute: RacesRouteWithChildren,
   ShopRoute: ShopRoute,
   EventsEventIdRoute: EventsEventIdRoute,
+  MediaAssetIdRoute: MediaAssetIdRoute,
+  MembersClubIdRoute: MembersClubIdRoute,
   EventsIndexRoute: EventsIndexRoute,
   AuthAppleCallbackRoute: AuthAppleCallbackRoute,
   AuthGoogleCallbackRoute: AuthGoogleCallbackRoute,

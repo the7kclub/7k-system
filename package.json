@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test:i18n": "tsx --test src/lib/i18n.test.ts",
     "test:auth": "tsx --test src/server/strava-core.test.ts src/server/google-core.test.ts src/server/apple-core.test.ts",
+    "test:members": "tsx --test src/server/member-store.test.ts",
     "test:races": "tsx --test src/server/native-races.test.ts",
     "test:events": "tsx --test src/server/event-flow.test.ts src/lib/calendar-events.test.ts"
   },
