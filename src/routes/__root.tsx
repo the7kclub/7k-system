@@ -5,7 +5,7 @@ import {AuthProvider} from "../lib/auth";
 import {Toaster}          from "../components/ui";
 import {ClubNavigation, ClubFooter} from "../components/ClubNavigation";
 import {
-  HeadContent, Link, Outlet, Scripts, createRootRouteWithContext,
+  HeadContent, Link, Outlet, Scripts, createRootRouteWithContext, useLocation,
 } from "@tanstack/react-router";
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Geologica:wght@200;300;400&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@1,7..72,300;1,7..72,400&display=swap";
@@ -57,11 +57,12 @@ function Document({children}: {children: ReactNode}) {
 }
 
 function Shell() {
+  const home = useLocation({select: location => location.pathname === "/"});
   return (
     <>
-      <ClubNavigation />
+      {!home && <ClubNavigation />}
       <div id="club-content" tabIndex={-1}><Outlet /></div>
-      <ClubFooter />
+      {!home && <ClubFooter />}
       <Toaster />
     </>
   );

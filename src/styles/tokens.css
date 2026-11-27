@@ -126,6 +126,18 @@
   --stream-icon: 16px;
   --stream-focus: 0 0 0 2px rgba(236, 236, 245, .65), 0 0 32px rgba(155, 175, 234, .15);
   --stream-edge-mask: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+
+  /* Compact home destination cards. */
+  --home-logo-w: 80px;
+  --home-title: 64px;
+  --home-card-title: 32px;
+  --home-card-h: 216px;
+  --home-card-art: 176px;
+  --home-card-radius: 16px;
+  --home-card-red: #b74b39;
+  --home-card-slate: #263843;
+  --home-card-motion: .3s;
+  --home-card-shadow: 0 12px 32px rgba(0, 0, 0, .25);
 }
 @media (max-width: 760px) {
   :root {
@@ -137,5 +149,7 @@
     --warp-stage-h: 420px; --warp-fallback-w: 232px; --warp-fallback-type: 72px;
     --cal-title: 48px; --cal-month-size: 64px; --cal-month-col: 80px;
     --cal-date-col: 56px; --stream-h: 280px; --stream-field-min: 270px;
+    --home-logo-w: 64px; --home-title: 36px; --home-card-title: 22px;
+    --home-card-h: 160px; --home-card-art: 100px;
   }
 }
