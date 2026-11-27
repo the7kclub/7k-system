@@ -50,7 +50,6 @@ function CommunityPage() {
           <Link to="/community" search={{tab:"about",period}}
             activeOptions={{exact:true,explicitUndefined:true}}
             aria-current={tab==="about"?"page":undefined}>{uiText("Бидний тухай")}</Link>
-          <Link to="/community" search={{tab:"members"}} activeOptions={{exact:true,explicitUndefined:true}} aria-current={tab==="members"?"page":undefined}>{uiText("Гишүүд")}</Link>
           <Link to="/community" search={{tab:"memories"}} activeOptions={{exact:true,explicitUndefined:true}} aria-current={tab==="memories"?"page":undefined}>{uiText("Дурсамж")}</Link>
         </AnimatedSegments>
       </div>
