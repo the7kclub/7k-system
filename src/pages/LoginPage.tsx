@@ -1,4 +1,4 @@
-import {useEffect,useId,useState,type FormEvent} from "react";
+import {useEffect,useId,useState,type FormEvent,type MouseEvent} from "react";
 import {Link,useNavigate,useSearch} from "@tanstack/react-router";
 import {useMutation,useQuery,useQueryClient} from "@tanstack/react-query";
 import {useAuth} from "../lib/auth";
@@ -35,8 +35,21 @@ export default function LoginPage() {
   const discardGoogle=useMutation({mutationFn:()=>discardGoogleSignup(),onSuccess:()=>cache.invalidateQueries({queryKey:["google-availability"]})});
   const strava=useMutation({mutationFn:()=>beginStravaLogin({data:{next:back,remember}}),onSuccess:r=>window.location.assign(r.url),onError:()=>setError("Strava руу шилжиж чадсангүй. Дахин оролдоно уу.")});
   const discard=useMutation({mutationFn:()=>discardStravaSignup(),onSuccess:()=>cache.invalidateQueries({queryKey:["strava-availability"]})});
+  const authBusy=busy||google.isPending||apple.isPending||strava.isPending||discardGoogle.isPending||discardApple.isPending||discard.isPending;
+  const switchMode=async(event:MouseEvent<HTMLAnchorElement>,toRegister:boolean)=>{
+    if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    if(authBusy){event.preventDefault();return;}
+    setError("");setShowPassword(false);
+    if(toRegister===registering||!googlePending)return;
+    // Leaving Google completion starts the selected email form without linking Google.
+    event.preventDefault();
+    try{
+      await discardGoogle.mutateAsync();
+      await navigate({to:"/login",search:{next,mode:toRegister?"register":undefined},resetScroll:false});
+    }catch{setError("Сонголтыг сольж чадсангүй. Дахин оролдоно уу.");}
+  };
   const submit=async(event:FormEvent)=>{
-    event.preventDefault();setBusy(true);setError("");
+    event.preventDefault();if(authBusy)return;setBusy(true);setError("");
     try{if(registering)await register(email,password,name,{remember,linkStrava:!!pending,linkGoogle:!!googlePending,linkApple:!!applePending});else await login(email,password,remember,!!googlePending,!!applePending);}
     catch(e){setError(e instanceof Error?e.message:"Нэвтэрч чадсангүй. Дахин оролдоно уу.");}finally{setBusy(false);}
   };
@@ -45,7 +58,10 @@ export default function LoginPage() {
       <Link className="auth-brand" to="/" aria-label="7K — нүүр хуудас"><ClubMark /></Link>
       <div className="auth-form-wrap">
         <header className="auth-heading"><h1>{registering?"7K-д нэгдээрэй":"Дахин тавтай морил."}</h1><p>{registering?"Өөрийн гүйлтийн түүхийг эхлүүлээрэй.":"Бүртгэлдээ нэвтэрч, замаа үргэлжлүүлээрэй."}</p></header>
-        {!googlePending&&<nav className="auth-modes" aria-label="Бүртгэлийн сонголт"><Link to="/login" search={{next}} aria-current={!registering?"page":undefined}>Нэвтрэх</Link><Link to="/login" search={{next,mode:"register"}} aria-current={registering?"page":undefined}>Бүртгүүлэх</Link></nav>}
+        <nav className="auth-modes" aria-label="Бүртгэлийн сонголт" aria-busy={authBusy}>
+          <Link to="/login" search={{next,mode:undefined}} activeOptions={{exact:true,explicitUndefined:true}} disabled={authBusy} resetScroll={false} onClick={event=>void switchMode(event,false)} aria-current={!registering?"page":undefined}>Нэвтрэх</Link>
+          <Link to="/login" search={{next,mode:"register"}} activeOptions={{exact:true,explicitUndefined:true}} disabled={authBusy} resetScroll={false} onClick={event=>void switchMode(event,true)} aria-current={registering?"page":undefined}>Бүртгүүлэх</Link>
+        </nav>
         {googlePending&&<div className="auth-pending auth-pending--google"><GoogleLogo/><p><b>{googlePending.name}</b> · Google баталгаажлаа.<br/>{googlePending.existing?"7K нууц үгээрээ нэвтэрч Google-ээ холбоно уу.":"Нэр, нууц үгээ сонгож 7K бүртгэлээ дуусгана уу."}</p><button type="button" disabled={discardGoogle.isPending} onClick={()=>discardGoogle.mutate()}>Болих</button></div>}
         {applePending&&<div className="auth-pending auth-pending--apple"><AppleLogo/><p><b>Apple баталгаажлаа.</b><br/>7K бүртгэлээ дуусгах эсвэл өмнөх бүртгэлдээ нэвтэрч холбоно уу.</p><button type="button" disabled={discardApple.isPending} onClick={()=>discardApple.mutate()}>Болих</button></div>}
         {pending&&registering&&<div className="auth-pending"><StravaLogo /><p><b>{pending.name}</b> · Strava баталгаажлаа.<br />Бүртгэлээ дуусгахын тулд мэдээллээ бөглөнө үү.</p><button type="button" disabled={discard.isPending} onClick={()=>discard.mutate()}>Болих</button></div>}
@@ -67,7 +83,7 @@ export default function LoginPage() {
           <label className="auth-field" htmlFor={`${id}-password`}><span>Нууц үг{registering&&<small>8-аас дээш тэмдэгт</small>}</span><div className="auth-password"><input id={`${id}-password`} type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} autoComplete={registering?"new-password":"current-password"} minLength={registering?8:1} maxLength={1000} required placeholder="Нууц үгээ оруулна уу" /><button type="button" aria-label={showPassword?"Нууц үг нуух":"Нууц үг харуулах"} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{showPassword&&<path d="m3 3 18 18" />}</svg></button></div></label>
           <label className="auth-remember"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)} /><span>Нэвтэрсэн хэвээр хадгалах</span></label>
           {error&&<p className="error" role="alert">{error}</p>}
-          <button className="auth-submit" type="submit" disabled={busy||strava.isPending||google.isPending||apple.isPending}>{busy?"Түр хүлээнэ үү…":registering?"Бүртгүүлэх":googlePending?"Нэвтрээд Google холбох":applePending?"Нэвтрээд Apple холбох":"Нэвтрэх"}<span aria-hidden="true">→</span></button>
+          <button className="auth-submit" type="submit" disabled={authBusy}>{busy?"Түр хүлээнэ үү…":registering?"Бүртгүүлэх":googlePending?"Нэвтрээд Google холбох":applePending?"Нэвтрээд Apple холбох":"Нэвтрэх"}<span aria-hidden="true">→</span></button>
         </form>
         {pending&&!registering&&<p className="auth-provider-note">Имэйлээрээ нэвтэрсний дараа профайлаасаа Strava холбож болно.</p>}
       </div>
