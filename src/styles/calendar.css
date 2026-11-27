@@ -107,3 +107,20 @@
   .cal-what h3 { font-size: var(--t-lead); }
   .cal-go { grid-column: 2; }
 }
+/* The calendar page now starts with a real month grid; Stream Search is expandable. */
+.cal-compact-heading { display:flex; align-items:center; flex-wrap:wrap; gap:var(--s4); padding-top:var(--s5); }
+.cal-compact-heading h1 { font-size:var(--t-h3); font-weight:300; margin-right:auto; }
+.cal .stream-search { --stream-h:var(--cal-search-h); }
+.cal .cal-tools { justify-content:flex-start; flex-wrap:wrap; padding-block:var(--s5); }
+.cal-tools > .select { min-width:var(--s10); }
+.cal-query-summary { display:flex; align-items:center; gap:var(--s3); font-size:var(--t-small); color:var(--cal-muted); }
+.cal-month-view { padding-bottom:var(--s5); scroll-margin-top:var(--s5); }
+.mc-toolbar { display:flex; align-items:center; justify-content:space-between; gap:var(--s4); margin-bottom:var(--s4); }
+.mc-title { font-size:var(--t-lead); font-weight:300; }
+.cal-month-empty { padding:var(--s5) 0; color:var(--cal-muted); }
+.cal-approx { margin-top:var(--s5); }
+.cal-approx h2 { font-size:var(--t-lead); color:var(--cal-muted); }
+.cal-day-items { padding:0; margin:0; list-style:none; }
+.cal-day-items .cal-row { grid-template-columns:var(--cal-date-col) minmax(0,1fr); gap:var(--s4); }
+.cal-day-items .cal-go { grid-column:2; }
+@media(max-width:760px) { .cal .cal-tools { gap:var(--s3); } .cal-switch a { padding-inline:var(--s3); font-size:var(--t-small); } }

@@ -52,7 +52,7 @@
   --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
   --pad: 48px;
   --wrap: 1280px;
-  --nav-h: 128px;
+  --nav-h: 144px;
   --tab-h: 0px;
   --control-h: 48px;
 
@@ -142,6 +142,18 @@
   --rc-compare-col: 168px;
   --rc-qr-w: 240px;
 
+  /* Louis Studios Soft Tabs: light raised bar, inset spring well, frosted cap. */
+  --soft-surface: #f8f9fb; --soft-stage: #eceff4; --soft-ink: #1a1b1d; --soft-muted: #62656d;
+  --soft-well: #eef0f4; --soft-shade: #89909b; --soft-highlight: #ffffff;
+  --soft-mist: #e8f8ff; --soft-sky: #dbe9fd; --soft-peri: #a3c0f6; --soft-rose: #ffd0f4;
+  --soft-teal: #6599a7; --soft-slate: #9db2c6; --soft-deep: #003752; --soft-shadow: #869ecb;
+  --soft-bar-h: 88px; --soft-slot-w: 100px; --soft-icon: 32px; --soft-label: 13px;
+  --soft-cap-w: 128px; --soft-cap-h: 88px; --soft-inset: 8px; --soft-brand-w: 72px;
+  --cal-search-h: 200px; --soft-stage-h: 360px; --soft-glass-margin: 18px;
+  --soft-bar-shadow: inset 0 2px 2px rgba(255,255,255,.9), inset -3px -5px 10px rgba(137,144,155,.06), 0 10px 18px -3px rgba(0,0,0,.22), 0 20px 40px -12px rgba(0,0,0,.18);
+  --soft-well-shadow: inset 0 4px 5px -1px rgba(137,144,155,.12), inset 0 8px 12px -2px rgba(137,144,155,.24), inset 0 -2px 2px rgba(255,255,255,.85), 0 1px 1px rgba(255,255,255,.8);
+  --soft-cap-shadow: inset -4px 0 8px var(--soft-rose), inset 5px -3px 8px rgba(255,255,255,.9), 0 9px 18px rgba(134,158,203,.45);
+
   /* Compact home destination cards. */
   --home-logo-w: 80px;
   --home-title: 64px;
@@ -173,15 +185,21 @@
 @media (max-width: 760px) {
   :root {
     --t-display: 40px; --t-figure: 44px; --t-h1: 40px; --t-h2: 32px; --t-h3: 22px; --t-lead: 18px; --t-price: 28px;
-    --pad: 20px; --nav-h: 104px; --tab-h: 0px;
+    --pad: 20px; --nav-h: 184px; --tab-h: 0px;
     --club-bib-w: 80px; --club-bib-pad: 8px; --club-control-h: 56px;
     --club-row-h: 68px; --club-scene-h: 96px; --club-scene-mark: 80px;
     --club-route-type: 28px; --club-footer-mark: 240px;
     --warp-stage-h: 420px; --warp-fallback-w: 232px; --warp-fallback-type: 72px;
     --cal-title: 48px; --cal-month-size: 64px; --cal-month-col: 80px;
     --cal-date-col: 56px; --stream-h: 280px; --stream-field-min: 270px;
+    --soft-bar-h: 72px; --soft-slot-w: 80px; --soft-icon: 26px; --soft-label: 12px;
+    --soft-cap-w: 72px; --soft-cap-h: 64px; --soft-brand-w: 56px; --soft-stage-h: 280px; --soft-glass-margin: 13px;
     --home-logo-w: 64px; --home-title: 36px; --home-card-title: 22px;
     --home-card-h: 160px; --home-card-art: 100px;
     --auth-title: 26px; --auth-user-size: 48px;
   }
+}
+
+@media(min-width:761px) and (max-width:1200px) {
+ :root { --soft-slot-w:80px; --soft-bar-h:80px; --soft-icon:28px; --soft-label:12px; --soft-cap-w:104px; --soft-cap-h:80px; --soft-brand-w:64px; }
 }

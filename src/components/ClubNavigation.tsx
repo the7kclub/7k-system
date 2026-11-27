@@ -1,6 +1,8 @@
-import {useEffect, useRef, useState, type ReactNode} from "react";
+import {useState, type ReactNode} from "react";
 import {Link, useLocation} from "@tanstack/react-router";
 import {useAuth} from "../lib/auth";
+import {SoftTabs, type SoftIcon, type SoftTab} from "./SoftTabs";
+import {RaceDialog} from "./races/RaceDialog";
 import {SHOP_URL} from "../lib/links";
 
 const SECTIONS = [
@@ -37,94 +39,27 @@ function SectionLink({section, children, onClick, className}: {
   );
 }
 
+export function ClubRouteMenu({className=""}:{className?:string}) {
+  const {user}=useAuth(),{pathname}=useLocation(),[open,setOpen]=useState(false);
+  const icons:SoftIcon[]=["home","sun","calendar","pin","rings","shop","user"];
+  const tabs:SoftTab[]=SECTIONS.map((s,i)=>({id:s.to,label:s.to==="/races"?"Уралдаан":s.to==="/events"?"Гүйлтүүд":s.label,icon:icons[i],...(s.to==="/shop"?{href:SHOP_URL}:{to:s.to})}));
+  const value=SECTIONS.find(s=>s.to==="/"?pathname==="/":pathname===s.to||pathname.startsWith(s.to+"/"))?.to??"";
+  return <><SoftTabs tabs={tabs} value={value} onAdd={()=>setOpen(true)} className={className}/>
+    {open&&<RaceDialog label="Шуурхай үйлдэл" onClose={()=>setOpen(false)}><div className="club-quick-actions">
+      <Link className="rc-button" to="/races/contribute" onClick={()=>setOpen(false)}>Уралдаан нэмэх ↗</Link>
+      {user&&user.role!=="user"&&<><Link className="rc-button" to="/admin" search={{tab:"events",edit:"new"}} onClick={()=>setOpen(false)}>Арга хэмжээ нэмэх ↗</Link><Link className="rc-button" to="/admin" onClick={()=>setOpen(false)}>Удирдлага ↗</Link></>}
+      {user?<Link className="rc-button" to="/profile" onClick={()=>setOpen(false)}>Миний 7K ↗</Link>:<Link className="rc-button" to="/login" onClick={()=>setOpen(false)}>Клубт нэвтрэх ↗</Link>}
+    </div></RaceDialog>}
+  </>;
+}
+
 export function ClubNavigation() {
-  const {user, loading} = useAuth();
-  const {pathname} = useLocation();
-  const [open, setOpen] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const current = SECTIONS.findIndex((s) => s.to === "/" ? pathname === "/" : pathname.startsWith(s.to));
-
-  useEffect(() => { setOpen(false); }, [pathname]);
-
-  useEffect(() => {
-    const panel = dialog.current;
-    if (!panel || !open) return;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    panel.showModal();
-    return () => {
-      panel.close();
-      document.body.style.overflow = overflow;
-    };
-  }, [open]);
-
-  return (
-    <>
-      <a className="club-skip" href="#club-content">Агуулга руу очих</a>
-      <header className="club-corners">
-        <Link className="club-bib" to="/" aria-label="7K — нүүр хуудас">
-          <ClubMark />
-          <span>Улаанбаатар</span>
-        </Link>
-        <button type="button" className="club-menu-toggle" aria-haspopup="dialog"
-          aria-expanded={open} aria-controls="club-route-menu" onClick={() => setOpen(true)}>
-          <svg viewBox="0 0 40 24" aria-hidden="true"><rect x="1" y="1" width="38" height="22" rx="11" /><rect x="6" y="6" width="28" height="12" rx="6" /><path d="M20 1v10" /></svg>
-          <span>Зам сонгох<small>{current >= 0 ? `${String(current + 1).padStart(2, "0")} / 07` : "7K · КЛУБ"}</small></span>
-          <span className="club-menu-arrow" aria-hidden="true">↗</span>
-        </button>
-      </header>
-
-      <dialog id="club-route-menu" className="club-menu" ref={dialog} aria-labelledby="club-menu-title"
-        onCancel={() => setOpen(false)} onClose={() => setOpen(false)}
-        onKeyDown={(event) => {
-          if (event.key !== "Tab") return;
-          const controls = event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
-          const first = controls[0];
-          const last = controls[controls.length - 1];
-          if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault(); last?.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault(); first?.focus();
-          }
-        }}>
-        <div className="club-menu-top">
-          <span className="club-eyebrow">7K · Улаанбаатар</span>
-          <button className="club-close" type="button" onClick={() => setOpen(false)} autoFocus>
-            Хаах <span aria-hidden="true">×</span>
-          </button>
-        </div>
-        <div className="club-menu-body">
-          <div className="club-menu-scene">
-            <img src="/img/2-hero.png" alt="" />
-            <ClubMark />
-            <h2 id="club-menu-title">Бүгд нэг<br /><i>зам дээр.</i></h2>
-            <p>Хурдаа өөрөө сонго.<br />Хамт олноо эндээс ол.</p>
-            <span className="club-scene-caption">Бямба бүр · 7 км · Хамтдаа</span>
-          </div>
-          <nav className="club-route-menu" aria-label="Клубын хэсгүүд">
-            <p className="club-eyebrow">Өөрийн замыг сонго</p>
-            <ol>
-              {SECTIONS.map((s, i) => (
-                <li key={s.to}>
-                  <SectionLink section={s} onClick={() => setOpen(false)}>
-                    <span className="club-route-number" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="club-route-name">{s.label}<small>{s.note}</small></span>
-                    <span className="club-route-arrow" aria-hidden="true">↗</span>
-                  </SectionLink>
-                </li>
-              ))}
-            </ol>
-            <div className="club-menu-account">
-              {user ? <>
-                <Link to="/profile" onClick={() => setOpen(false)}><span className="club-account-dot" />{user.clubId}<span>Миний гүйлт ↗</span></Link>
-                {user.role !== "user" && <Link to="/admin" onClick={() => setOpen(false)}>Удирдлага ↗</Link>}
-              </> : !loading && <Link to="/login" onClick={() => setOpen(false)}>Клубт нэвтрэх <span>7K ID авах ↗</span></Link>}
-            </div>
-          </nav>
-        </div>
-      </dialog>
-    </>
-  );
+  const {user,loading}=useAuth();
+  return <><a className="club-skip" href="#club-content">Агуулга руу очих</a><header className="club-soft-header">
+    <Link className="club-soft-brand" to="/" aria-label="7K — нүүр хуудас"><ClubMark/></Link>
+    <ClubRouteMenu/>
+    {user?<Link className="club-soft-account" to="/profile">Миний 7K ↗</Link>:!loading&&<Link className="club-soft-account" to="/login">Нэвтрэх ↗</Link>}
+  </header></>;
 }
 
 export function ClubFooter() {
