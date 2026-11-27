@@ -65,7 +65,7 @@ export function ClubNavigation() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelClose = () => { if (timer.current) clearTimeout(timer.current); };
   const reveal = () => { cancelClose(); setOpen(true); };
-  const hide = () => { cancelClose(); if (!panel.current?.contains(document.activeElement)) setOpen(false); };
+  const hide = () => { cancelClose(); if (!panel.current?.contains(document.activeElement) && !panel.current?.matches(":hover") && !toggle.current?.matches(":hover")) setOpen(false); };
   useEffect(() => { cancelClose(); setOpen(false); }, [href]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   useEffect(() => {
@@ -93,7 +93,6 @@ export function ClubNavigation() {
       onClick={e => { if((e.target as HTMLElement).closest("a")) { cancelClose(); setOpen(false); } }}
       onPointerEnter={cancelClose} onPointerLeave={e => { if(e.pointerType === "mouse") timer.current = setTimeout(hide, 220); }}
       onBlur={e => { if(!e.currentTarget.contains(e.relatedTarget)) timer.current = setTimeout(hide, 220); }}>
-      <Link className="club-soft-brand" to="/" aria-label={uiText("7K — нүүр хуудас")}><ClubMark/></Link>
       <ClubRouteMenu/>
       <SoftAccountLink account={{to:user?"/profile":"/login",label:user?uiText("Профайл"):uiText("Нэвтрэх"),
         ariaLabel:user?uiText("Миний профайл"):uiText("Нэвтрэх эсвэл бүртгүүлэх"),next:pathname,loading}}/>
