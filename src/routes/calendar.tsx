@@ -13,6 +13,7 @@ import {calendarSources} from "../lib/calendar-events";
 import {MonthCalendar, type CalendarMark} from "../components/MonthCalendar";
 import {RaceDialog} from "../components/races/RaceDialog";
 import {StreamSearch}                      from "../components/StreamSearch";
+import {CalendarPopover, CalendarIcon} from "../components/CalendarPopover";
 
 import {CalendarRacePanels,CalendarRaceActions} from "../components/races/CalendarRacePanels";
 import {useRaceLanguage} from "../lib/races/i18n";
@@ -144,21 +145,30 @@ function CalendarPage() {
 
   return (
     <main className="page cal">
-      <header className="wrap cal-compact-heading"><h1>{uiText("Календарь")}</h1>{isDemo&&<DemoChip/>}<button className="rc-button" type="button" aria-expanded={search.find==="1"} onClick={()=>void navigate({search:prev=>({...prev,find:prev.find?undefined:"1"}),resetScroll:false})}>{uiText("Хайх")}</button><button className="rc-button" disabled={loading||failed||!rows.some(r=>r.kind==="run"||!r.race.dateApprox)} onClick={()=>downloadCombinedIcs(rows.flatMap(r=>r.kind==="race"&&!r.race.dateApprox&&r.race.details?[r.race.details]:[]),rows.flatMap(r=>r.kind==="run"?[r.event]:[]),lang)}>{uiText("Хуанли татах ↓")}</button></header>
-      {search.find==="1"&&<StreamSearch value={q} onChange={changeQuery} onSubmit={()=>document.getElementById("cal-results")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}/>}
+      <header className="wrap cal-compact-heading"><h1>{uiText("Календарь")}{isDemo&&<DemoChip/>}</h1><div className="cal-heading-actions">
+        <button className="rc-icon cal-icon-control" type="button" aria-label={uiText("Хайх")} data-tooltip={uiText("Хайх")} aria-expanded={search.find==="1"} aria-controls="calendar-search" data-active={search.find==="1"} onClick={()=>void navigate({search:prev=>({...prev,find:prev.find?undefined:"1"}),resetScroll:false})}><CalendarIcon name="search"/></button>
+        <CalendarPopover label={uiText("Бусад")} icon={<CalendarIcon name="more"/>} iconOnly>{close=><div className="cal-menu-actions">
+          <button type="button" disabled={loading||failed||!rows.some(r=>r.kind==="run"||!r.race.dateApprox)} onClick={()=>{downloadCombinedIcs(rows.flatMap(r=>r.kind==="race"&&!r.race.dateApprox&&r.race.details?[r.race.details]:[]),rows.flatMap(r=>r.kind==="run"?[r.event]:[]),lang);close();}}>{uiText("Хуанли татах ↓")}</button>
+          <Link to="/races/contribute" onClick={close}>{uiText("＋ Уралдаан нэмэх")}</Link>
+          <Link to="/races/workspace" onClick={close}>{uiText("Миний санал")}</Link>
+          <Link to="/races/organizers" onClick={close}>{uiText("Зохион байгуулагчид")}</Link>
+        </div>}</CalendarPopover>
+      </div></header>
+      {search.find==="1"&&<div id="calendar-search"><StreamSearch value={q} onChange={changeQuery} onSubmit={()=>document.getElementById("cal-results")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}/></div>}
       <div className="wrap cal-tools">
-       <AnimatedSegments className="cal-switch" label={uiText("Календарийн харагдац")}><Link to="/calendar" search={{...search,view:undefined,day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} resetScroll={false} aria-current={view==="calendar"?"page":undefined}>{uiText("ХУАНЛИ")}</Link><Link to="/calendar" search={{...search,view:"list",day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} resetScroll={false} aria-current={view==="list"?"page":undefined}>{uiText("ЖАГСААЛТ")}</Link></AnimatedSegments>
-       <Select label={uiText("Он")} value={year} options={years.map(y=>({value:y,label:String(y)}))} onChange={y=>void navigate({search:prev=>({...prev,year:y===THIS_YEAR?undefined:y,day:undefined}),hash:"",resetScroll:false})}/>
-       <AnimatedSegments className="cal-switch cal-source-switch" label={uiText("Юуг харуулах")}><Link className="cal-source-all" to="/calendar" search={{...search,show:undefined,day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} resetScroll={false} aria-current={show==="all"?"page":undefined}>{uiText("Бүх гараа")}</Link><Link className="cal-source-club" to="/calendar" search={{...search,show:"7k",day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} resetScroll={false} aria-current={show==="7k"?"page":undefined}>{uiText("Зөвхөн 7K")}</Link></AnimatedSegments>
-       {q&&<div className="cal-query-summary"><span>«{q}»</span><button className="link" type="button" onClick={()=>changeQuery("")}>{uiText("Цэвэрлэх")}</button></div>}
+       <AnimatedSegments className="cal-switch cal-view-switch" label={uiText("Календарийн харагдац")}><Link to="/calendar" search={{...search,view:undefined,day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} resetScroll={false} aria-current={view==="calendar"?"page":undefined} aria-label={uiText("Сарын хуанли")} data-tooltip={uiText("Сарын хуанли")}><CalendarIcon name="grid"/></Link><Link to="/calendar" search={{...search,view:"list",day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} resetScroll={false} aria-current={view==="list"?"page":undefined} aria-label={uiText("Жилийн жагсаалт")} data-tooltip={uiText("Жилийн жагсаалт")}><CalendarIcon name="list"/></Link></AnimatedSegments>
+       <CalendarPopover label={uiText("Шүүлтүүр")} icon={<CalendarIcon name="filter"/>} active={show!=="all"||!!search.saved}>{close=><div className="cal-filter-options">
+         <div className="cal-filter-year"><span className="label">{uiText("Он")}</span><Select label={uiText("Он")} value={year} options={years.map(y=>({value:y,label:String(y)}))} onChange={y=>void navigate({search:prev=>({...prev,year:y===THIS_YEAR?undefined:y,day:undefined}),hash:"",resetScroll:false})}/></div>
+         <p className="label">{uiText("Юуг харуулах")}</p>
+         <AnimatedSegments className="cal-switch cal-source-switch" label={uiText("Юуг харуулах")}><Link className="cal-source-all" to="/calendar" search={{...search,show:undefined,day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} resetScroll={false} aria-current={show==="all"?"page":undefined} onClick={close}>{uiText("Бүх гараа")}</Link><Link className="cal-source-club" to="/calendar" search={{...search,show:"7k",day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} resetScroll={false} aria-current={show==="7k"?"page":undefined} onClick={close}>{uiText("Зөвхөн 7K")}</Link></AnimatedSegments>
+         <button type="button" className="cal-saved-option" aria-pressed={!!search.saved} onClick={()=>{void navigate({search:p=>({...p,saved:p.saved?undefined:"1",day:undefined}),resetScroll:false});close();}}><span className="cal-option-check" aria-hidden="true">{search.saved?"✓":""}</span>{uiText("Хадгалсан уралдаан")}</button>
+       </div>}</CalendarPopover>
       </div>
-      <div className="wrap cal-planner-tools">
-        <Link className="rc-button" to="/races/contribute">{uiText("＋ Уралдаан нэмэх")}</Link>
-        <Link className="rc-text-link" to="/races/organizers">{uiText("Зохион байгуулагчид")}</Link>
-        <Link className="rc-text-link" to="/races/workspace">{uiText("Миний санал")}</Link>
-        <button className="rc-button" aria-pressed={!!search.saved} onClick={()=>void navigate({search:p=>({...p,saved:p.saved?undefined:"1",day:undefined}),resetScroll:false})}>{uiText("Хадгалсан уралдаан")}</button>
-
-      </div>
+      {(q||show!=="all"||search.saved)&&<div className="wrap cal-active-filters" aria-label={uiText("Идэвхтэй шүүлтүүр")}>
+        {show!=="all"&&<button type="button" onClick={()=>void navigate({search:p=>({...p,show:undefined,day:undefined}),resetScroll:false})}>{uiText("Зөвхөн 7K")}<span aria-hidden="true">×</span><span className="cal-sr-only">{uiText("Цэвэрлэх")}</span></button>}
+        {search.saved&&<button type="button" onClick={()=>void navigate({search:p=>({...p,saved:undefined,day:undefined}),resetScroll:false})}>{uiText("Хадгалсан уралдаан")}<span aria-hidden="true">×</span><span className="cal-sr-only">{uiText("Цэвэрлэх")}</span></button>}
+        {q&&<button type="button" onClick={()=>changeQuery("")}>«{q}»<span aria-hidden="true">×</span><span className="cal-sr-only">{uiText("Хайлтыг цэвэрлэх")}</span></button>}
+      </div>}
       {view==="calendar"&&<section className="wrap cal-month-view" id="cal-results" tabIndex={-1} aria-label={view==="calendar"?uiText("Сарын хуанли"):uiText("Жилийн жагсаалт")}>
        {loading?<p className="skeleton" role="status">{uiText("Ачааллаж байна…")}</p>:failed?<div className="empty"><p>{uiText("Календарийг ачаалж чадсангүй.")}</p><button className="rc-button" onClick={()=>{void races.refetch();void events.refetch();}}>{uiText("Дахин ачаалах")}</button></div>:view==="calendar"?<>
         <MonthCalendar lang={lang} month={month} items={marks} selectedDay={search.day} onMonthChange={changeMonth} onSelectDay={(day,el)=>{trigger.current=el;void navigate({search:prev=>({...prev,day}),resetScroll:false});}}/>

@@ -1,5 +1,7 @@
 /* 7K — design tokens. Every page styles only through these. See DESIGN.md. */
 :root {
+  --cal-popover-w: 320px;
+  --cal-control-icon: 20px;
   --nav-rest-radius: 35% / 50%;
   --nav-open-radius: 44% 56% 52% 48% / 58% 44% 56% 42%;
   --nav-morph-time: .52s;

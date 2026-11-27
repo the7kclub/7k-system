@@ -20,8 +20,10 @@ export function Select<T extends string | number>({value, options, onChange, pla
   useSiteLanguage();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const focusTrigger=()=>box.current?.querySelector<HTMLButtonElement>(".select-btn")?.focus();
   useEffect(() => {
     if (!open) return;
+    box.current?.querySelector<HTMLElement>('[aria-selected="true"], [role="option"]')?.focus();
     const away = (e: MouseEvent) => {
       if (!box.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -37,15 +39,25 @@ export function Select<T extends string | number>({value, options, onChange, pla
   return (
     <div className="select" ref={box}>
       <button type="button" className="select-btn" aria-haspopup="listbox"
-        aria-expanded={open} aria-label={label?uiText(label):undefined} onClick={() => setOpen(!open)}>
+        aria-expanded={open} aria-label={label?uiText(label):undefined} onClick={() => setOpen(!open)}
+        onKeyDown={e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();setOpen(true);}}}>
         <span className={current ? "" : "muted"}>{uiText(current?.label ?? placeholder)}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
-        <ul className="select-list" role="listbox">
+        <ul className="select-list" role="listbox" aria-label={label?uiText(label):undefined}
+          onKeyDown={e=>{
+            if(e.key==="Escape"){e.preventDefault();e.stopPropagation();setOpen(false);focusTrigger();return;}
+            const options=Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[role="option"]'));
+            const index=options.indexOf(document.activeElement as HTMLElement);
+            if(["ArrowDown","ArrowUp","Home","End"].includes(e.key)){
+              e.preventDefault();options[e.key==="Home"?0:e.key==="End"?options.length-1:(index+(e.key==="ArrowDown"?1:-1)+options.length)%options.length]?.focus();
+            }
+          }}>
           {options.map((o) => (
-            <li key={String(o.value)} role="option" aria-selected={o.value === value}
-              onClick={() => { onChange(o.value); setOpen(false); }}>
+            <li key={String(o.value)} role="option" tabIndex={0} aria-selected={o.value === value}
+              onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onChange(o.value);setOpen(false);focusTrigger();}}}
+              onClick={() => { onChange(o.value); setOpen(false); focusTrigger(); }}>
               {uiText(o.label)}
             </li>
           ))}
