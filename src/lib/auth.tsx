@@ -7,8 +7,8 @@ import type {User} from "../server/types";
 interface Auth {
   user     : User | null;
   loading  : boolean;
-  login    : (email: string, password: string, remember?: boolean) => Promise<void>;
-  register : (email: string, password: string, name: string, options?: {remember?: boolean; linkStrava?: boolean}) => Promise<void>;
+  login    : (email: string, password: string, remember?: boolean, linkGoogle?: boolean) => Promise<void>;
+  register : (email: string, password: string, name: string, options?: {remember?: boolean; linkStrava?: boolean; linkGoogle?: boolean}) => Promise<void>;
   logout   : () => Promise<void>;
 }
 
@@ -29,10 +29,10 @@ export function AuthProvider({children}: {children: ReactNode}) {
   const value: Auth = {
     user     : query.data ?? null,
     loading  : query.isPending,
-    login    : async (email, password, remember = true) =>
-      become(await api.login({data: {email, password, remember}})),
+    login    : async (email, password, remember = true, linkGoogle = false) =>
+      become(await api.login({data: {email, password, remember, linkGoogle}})),
     register : async (email, password, name, options) =>
-      become(await api.register({data: {email, password, name, remember: options?.remember ?? true, linkStrava: options?.linkStrava}})),
+      become(await api.register({data: {email, password, name, remember: options?.remember ?? true, linkStrava: options?.linkStrava, linkGoogle: options?.linkGoogle}})),
     logout   : async () => {
       await api.logout();
       become(null);

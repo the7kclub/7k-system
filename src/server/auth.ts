@@ -18,7 +18,7 @@ export const me = createServerFn({method: "GET"})
     (await import("./session")).currentUser());
 
 export const login = createServerFn({method: "POST"})
-  .inputValidator(Credentials)
+  .inputValidator(Credentials.extend({linkGoogle:z.boolean().optional()}))
   .handler(async ({data}): Promise<User> => {
     const {db}            = await import("./db");
     const {checkPassword} = await import("./password");
@@ -27,6 +27,10 @@ export const login = createServerFn({method: "POST"})
       .first();
     if (!row || !(await checkPassword(data.password, row.password_hash)))
       throw new Error("Имэйл эсвэл нууц үг буруу");
+    if(data.linkGoogle){
+      await db().transaction(async trx=>{await (await import("./google-service")).attachPending(trx,row.id);});
+      (await import("./google-service")).clearSignupCookie();
+    } else await (await import("./google-service")).discardSignup();
     await (await import("./strava-service")).discardSignup();
     await s.startSession(row.id, data.remember);
     return s.shown(row);
@@ -37,8 +41,10 @@ export const register = createServerFn({method: "POST"})
     name     : z.string().trim().min(1, "Нэрээ бичнэ үү").max(200),
     password : z.string().min(8, "Нууц үг 8-аас дээш тэмдэгт").max(1000),
     linkStrava: z.boolean().optional(),
+    linkGoogle: z.boolean().optional(),
   }))
   .handler(async ({data}): Promise<User> => {
+    if(data.linkGoogle&&data.linkStrava)throw new Error("Нэг бүртгэлээр үргэлжлүүлнэ үү.");
     const {db}           = await import("./db");
     const {hashPassword} = await import("./password");
     const s              = await import("./session");
@@ -63,10 +69,13 @@ export const register = createServerFn({method: "POST"})
       }).onConflict("email").ignore().returning("*");
       if (created && data.linkStrava)
         await (await import("./strava-service")).attachPending(trx, created.id);
+      if(created&&data.linkGoogle)await (await import("./google-service")).attachPending(trx,created.id);
       return created;
     });
     if (!row) throw new Error("Энэ имэйлээр бүртгэл байна");
     if (data.linkStrava) (await import("./strava-service")).clearSignupCookie();
+    if(data.linkGoogle)(await import("./google-service")).clearSignupCookie();
+    else await (await import("./google-service")).discardSignup();
     await s.startSession(row.id, data.remember);
     return s.shown(row);
   });

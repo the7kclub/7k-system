@@ -59,7 +59,7 @@ function Document({children}: {children: ReactNode}) {
 
 function Shell() {
   const home = useLocation({select: location => location.pathname === "/"});
-  const compact = useLocation({select: location => location.pathname === "/login" || location.pathname.startsWith("/auth/strava/")});
+  const compact = useLocation({select: location => location.pathname === "/login" || (location.pathname.startsWith("/auth/strava/") || location.pathname.startsWith("/auth/google/"))});
   return (
     <>
       {!compact && <ClubNavigation />}

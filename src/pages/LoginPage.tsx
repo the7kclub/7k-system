@@ -3,6 +3,9 @@ import {Link,useNavigate,useSearch} from "@tanstack/react-router";
 import {useMutation,useQuery,useQueryClient} from "@tanstack/react-query";
 import {useAuth} from "../lib/auth";
 import {beginStravaLogin,discardStravaSignup,stravaAvailability} from "../server/strava";
+import {beginGoogleLogin,discardGoogleSignup,googleAvailability} from "../server/google";
+import {GoogleLogo} from "../components/GoogleLogo";
+import {authCommunity} from "../content/auth-community";
 import {ClubMark} from "../components/ClubNavigation";
 import {StravaLogo} from "../components/StravaLogo";
 
@@ -14,42 +17,56 @@ export default function LoginPage() {
   const [name,setName]=useState(""),[email,setEmail]=useState(""),[password,setPassword]=useState("");
   const [showPassword,setShowPassword]=useState(false),[remember,setRemember]=useState(true),[error,setError]=useState(""),[busy,setBusy]=useState(false);
   const available=useQuery({queryKey:["strava-availability"],queryFn:()=>stravaAvailability(),retry:false});
-  const pending=available.data?.pending;
+  const googleStatus=useQuery({queryKey:["google-availability"],queryFn:()=>googleAvailability(),retry:false});
+  const googlePending=googleStatus.data?.pending;
+  const pending=googlePending?null:available.data?.pending;
   const back=next&&next.startsWith("/")&&!next.startsWith("//")&&!/[\\\x00-\x1f]/.test(next)?next:"/profile";
   useEffect(()=>{if(user)void navigate({href:back,replace:true});},[user,back,navigate]);
   useEffect(()=>{if(pending){setName(n=>n||pending.name);setRemember(pending.remember);}},[pending?.name,pending?.remember]);
+  useEffect(()=>{if(googlePending){setName(n=>n||googlePending.name);setEmail(googlePending.email);setRemember(googlePending.remember);}},[googlePending?.email,googlePending?.name,googlePending?.remember]);
+  const google=useMutation({mutationFn:()=>beginGoogleLogin({data:{next:back,remember}}),onSuccess:r=>window.location.assign(r.url),onError:e=>setError(e instanceof Error?e.message:"Google руу шилжиж чадсангүй. Дахин оролдоно уу.")});
+  const discardGoogle=useMutation({mutationFn:()=>discardGoogleSignup(),onSuccess:()=>cache.invalidateQueries({queryKey:["google-availability"]})});
   const strava=useMutation({mutationFn:()=>beginStravaLogin({data:{next:back,remember}}),onSuccess:r=>window.location.assign(r.url),onError:()=>setError("Strava руу шилжиж чадсангүй. Дахин оролдоно уу.")});
   const discard=useMutation({mutationFn:()=>discardStravaSignup(),onSuccess:()=>cache.invalidateQueries({queryKey:["strava-availability"]})});
   const submit=async(event:FormEvent)=>{
     event.preventDefault();setBusy(true);setError("");
-    try{if(registering)await register(email,password,name,{remember,linkStrava:!!pending});else await login(email,password,remember);}
+    try{if(registering)await register(email,password,name,{remember,linkStrava:!!pending,linkGoogle:!!googlePending});else await login(email,password,remember,!!googlePending);}
     catch(e){setError(e instanceof Error?e.message:"Нэвтэрч чадсангүй. Дахин оролдоно уу.");}finally{setBusy(false);}
   };
   return <main className="auth-page" aria-label={registering?"Бүртгүүлэх":"Нэвтрэх"}>
     <section className="auth-form-side">
       <Link className="auth-brand" to="/" aria-label="7K — нүүр хуудас"><ClubMark /></Link>
       <div className="auth-form-wrap">
-        <div className="auth-user-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 22v-2a8 8 0 0 1 16 0v2" /></svg></div>
         <header className="auth-heading"><h1>{registering?"7K-д нэгдээрэй":"Дахин тавтай морил."}</h1><p>{registering?"Өөрийн гүйлтийн түүхийг эхлүүлээрэй.":"Бүртгэлдээ нэвтэрч, замаа үргэлжлүүлээрэй."}</p></header>
+        {!googlePending&&<nav className="auth-modes" aria-label="Бүртгэлийн сонголт"><Link to="/login" search={{next}} aria-current={!registering?"page":undefined}>Нэвтрэх</Link><Link to="/login" search={{next,mode:"register"}} aria-current={registering?"page":undefined}>Бүртгүүлэх</Link></nav>}
+        {googlePending&&<div className="auth-pending auth-pending--google"><GoogleLogo/><p><b>{googlePending.name}</b> · Google баталгаажлаа.<br/>{googlePending.existing?"7K нууц үгээрээ нэвтэрч Google-ээ холбоно уу.":"Нэр, нууц үгээ сонгож 7K бүртгэлээ дуусгана уу."}</p><button type="button" disabled={discardGoogle.isPending} onClick={()=>discardGoogle.mutate()}>Болих</button></div>}
         {pending&&registering&&<div className="auth-pending"><StravaLogo /><p><b>{pending.name}</b> · Strava баталгаажлаа.<br />Бүртгэлээ дуусгахын тулд мэдээллээ бөглөнө үү.</p><button type="button" disabled={discard.isPending} onClick={()=>discard.mutate()}>Болих</button></div>}
+        {!googlePending&&!pending&&<>
+          <div className="auth-providers" aria-label="Өөр бүртгэлээр үргэлжлүүлэх">
+            <button className="auth-google" type="button" aria-label={registering?"Google-ээр бүртгүүлэх":"Google-ээр нэвтрэх"} disabled={!googleStatus.data?.configured||google.isPending||busy||strava.isPending} onClick={()=>{setError("");google.mutate();}}><GoogleLogo/>{google.isPending?"Түр хүлээнэ үү…":"Google"}</button>
+            <button className="strava-button auth-strava" type="button" aria-label="Strava-аар үргэлжлүүлэх" disabled={!available.data?.configured||strava.isPending||busy||google.isPending} onClick={()=>{setError("");strava.mutate();}}><StravaLogo/>{strava.isPending?"Түр хүлээнэ үү…":"Strava"}</button>
+          </div>
+          {(googleStatus.data&&!googleStatus.data.configured||available.data&&!available.data.configured)&&<p className="auth-provider-note">{[googleStatus.data&&!googleStatus.data.configured?"Google":"",available.data&&!available.data.configured?"Strava":""].filter(Boolean).join(", ")} холболт одоогоор идэвхгүй.</p>}
+          {googleStatus.isError&&<button type="button" className="link auth-provider-note" onClick={()=>void googleStatus.refetch()}>Google нэвтрэлтийг дахин шалгах</button>}
+          {available.isError&&<button type="button" className="link auth-provider-note" onClick={()=>void available.refetch()}>Strava холболтыг дахин шалгах</button>}
+          <div className="auth-divider"><span>эсвэл имэйлээр</span></div>
+        </>}
         <form className="auth-form" onSubmit={submit}>
           {registering&&<label className="auth-field" htmlFor={`${id}-name`}><span>Нэр</span><input id={`${id}-name`} value={name} onChange={e=>setName(e.target.value)} autoComplete="name" maxLength={200} required placeholder="Таны нэр" /></label>}
-          <label className="auth-field" htmlFor={`${id}-email`}><span>Имэйл</span><input id={`${id}-email`} type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" maxLength={320} required placeholder="Таны имэйл хаяг" /></label>
+          <label className="auth-field" htmlFor={`${id}-email`}><span>Имэйл</span><input id={`${id}-email`} type="email" readOnly={!!googlePending} value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" maxLength={320} required placeholder="Таны имэйл хаяг" /></label>
           <label className="auth-field" htmlFor={`${id}-password`}><span>Нууц үг{registering&&<small>8-аас дээш тэмдэгт</small>}</span><div className="auth-password"><input id={`${id}-password`} type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} autoComplete={registering?"new-password":"current-password"} minLength={registering?8:1} maxLength={1000} required placeholder="Нууц үгээ оруулна уу" /><button type="button" aria-label={showPassword?"Нууц үг нуух":"Нууц үг харуулах"} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{showPassword&&<path d="m3 3 18 18" />}</svg></button></div></label>
           <label className="auth-remember"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)} /><span>Нэвтэрсэн хэвээр хадгалах</span></label>
           {error&&<p className="error" role="alert">{error}</p>}
-          <button className="auth-submit" type="submit" disabled={busy||strava.isPending}>{busy?"Түр хүлээнэ үү…":registering?"Бүртгэл үүсгэх":"Нэвтрэх"}<span aria-hidden="true">→</span></button>
+          <button className="auth-submit" type="submit" disabled={busy||strava.isPending||google.isPending}>{busy?"Түр хүлээнэ үү…":registering?"Бүртгүүлэх":googlePending?"Нэвтрээд Google холбох":"Нэвтрэх"}<span aria-hidden="true">→</span></button>
         </form>
-        {!pending&&<><div className="auth-divider"><span>эсвэл</span></div><button className="strava-button auth-strava" type="button" disabled={!available.data?.configured||strava.isPending||busy} onClick={()=>{setError("");strava.mutate();}}><StravaLogo />{strava.isPending?"Strava руу шилжиж байна…":"Strava-аар үргэлжлүүлэх"}</button>{available.data&&!available.data.configured&&<p className="auth-provider-note">Strava холболт хараахан тохируулагдаагүй байна.</p>}{available.isError&&<button type="button" className="link auth-provider-note" onClick={()=>void available.refetch()}>Strava холболтыг дахин шалгах</button>}</>}
-        <p className="auth-swap">{registering?"Бүртгэлтэй юу? ":"Анх удаа юу? "}<Link to="/login" search={{next,mode:registering?undefined:"register"}} onClick={()=>setError("")}>{registering?"Нэвтрэх":"Клубт нэгдэх"}</Link></p>
         {pending&&!registering&&<p className="auth-provider-note">Имэйлээрээ нэвтэрсний дараа профайлаасаа Strava холбож болно.</p>}
       </div>
       <Link className="auth-home" to="/">← Нүүр хуудас</Link>
     </section>
-    <aside className="auth-story" aria-label="7K гүйгчдийн клуб">
-      <div className="auth-story-top"><ClubMark /><span>Улаанбаатар · Гүйгчдийн клуб</span></div>
-      <svg className="auth-track" viewBox="0 0 500 650" fill="none" aria-hidden="true">{[0,1,2,3].map(i=><rect key={i} x={30+i*28} y={30+i*28} width={440-i*56} height={590-i*56} rx={220-i*28} />)}<path d="M250 30v170" /></svg>
-      <div className="auth-story-words"><span className="label">Нэг клуб. Олон хэмнэл.</span><h2>Замд гар.<br /><i>Хамтдаа гүй.</i></h2><p>Гүйлт, хамт олон, таны 7K түүх —<br />нэг бүртгэлээр.</p><div className="auth-story-sign"><ClubMark /><span>7K гүйгчдийн хамт олон</span></div></div>
+    <aside className={`auth-story${authCommunity.imageUrl?" auth-story--photo":""}`} aria-label="7K хамт олон ба гишүүдийн сэтгэгдэл">
+      {authCommunity.imageUrl&&<img className="auth-community-photo" src={authCommunity.imageUrl} alt={authCommunity.imageAlt}/>}
+      <div className="auth-story-top"><ClubMark/><span>7K · Хамт олон</span></div>
+      {authCommunity.reviews.length>0&&<div className="auth-member-reviews">{authCommunity.reviews.map((review,i)=><figure className="auth-member-review" key={i}><blockquote>“{review.quote}”</blockquote><figcaption><strong>{review.member}</strong>{review.detail&&<span>{review.detail}</span>}</figcaption></figure>)}</div>}
     </aside>
   </main>;
 }

@@ -25,6 +25,7 @@ import { Route as RacesContributeRouteImport } from './routes/races.contribute'
 import { Route as RacesAdminRouteImport } from './routes/races.admin'
 import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
 import { Route as AuthStravaCallbackRouteImport } from './routes/auth.strava.callback'
+import { Route as AuthGoogleCallbackRouteImport } from './routes/auth.google.callback'
 
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
@@ -106,6 +107,11 @@ const AuthStravaCallbackRoute = AuthStravaCallbackRouteImport.update({
   path: '/auth/strava/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthGoogleCallbackRoute = AuthGoogleCallbackRouteImport.update({
+  id: '/auth/google/callback',
+  path: '/auth/google/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/races/workspace': typeof RacesWorkspaceRoute
   '/events/': typeof EventsIndexRoute
   '/races/': typeof RacesIndexRoute
+  '/auth/google/callback': typeof AuthGoogleCallbackRoute
   '/auth/strava/callback': typeof AuthStravaCallbackRoute
 }
 export interface FileRoutesByTo {
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/races/workspace': typeof RacesWorkspaceRoute
   '/events': typeof EventsIndexRoute
   '/races': typeof RacesIndexRoute
+  '/auth/google/callback': typeof AuthGoogleCallbackRoute
   '/auth/strava/callback': typeof AuthStravaCallbackRoute
 }
 export interface FileRoutesById {
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/races/workspace': typeof RacesWorkspaceRoute
   '/events/': typeof EventsIndexRoute
   '/races/': typeof RacesIndexRoute
+  '/auth/google/callback': typeof AuthGoogleCallbackRoute
   '/auth/strava/callback': typeof AuthStravaCallbackRoute
 }
 export interface FileRouteTypes {
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/races/workspace'
     | '/events/'
     | '/races/'
+    | '/auth/google/callback'
     | '/auth/strava/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/races/workspace'
     | '/events'
     | '/races'
+    | '/auth/google/callback'
     | '/auth/strava/callback'
   id:
     | '__root__'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/races/workspace'
     | '/events/'
     | '/races/'
+    | '/auth/google/callback'
     | '/auth/strava/callback'
   fileRoutesById: FileRoutesById
 }
@@ -228,6 +240,7 @@ export interface RootRouteChildren {
   ShopRoute: typeof ShopRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   EventsIndexRoute: typeof EventsIndexRoute
+  AuthGoogleCallbackRoute: typeof AuthGoogleCallbackRoute
   AuthStravaCallbackRoute: typeof AuthStravaCallbackRoute
 }
 
@@ -345,6 +358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthStravaCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/google/callback': {
+      id: '/auth/google/callback'
+      path: '/auth/google/callback'
+      fullPath: '/auth/google/callback'
+      preLoaderRoute: typeof AuthGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -377,6 +397,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   EventsIndexRoute: EventsIndexRoute,
+  AuthGoogleCallbackRoute: AuthGoogleCallbackRoute,
   AuthStravaCallbackRoute: AuthStravaCallbackRoute,
 }
 export const routeTree = rootRouteImport

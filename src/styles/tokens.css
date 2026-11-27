@@ -181,6 +181,9 @@
   --auth-story-gradient: linear-gradient(155deg, #16243a, #203e66 55%, #333247);
   --auth-line: rgba(247,247,247,.18);
   --auth-user-halo: 0 0 0 12px rgba(247,247,247,.025);
+  --google-blue: #4285f4; --google-green: #34a853; --google-yellow: #fbbc05; --google-red: #ea4335;
+  --auth-review-type: 28px;
+  --auth-photo-shade: linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.12) 35%,rgba(0,0,0,.76));
   --strava: #fc4c02;
   --strava-hover: #de4000;
 }
