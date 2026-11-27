@@ -7,6 +7,7 @@ const SECTIONS = [
   {to: "/", label: "Нүүр", note: "Эндээс эхэлнэ"},
   {to: "/events", label: "Арга хэмжээ", note: "Дараагийн гараа"},
   {to: "/calendar", label: "Календарь", note: "Урагшаа төлөвлө"},
+  {to: "/races", label: "Уралдааны хуанли", note: "Гараагаа сонго"},
   {to: "/community", label: "Хамт олон", note: "Хамтдаа илүү хол"},
   {to: "/shop", label: "Дэлгүүр", note: "Замд өмсөх хувцас"},
   {to: "/profile", label: "Профайл", note: "Таны гүйлтийн түүх"},
@@ -68,7 +69,7 @@ export function ClubNavigation() {
         <button type="button" className="club-menu-toggle" aria-haspopup="dialog"
           aria-expanded={open} aria-controls="club-route-menu" onClick={() => setOpen(true)}>
           <svg viewBox="0 0 40 24" aria-hidden="true"><rect x="1" y="1" width="38" height="22" rx="11" /><rect x="6" y="6" width="28" height="12" rx="6" /><path d="M20 1v10" /></svg>
-          <span>Зам сонгох<small>{current >= 0 ? `${String(current + 1).padStart(2, "0")} / 06` : "7K · КЛУБ"}</small></span>
+          <span>Зам сонгох<small>{current >= 0 ? `${String(current + 1).padStart(2, "0")} / 07` : "7K · КЛУБ"}</small></span>
           <span className="club-menu-arrow" aria-hidden="true">↗</span>
         </button>
       </header>

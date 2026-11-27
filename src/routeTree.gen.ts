@@ -10,19 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as RacesRouteImport } from './routes/races'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RacesIndexRouteImport } from './routes/races.index'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
+import { Route as RacesWorkspaceRouteImport } from './routes/races.workspace'
+import { Route as RacesOrganizersRouteImport } from './routes/races.organizers'
+import { Route as RacesContributeRouteImport } from './routes/races.contribute'
+import { Route as RacesAdminRouteImport } from './routes/races.admin'
 import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
 import { Route as AuthStravaCallbackRouteImport } from './routes/auth.strava.callback'
 
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RacesRoute = RacesRouteImport.update({
+  id: '/races',
+  path: '/races',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -55,10 +66,35 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RacesIndexRoute = RacesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => RacesRoute,
+} as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const RacesWorkspaceRoute = RacesWorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
+  getParentRoute: () => RacesRoute,
+} as any)
+const RacesOrganizersRoute = RacesOrganizersRouteImport.update({
+  id: '/organizers',
+  path: '/organizers',
+  getParentRoute: () => RacesRoute,
+} as any)
+const RacesContributeRoute = RacesContributeRouteImport.update({
+  id: '/contribute',
+  path: '/contribute',
+  getParentRoute: () => RacesRoute,
+} as any)
+const RacesAdminRoute = RacesAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => RacesRoute,
 } as any)
 const EventsEventIdRoute = EventsEventIdRouteImport.update({
   id: '/events/$eventId',
@@ -78,9 +114,15 @@ export interface FileRoutesByFullPath {
   '/community': typeof CommunityRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
+  '/races': typeof RacesRouteWithChildren
   '/shop': typeof ShopRoute
   '/events/$eventId': typeof EventsEventIdRoute
+  '/races/admin': typeof RacesAdminRoute
+  '/races/contribute': typeof RacesContributeRoute
+  '/races/organizers': typeof RacesOrganizersRoute
+  '/races/workspace': typeof RacesWorkspaceRoute
   '/events/': typeof EventsIndexRoute
+  '/races/': typeof RacesIndexRoute
   '/auth/strava/callback': typeof AuthStravaCallbackRoute
 }
 export interface FileRoutesByTo {
@@ -92,7 +134,12 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/shop': typeof ShopRoute
   '/events/$eventId': typeof EventsEventIdRoute
+  '/races/admin': typeof RacesAdminRoute
+  '/races/contribute': typeof RacesContributeRoute
+  '/races/organizers': typeof RacesOrganizersRoute
+  '/races/workspace': typeof RacesWorkspaceRoute
   '/events': typeof EventsIndexRoute
+  '/races': typeof RacesIndexRoute
   '/auth/strava/callback': typeof AuthStravaCallbackRoute
 }
 export interface FileRoutesById {
@@ -103,9 +150,15 @@ export interface FileRoutesById {
   '/community': typeof CommunityRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
+  '/races': typeof RacesRouteWithChildren
   '/shop': typeof ShopRoute
   '/events/$eventId': typeof EventsEventIdRoute
+  '/races/admin': typeof RacesAdminRoute
+  '/races/contribute': typeof RacesContributeRoute
+  '/races/organizers': typeof RacesOrganizersRoute
+  '/races/workspace': typeof RacesWorkspaceRoute
   '/events/': typeof EventsIndexRoute
+  '/races/': typeof RacesIndexRoute
   '/auth/strava/callback': typeof AuthStravaCallbackRoute
 }
 export interface FileRouteTypes {
@@ -117,9 +170,15 @@ export interface FileRouteTypes {
     | '/community'
     | '/login'
     | '/profile'
+    | '/races'
     | '/shop'
     | '/events/$eventId'
+    | '/races/admin'
+    | '/races/contribute'
+    | '/races/organizers'
+    | '/races/workspace'
     | '/events/'
+    | '/races/'
     | '/auth/strava/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -131,7 +190,12 @@ export interface FileRouteTypes {
     | '/profile'
     | '/shop'
     | '/events/$eventId'
+    | '/races/admin'
+    | '/races/contribute'
+    | '/races/organizers'
+    | '/races/workspace'
     | '/events'
+    | '/races'
     | '/auth/strava/callback'
   id:
     | '__root__'
@@ -141,9 +205,15 @@ export interface FileRouteTypes {
     | '/community'
     | '/login'
     | '/profile'
+    | '/races'
     | '/shop'
     | '/events/$eventId'
+    | '/races/admin'
+    | '/races/contribute'
+    | '/races/organizers'
+    | '/races/workspace'
     | '/events/'
+    | '/races/'
     | '/auth/strava/callback'
   fileRoutesById: FileRoutesById
 }
@@ -154,6 +224,7 @@ export interface RootRouteChildren {
   CommunityRoute: typeof CommunityRoute
   LoginRoute: typeof LoginRoute
   ProfileRoute: typeof ProfileRoute
+  RacesRoute: typeof RacesRouteWithChildren
   ShopRoute: typeof ShopRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   EventsIndexRoute: typeof EventsIndexRoute
@@ -167,6 +238,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/races': {
+      id: '/races'
+      path: '/races'
+      fullPath: '/races'
+      preLoaderRoute: typeof RacesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -211,12 +289,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/races/': {
+      id: '/races/'
+      path: '/'
+      fullPath: '/races/'
+      preLoaderRoute: typeof RacesIndexRouteImport
+      parentRoute: typeof RacesRoute
+    }
     '/events/': {
       id: '/events/'
       path: '/events'
       fullPath: '/events/'
       preLoaderRoute: typeof EventsIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/races/workspace': {
+      id: '/races/workspace'
+      path: '/workspace'
+      fullPath: '/races/workspace'
+      preLoaderRoute: typeof RacesWorkspaceRouteImport
+      parentRoute: typeof RacesRoute
+    }
+    '/races/organizers': {
+      id: '/races/organizers'
+      path: '/organizers'
+      fullPath: '/races/organizers'
+      preLoaderRoute: typeof RacesOrganizersRouteImport
+      parentRoute: typeof RacesRoute
+    }
+    '/races/contribute': {
+      id: '/races/contribute'
+      path: '/contribute'
+      fullPath: '/races/contribute'
+      preLoaderRoute: typeof RacesContributeRouteImport
+      parentRoute: typeof RacesRoute
+    }
+    '/races/admin': {
+      id: '/races/admin'
+      path: '/admin'
+      fullPath: '/races/admin'
+      preLoaderRoute: typeof RacesAdminRouteImport
+      parentRoute: typeof RacesRoute
     }
     '/events/$eventId': {
       id: '/events/$eventId'
@@ -235,6 +348,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface RacesRouteChildren {
+  RacesAdminRoute: typeof RacesAdminRoute
+  RacesContributeRoute: typeof RacesContributeRoute
+  RacesOrganizersRoute: typeof RacesOrganizersRoute
+  RacesWorkspaceRoute: typeof RacesWorkspaceRoute
+  RacesIndexRoute: typeof RacesIndexRoute
+}
+
+const RacesRouteChildren: RacesRouteChildren = {
+  RacesAdminRoute: RacesAdminRoute,
+  RacesContributeRoute: RacesContributeRoute,
+  RacesOrganizersRoute: RacesOrganizersRoute,
+  RacesWorkspaceRoute: RacesWorkspaceRoute,
+  RacesIndexRoute: RacesIndexRoute,
+}
+
+const RacesRouteWithChildren = RacesRoute._addFileChildren(RacesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
@@ -242,6 +373,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommunityRoute: CommunityRoute,
   LoginRoute: LoginRoute,
   ProfileRoute: ProfileRoute,
+  RacesRoute: RacesRouteWithChildren,
   ShopRoute: ShopRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   EventsIndexRoute: EventsIndexRoute,

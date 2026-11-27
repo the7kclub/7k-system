@@ -13,6 +13,7 @@ export const listRaces = createServerFn({method: "GET"})
     const {db} = await import("./db");
     const published = new Set(await db()("events").where({published: true}).pluck("id"));
     const rows = await db()("races")
+      .where({review_status: "published"})
       .where("date", ">=", `${data.year}-01-01`)
       .where("date", "<=", `${data.year}-12-31`)
       .orderBy([{column: "date"}, {column: "id"}]);

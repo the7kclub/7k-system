@@ -1,6 +1,7 @@
 import type {ReactNode}   from "react";
 import type {QueryClient} from "@tanstack/react-query";
 import css                from "../styles/app.css?url";
+import {RaceLanguage} from "../lib/races/i18n";
 import {AuthProvider} from "../lib/auth";
 import {Toaster}          from "../components/ui";
 import {ClubNavigation, ClubFooter} from "../components/ClubNavigation";
@@ -30,7 +31,7 @@ export const Route = createRootRouteWithContext<{queryClient: QueryClient}>()({
     ],
   }),
   shellComponent    : Document,
-  component         : () => <AuthProvider><Shell /></AuthProvider>,
+  component         : () => <RaceLanguage><AuthProvider><Shell /></AuthProvider></RaceLanguage>,
   notFoundComponent : () => (
     <main className="page">
       <div className="wrap page-head">

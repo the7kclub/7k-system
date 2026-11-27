@@ -41,3 +41,5 @@
   .home-card-art { right: calc(-1 * var(--s3)); bottom: calc(-1 * var(--s3)); }
   .home-base { padding-top: var(--s5); font-size: var(--club-note-type); }
 }
+
+.home-top-links { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:0 var(--s5); }

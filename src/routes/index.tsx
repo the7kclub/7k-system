@@ -18,8 +18,9 @@ function Home() {
     <main className="home-hub">
       <header className="home-top">
         <Link className="home-brand" to="/" aria-label="7K — нүүр хуудас"><ClubMark /><span>Гүйгчдийн клуб</span></Link>
+        <div className="home-top-links"><Link className="home-account" to="/races">Уралдааны хуанли ↗</Link>
         {user ? <Link className="home-account" to="/profile">Миний 7K <span aria-hidden="true">↗</span></Link>
-          : !loading&&<Link className="home-account" to="/login">Нэвтрэх <span aria-hidden="true">↗</span></Link>}
+          : !loading&&<Link className="home-account" to="/login">Нэвтрэх <span aria-hidden="true">↗</span></Link>}</div>
       </header>
       <h1>Өөрийн <i>замыг сонго.</i></h1>
       <nav className="home-grid" aria-label="Клубын хэсгүүд" data-admin={staff||undefined}>

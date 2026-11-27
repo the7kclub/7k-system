@@ -412,7 +412,7 @@ export const saveProduct = createServerFn({method: "POST"})
 export const adminRaces = createServerFn({method: "GET"})
   .inputValidator(z.object({year: z.number().int().min(2000).max(2100)}))
   .handler(async ({data}): Promise<RaceItem[]> => {
-    await adminOnly();
+    await (await import("./race-mfa")).requireRaceAdmin();
     const k    = await knexOf();
     const rows = await k("races")
       .where("date", ">=", `${data.year}-01-01`)
@@ -451,8 +451,9 @@ export const saveRace = createServerFn({method: "POST"})
     eventId    : Id.nullable(),
   }))
   .handler(async ({data}): Promise<{id: number}> => {
-    await adminOnly();
+    const actor = await (await import("./race-mfa")).requireRaceAdmin();
     const k = await knexOf();
+    if(data.id){const current=await k("races").where({id:data.id}).first("source_id","owner_id");if(current?.source_id||current?.owner_id)throw new Error("Энэ уралдааныг /races/admin хэсгээс удирдана.");}
     if (data.eventId
       && !(await k("events").where({id: data.eventId}).first("id")))
       throw new Error("Холбох гүйлт олдсонгүй.");
@@ -463,26 +464,24 @@ export const saveRace = createServerFn({method: "POST"})
       date_approx : data.dateApprox,
       place       : data.place,
       distances   : data.distances,
+      distance_options: JSON.stringify(data.distances.split(/\s*·\s*/).filter(Boolean)),
       organizer   : data.organizer,
       url         : data.url,
       is_7k       : data.is7k,
       event_id    : data.eventId,
     };
     if (data.id) {
-      const n = await k("races").where({id: data.id}).update(row);
-      if (!n) throw new Error("Ийм уралдаан олдсонгүй.");
-      return {id: data.id};
+      return k.transaction(async trx=>{const n=await trx("races").where({id:data.id}).update(row);if(!n)throw new Error("Ийм уралдаан олдсонгүй.");await (await import("./race-store")).audit(trx,actor.id,"legacy_admin_edited",String(data.id));return {id:data.id!};});
     }
-    const [{id}] = await k("races").insert(row).returning("id");
-    return {id};
+    return k.transaction(async trx=>{const [{id}]=await trx("races").insert(row).returning("id");await (await import("./race-store")).audit(trx,actor.id,"legacy_admin_published",String(id));return {id};});
   });
 
 export const deleteRace = createServerFn({method: "POST"})
   .inputValidator(z.object({id: Id}))
   .handler(async ({data}) => {
-    await adminOnly();
+    const actor = await (await import("./race-mfa")).requireRaceAdmin();
     const k = await knexOf();
-    await k("races").where({id: data.id}).delete();
+    await k.transaction(async trx=>{const old=await trx("races").where({id:data.id}).forUpdate().first();if(old){await (await import("./race-store")).audit(trx,actor.id,"legacy_admin_deleted",String(data.id),{previous:(await import("./race-store")).toPublicRace(old)});await trx("races").where({id:data.id}).delete();}});
     return Ok;
   });
 
