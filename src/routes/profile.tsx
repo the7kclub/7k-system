@@ -34,7 +34,13 @@ const dateOf=(iso:string)=>parts(iso).y===parts(new Date()).y?dayMonth(iso):uiTe
 function ProfilePage(){
   useSiteLanguage();
   const {user,loading}=useAuth();
-  const profile=useQuery({queryKey:["profile"],queryFn:()=>myProfile(),enabled:!!user});
+  const cache=useQueryClient();
+  const profile=useQuery({queryKey:["profile",user?.id],queryFn:()=>myProfile(),enabled:!!user});
+  // A failed profile request may mean the cached sign-in has expired.
+  // Recheck the session instead of leaving that person on a generic error.
+  useEffect(()=>{
+    if(profile.isError)void cache.invalidateQueries({queryKey:["me"]});
+  },[cache,profile.isError,profile.errorUpdatedAt]);
   if(!loading&&!user)return <main className="page pro-page"><section className="wrap pro-guest">
     <p className="label">7K · {uiText("Миний профайл")}</p><h1>{uiText("Таны гүйлт, нэг дор.")}</h1>
     <p>{uiText("Нэвтэрч бүртгэл, ирцийн түүх, амжилт болон тохиргоогоо удирдаарай.")}</p>
@@ -43,8 +49,8 @@ function ProfilePage(){
   </section></main>;
   return <main className="page pro-page">
     {loading||profile.isPending?<div className="wrap pro-loading" role="status"><p>{uiText("Профайлыг ачаалж байна…")}</p><div className="pro-loading-cards" aria-hidden="true"><span/><span/><span/></div></div>
-      :profile.isError?<section className="wrap empty"><h1>{uiText("Профайл ачаалж чадсангүй.")}</h1><button className="btn btn-quiet pro-retry" onClick={()=>void profile.refetch()}>{uiText("Дахин ачаалах")}</button></section>
-      :<ProfileView profile={profile.data}/>}
+      :!profile.data?<section className="wrap empty"><h1>{uiText("Профайл ачаалж чадсангүй.")}</h1><button className="btn btn-quiet pro-retry" disabled={profile.isFetching} onClick={()=>void profile.refetch()}>{profile.isFetching?uiText("Ачааллаж байна…"):uiText("Дахин ачаалах")}</button></section>
+      :<>{profile.isError&&<div className="wrap pro-refresh-notice" role="alert"><p>{uiText("Профайлыг шинэчилж чадсангүй. Өмнө ачаалсан мэдээллийг харуулж байна.")}</p><button className="btn btn-quiet" disabled={profile.isFetching} onClick={()=>void profile.refetch()}>{profile.isFetching?uiText("Ачааллаж байна…"):uiText("Дахин ачаалах")}</button></div>}<ProfileView key={user?.id} profile={profile.data}/></>}
   </main>;
 }
 

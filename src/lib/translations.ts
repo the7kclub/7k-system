@@ -622,6 +622,7 @@ export const messages:Record<string,string> = {
   "Олгосон": "Earned",
   "Олдсонгүй. Гүйгч эхлээд сайтад бүртгүүлсэн байх хэрэгтэй.": "Not found. The runner needs to register on the website first.",
   "Профайл ачаалж чадсангүй.": "Could not load the profile.",
+  "Профайлыг шинэчилж чадсангүй. Өмнө ачаалсан мэдээллийг харуулж байна.": "Could not refresh the profile. Showing previously loaded information.",
   "Профайл руу": "Go to profile",
   "Размер": "Size",
   "Размер {0}": "Size {0}",
