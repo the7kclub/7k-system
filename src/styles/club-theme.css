@@ -64,7 +64,6 @@
 .soft-tab[aria-current] { color:var(--stream-beam); }
 .home-card-art { right:var(--s3); bottom:var(--s3); width:min(var(--home-card-art),42%); opacity:.3; }
 
-@media(min-width:761px) { .club-nav-toggle { min-height:var(--soft-bar-h); } }
 .soft-glass-canvas { opacity:.3; }
 .soft-glass-fallback { background:var(--cal-glass); box-shadow:none; }
 .soft-account-content { background:var(--cal-glass); border:var(--hairline) solid var(--cal-line); text-shadow:none; }

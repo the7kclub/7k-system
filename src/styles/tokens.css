@@ -1,5 +1,9 @@
 /* 7K — design tokens. Every page styles only through these. See DESIGN.md. */
 :root {
+  --nav-rest-radius: 35% / 50%;
+  --nav-open-radius: 44% 56% 52% 48% / 58% 44% 56% 42%;
+  --nav-morph-time: .52s;
+  --nav-morph-ease: cubic-bezier(.2,1.35,.35,1);
   --nav-glass: rgba(5,5,6,.94);
 
   /* Shared calendar palette; legacy field names remain compatible. */
@@ -202,6 +206,7 @@
 @media (max-width: 760px) {
   :root {
     --t-display: 40px; --t-figure: 36px; --t-h1: 28px; --t-h2: 24px; --t-h3: 22px; --t-lead: 18px; --t-price: 28px;
+    --nav-rest-radius: 40% / 50%;
     --pad: 20px; --nav-h: var(--s8); --tab-h: 0px;
     --club-bib-w: 80px; --club-bib-pad: 8px; --club-control-h: 56px;
     --club-row-h: 68px; --club-scene-h: 96px; --club-scene-mark: 80px;

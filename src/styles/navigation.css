@@ -3,7 +3,7 @@
 .club-eyebrow { font:500 var(--t-label)/1.4 var(--font-mono); text-transform:uppercase; letter-spacing:.06em; }
 .club-skip { position:fixed; z-index:var(--club-menu-z); top:var(--s3); left:var(--pad); padding:var(--s3) var(--s4); background:var(--paper); color:var(--frost-ink); transform:translateY(-200%); }
 .club-skip:focus { transform:none; }
-.club-soft-header { position:fixed; z-index:var(--club-corner-z); top:var(--s4); right:calc(var(--pad) + var(--soft-cap-w) + var(--s3)); width:max-content; max-width:calc(100vw - var(--pad) * 2 - var(--soft-cap-w) - var(--s3)); display:flex; align-items:center; gap:var(--s3); padding:var(--s2); background:var(--nav-glass); backdrop-filter:blur(var(--glass-blur)); border:var(--hairline) solid var(--cal-line); border-radius:var(--radius-pill); transform:translateX(calc(100% + var(--pad) + var(--soft-cap-w) + var(--s3))); opacity:0; visibility:hidden; transition:transform var(--club-motion) var(--ease), opacity var(--club-motion), visibility var(--club-motion); }
+.club-soft-header { position:fixed; z-index:var(--club-corner-z); top:var(--s4); right:calc(var(--pad) + var(--soft-cap-w) + var(--s3)); width:max-content; max-width:calc(100vw - var(--pad) * 2 - var(--soft-cap-w) - var(--s3)); display:flex; align-items:center; gap:0; padding:0; background:transparent; border:0; border-radius:var(--radius-pill); transform:translateX(calc(100% + var(--pad) + var(--soft-cap-w) + var(--s3))); opacity:0; visibility:hidden; transition:transform var(--club-motion) var(--ease), opacity var(--club-motion), visibility var(--club-motion); }
 
 
 .club-finish { position: relative; z-index: 1; background: var(--paper); color: var(--frost-ink); padding: var(--s6) var(--pad); }
@@ -39,20 +39,15 @@ body:has(.home) .club-finish { padding-bottom: calc(var(--s10) + env(safe-area-i
 
 .club-soft-header[data-open="true"] { transform:none; opacity:1; visibility:visible; }
 .club-nav-controls { position:fixed; z-index:calc(var(--club-corner-z) + 1); top:var(--s4); right:var(--pad); display:flex; align-items:center; gap:var(--s3); }
-.club-nav-toggle { width:var(--soft-cap-w); min-height:var(--soft-cap-h); padding:var(--s2) var(--s4); border:var(--hairline) solid var(--cal-line); border-radius:var(--radius-pill); background:var(--cal-surface); color:var(--ink); font-size:var(--t-small); cursor:pointer; }
 
 @media(max-width:760px) { .club-nav-controls { top:var(--s3); } }
 
-.club-soft-header > .soft-tabs-account { flex:none; }
 
 
 .club-language-footer { display:flex; justify-content:flex-end; padding:var(--s4) var(--pad); border-top:var(--hairline) solid var(--cal-line); background:var(--cal-bg); }
 .club-language-footer .rc-language { margin:0; }
 .home-base { flex-wrap:wrap; align-items:center; }
 
-.club-nav-toggle { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--hairline); }
-.club-nav-toggle svg { width:var(--soft-icon); height:var(--soft-icon); fill:none; stroke:var(--brand-orange); stroke-width:var(--hairline); }
-.club-nav-toggle { height:var(--soft-cap-h); padding:var(--s1) var(--s3); line-height:1.2; }
 
 .club-soft-header > .soft-tabs { width:calc(var(--soft-nav-w) - var(--soft-cap-w) - var(--s3)); min-width:0; }
 .club-soft-header::after { content:""; position:absolute; left:100%; top:0; width:var(--s3); height:100%; }
@@ -60,3 +55,20 @@ body:has(.home) .club-finish { padding-bottom: calc(var(--s10) + env(safe-area-i
  .club-soft-header > .soft-tabs { flex:1; width:auto; }
  .club-soft-header::after { left:0; top:calc(-1 * var(--s2)); width:100%; height:var(--s2); }
 }
+
+/* One stable target morphs from menu disclosure into the account link. */
+.club-menu-trigger { display:block; isolation:isolate; color:var(--ink); }
+.club-nav-controls .club-menu-trigger:active { transform:none; }
+.club-menu-surface { position:absolute; z-index:0; inset:0; border:var(--hairline) solid var(--cal-line); border-radius:var(--nav-rest-radius); background:var(--cal-glass),var(--cal-surface); backdrop-filter:blur(var(--glass-blur)); transition:transform var(--nav-morph-time) var(--nav-morph-ease),border-radius var(--nav-morph-time) var(--nav-morph-ease),border-color var(--nav-morph-time),box-shadow var(--nav-morph-time); }
+.club-menu-trigger[data-open="true"] .club-menu-surface { border-radius:var(--nav-open-radius); transform:scale(1.045,.975); border-color:color-mix(in srgb,var(--brand-orange) 55%,var(--cal-line)); box-shadow:inset 0 var(--hairline) 0 var(--cal-line),0 0 var(--s5) color-mix(in srgb,var(--brand-violet) 15%,transparent); }
+.club-menu-face { position:absolute; z-index:2; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--hairline); font:500 var(--soft-label)/1.25 var(--font-body); white-space:nowrap; pointer-events:none; transition:transform var(--nav-morph-time) var(--nav-morph-ease),opacity var(--motion-control),filter var(--motion-control); }
+.club-menu-face svg { color:var(--brand-orange); }
+.club-menu-icon { width:var(--soft-icon); height:var(--soft-icon); stroke:currentColor; stroke-width:1.5; stroke-linecap:round; }
+.club-menu-face--closed { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+.club-menu-face--account { opacity:0; transform:translateY(var(--s3)) scale(.78); filter:blur(var(--s1)); }
+.club-menu-trigger[data-open="true"] .club-menu-face--closed { opacity:0; transform:translateY(calc(-1 * var(--s3))) scale(.78); filter:blur(var(--s1)); }
+.club-menu-trigger[data-open="true"] .club-menu-face--account { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+.club-menu-lobe { position:absolute; z-index:1; pointer-events:none; width:var(--s5); height:var(--s5); top:var(--s4); left:calc(50% - var(--s3)); border-radius:50%; filter:blur(var(--s2)); opacity:0; background:var(--brand-orange); transform:translate(0,0) scale(.3); transition:transform var(--nav-morph-time) var(--nav-morph-ease),opacity var(--motion-control); }
+.club-menu-lobe--second { background:var(--brand-violet); }
+.club-menu-trigger[data-open="true"] .club-menu-lobe--first { opacity:.2; transform:translate(calc(-1 * var(--s4)),calc(-1 * var(--s1))) scale(1); }
+.club-menu-trigger[data-open="true"] .club-menu-lobe--second { opacity:.2; transform:translate(var(--s4),var(--s1)) scale(1); }

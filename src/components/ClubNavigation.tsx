@@ -2,7 +2,7 @@ import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {useEffect, useRef, useState, type ReactNode} from "react";
 import {Link, useLocation} from "@tanstack/react-router";
 import {useAuth} from "../lib/auth";
-import {SoftTabs, SoftAccountLink, type SoftTab} from "./SoftTabs";
+import {SoftTabs, SoftTabIcon, type SoftTab} from "./SoftTabs";
 import {LanguageSwitch} from "../lib/i18n";
 import {SHOP_URL} from "../lib/links";
 
@@ -61,11 +61,11 @@ export function ClubNavigation() {
   const {href,pathname} = useLocation();
   const {user,loading}=useAuth();
   const panel = useRef<HTMLElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
+  const toggle = useRef<HTMLAnchorElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelClose = () => { if (timer.current) clearTimeout(timer.current); };
   const reveal = () => { cancelClose(); setOpen(true); };
-  const hide = () => { cancelClose(); if (!panel.current?.contains(document.activeElement) && !panel.current?.matches(":hover") && !toggle.current?.matches(":hover")) setOpen(false); };
+  const hide = () => { cancelClose(); if (document.activeElement !== toggle.current && !panel.current?.contains(document.activeElement) && !panel.current?.matches(":hover") && !toggle.current?.matches(":hover")) setOpen(false); };
   useEffect(() => { cancelClose(); setOpen(false); }, [href]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   useEffect(() => {
@@ -83,19 +83,27 @@ export function ClubNavigation() {
   return <>
     <a className="club-skip" href="#club-content">{uiText("Агуулга руу очих")}</a>
     <div className="club-nav-controls">
-    <button ref={toggle} type="button" className="club-nav-toggle" aria-controls="club-navigation" aria-expanded={open}
-      onPointerEnter={e => { if(e.pointerType === "mouse" && matchMedia("(hover:hover) and (pointer:fine)").matches) reveal(); }}
-      onPointerLeave={e => { if(e.pointerType === "mouse") timer.current = setTimeout(hide, 220); }}
-      onClick={() => { cancelClose(); setOpen(v => !v); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>{uiText("Цэс")}</span></button>
-
+      <Link ref={toggle} className="soft-tabs-account club-menu-trigger" to={user?"/profile":"/login"}
+        search={user?undefined:{next:pathname}} role={open?undefined:"button"}
+        aria-label={open?(loading?uiText("Ачааллаж байна…"):user?uiText("Миний профайл"):uiText("Нэвтрэх эсвэл бүртгүүлэх")):uiText("Цэс")}
+        aria-controls="club-navigation" aria-expanded={open} aria-busy={loading} data-open={open}
+        onPointerEnter={e=>{if(e.pointerType==="mouse"&&matchMedia("(hover:hover) and (pointer:fine)").matches)reveal();}}
+        onPointerLeave={e=>{if(e.pointerType==="mouse")timer.current=setTimeout(hide,220);}}
+        onBlur={e=>{if(!panel.current?.contains(e.relatedTarget))timer.current=setTimeout(hide,220);}}
+        onKeyDown={e=>{if(e.key===" "){e.preventDefault();e.currentTarget.click();}}}
+        onClick={e=>{cancelClose();if(!open||loading){e.preventDefault();reveal();}else setOpen(false);}}>
+        <span className="club-menu-surface" aria-hidden="true"/>
+        <span className="club-menu-lobe club-menu-lobe--first" aria-hidden="true"/>
+        <span className="club-menu-lobe club-menu-lobe--second" aria-hidden="true"/>
+        <span className="club-menu-face club-menu-face--closed" aria-hidden="true"><svg className="club-menu-icon" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>{uiText("Цэс")}</span></span>
+        <span className="club-menu-face club-menu-face--account" aria-hidden="true"><span className="soft-tab-icon"><SoftTabIcon name="user"/></span><span>{loading?"…":user?uiText("Профайл"):uiText("Нэвтрэх")}</span></span>
+      </Link>
     </div>
     <header id="club-navigation" ref={panel} className="club-soft-header" data-open={open} inert={!open}
       onClick={e => { if((e.target as HTMLElement).closest("a")) { cancelClose(); setOpen(false); } }}
       onPointerEnter={cancelClose} onPointerLeave={e => { if(e.pointerType === "mouse") timer.current = setTimeout(hide, 220); }}
       onBlur={e => { if(!e.currentTarget.contains(e.relatedTarget)) timer.current = setTimeout(hide, 220); }}>
       <ClubRouteMenu/>
-      <SoftAccountLink account={{to:user?"/profile":"/login",label:user?uiText("Профайл"):uiText("Нэвтрэх"),
-        ariaLabel:user?uiText("Миний профайл"):uiText("Нэвтрэх эсвэл бүртгүүлэх"),next:pathname,loading}}/>
     </header>
   </>;
 }
