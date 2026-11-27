@@ -3,6 +3,47 @@
 .com-section { padding: 0 0 var(--s9); }
 .com-demo { margin-bottom: var(--s5); }
 .com-empty-do { margin-top: var(--s3); }
+.com-tabs { max-width:100%; overflow-x:auto; }
+.com-tabs a { flex-shrink:0; }
+
+/* Published club story and founders, alongside challenges and leaders. */
+.com-about { padding-bottom:var(--s8); }
+.com-story { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:var(--s8); padding-bottom:var(--s8); }
+.com-story-heading h2 { font:200 var(--t-h1)/1.25 var(--font-display); margin-top:var(--s4); }
+.com-story-heading > p:last-child { color:var(--cal-muted); margin-top:var(--s4); }
+.com-timeline { list-style:none; padding:0; margin:0; }
+.com-timeline-step { --story-tone:var(--brand-teal); position:relative; display:grid; grid-template-columns:var(--com-timeline-chapter-w) minmax(0,1fr); gap:var(--s5); padding:0 0 var(--s7) var(--s6); border-left:var(--hairline) solid var(--cal-line); }
+.com-timeline-step:nth-child(2) { --story-tone:var(--brand-violet); }
+.com-timeline-step:nth-child(3) { --story-tone:var(--brand-orange); }
+.com-timeline-step:last-child { padding-bottom:0; border-left-color:transparent; }
+.com-timeline-dot { position:absolute; top:var(--s2); left:calc((var(--s3) + var(--hairline)) / -2); width:var(--s3); height:var(--s3); border:var(--hairline) solid var(--story-tone); border-radius:50%; background:var(--cal-bg); box-shadow:0 0 var(--s4) color-mix(in srgb,var(--story-tone) 20%,transparent); }
+.com-timeline-chapter { color:var(--story-tone); padding-top:var(--s2); }
+.com-timeline-step h3 { font:300 var(--t-h3)/1.3 var(--font-display); }
+.com-timeline-step div > p { margin-top:var(--s3); color:var(--cal-muted); line-height:1.7; }
+.com-team { border-top:var(--hairline) solid var(--cal-line); padding-top:var(--s7); }
+.com-about-heading { margin-bottom:var(--s5); }
+.com-about-heading h2 { font:200 var(--t-h2)/1.3 var(--font-display); margin-top:var(--s3); }
+.com-team-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s5); padding:0; margin:0; list-style:none; }
+.com-team-card { display:grid; grid-template-rows:subgrid; grid-row:span 4; gap:0; min-width:0; overflow:hidden; border:var(--hairline) solid var(--cal-line); border-radius:var(--radius-float); background:var(--cal-glass); }
+.com-team-portrait { position:relative; aspect-ratio:var(--com-portrait-ratio); overflow:hidden; background:var(--cal-surface); display:grid; place-items:center; }
+.com-team-portrait > span { font:200 var(--t-display)/1 var(--font-display); color:var(--cal-muted); }
+.com-team-portrait img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.com-team-copy { display:contents; }
+.com-team-copy h3 { font:300 var(--t-h3)/1.3 var(--font-display); padding:var(--s5) var(--s5) 0; }
+.com-team-role { color:var(--brand-teal); font-size:var(--t-small); margin-top:var(--s2); padding-inline:var(--s5); }
+.com-team-card:nth-child(2) .com-team-role { color:var(--brand-violet); }
+.com-team-card:nth-child(3) .com-team-role { color:var(--brand-orange); }
+.com-team-bio { margin-top:var(--s4); padding:0 var(--s5) var(--s5); color:var(--cal-muted); font-size:var(--t-small); line-height:1.7; }
+.com-team h2 { scroll-margin-top:calc(var(--nav-h) + var(--s4)); }
+.com-about-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--s4); margin-top:var(--s6); }
+@media(max-width:1100px) { .com-story { grid-template-columns:1fr; gap:var(--s6); } }
+@media(max-width:760px) {
+ .com-timeline-step { grid-template-columns:minmax(0,1fr); gap:var(--s2); padding-left:var(--s5); padding-bottom:var(--s6); }
+ .com-story { padding-bottom:var(--s7); }
+ .com-team-grid { grid-template-columns:1fr; }
+ .com-team-portrait { aspect-ratio:1; }
+ .com-about-footer { align-items:flex-start; flex-direction:column; }
+}
 
 /* ── challenges: invite-like cards ── */
 .com-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); }

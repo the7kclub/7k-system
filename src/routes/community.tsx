@@ -9,10 +9,11 @@ import type {Challenge, LeaderRow}               from "../server/types";
 import {Confirm, DemoChip, toast, toastError}    from "../components/ui";
 import {useAuth, useLoginGate}                   from "../lib/auth";
 import {initials, parts}                         from "../lib/format";
+import {ClubAbout} from "../components/ClubAbout";
 
 export const Route = createFileRoute("/community")({
   validateSearch : z.object({
-    tab    : z.enum(["challenges", "leaders"]).optional().catch(undefined),
+    tab    : z.enum(["challenges", "leaders", "about"]).optional().catch(undefined),
     period : z.enum(["month", "all"]).optional().catch(undefined),
   }),
   component      : CommunityPage,
@@ -29,15 +30,20 @@ function CommunityPage() {
       <div className="wrap page-head">
         <p className="label">{uiText("Хамт олон")}</p>
         <h1>{uiText("Хамтдаа гүйхэд ")}<span className="serif">{uiText("илүү")}</span> {uiText(" дулаан")}</h1>
-        <p className="lead">{uiText("Сарын сорилтод нэгдээрэй. Барианы ширээн дээр ирцээ бүртгүүлэх бүрд километр тань өөрөө нэмэгдэнэ.")}</p>
+        <p className="lead">{tab==="about"?uiText("Бидний түүх, биднийг нэгтгэсэн гүйлт, 7K-ийн ард буй хүмүүс."):uiText("Сарын сорилтод нэгдээрэй. Барианы ширээн дээр ирцээ бүртгүүлэх бүрд километр тань өөрөө нэмэгдэнэ.")}</p>
         <AnimatedSegments className="seg com-tabs" label={uiText("Хэсэг")}>
           <Link to="/community" search={{tab: "challenges", period}}
+            activeOptions={{exact:true,explicitUndefined:true}}
             aria-current={tab === "challenges" ? "page" : undefined}>{uiText("Сорилтууд")}</Link>
           <Link to="/community" search={{tab: "leaders", period}}
+            activeOptions={{exact:true,explicitUndefined:true}}
             aria-current={tab === "leaders" ? "page" : undefined}>{uiText("Тэргүүлэгчид")}</Link>
+          <Link to="/community" search={{tab:"about",period}}
+            activeOptions={{exact:true,explicitUndefined:true}}
+            aria-current={tab==="about"?"page":undefined}>{uiText("Бидний тухай")}</Link>
         </AnimatedSegments>
       </div>
-      {tab === "challenges" ? <Challenges /> : <Leaders period={period} />}
+      {tab === "about" ? <ClubAbout/> : tab === "challenges" ? <Challenges /> : <Leaders period={period} />}
     </main>
   );
 }
