@@ -6,7 +6,8 @@ const STATE_COOKIE="google_oauth",SIGNUP_COOKIE="google_signup";
 const cookie=(name:string,value:string)=>setCookie(name,value,{path:"/",httpOnly:true,sameSite:"lax",secure:true,maxAge:TTL});
 function callbackUri(){
   if(process.env.GOOGLE_REDIRECT_URI)return publicCallback(process.env.GOOGLE_REDIRECT_URI.trim());
-  const url=getRequestUrl(),protocol=getRequestHeader("x-forwarded-proto")?.split(",")[0].trim()||url.protocol.replace(":","");
+  // OAuth must return to the public host forwarded by the HTTPS proxy.
+  const url=getRequestUrl({xForwardedHost:true}),protocol=getRequestHeader("x-forwarded-proto")?.split(",")[0].trim()||url.protocol.replace(":","");
   return publicCallback(`${protocol}://${url.host}/auth/google/callback`);
 }
 export async function begin(next?:string,remember=true) {

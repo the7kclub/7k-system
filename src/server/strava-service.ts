@@ -11,7 +11,8 @@ function cookie(name:string,value:string) {
 }
 function callbackUri():string {
   if(process.env.STRAVA_REDIRECT_URI)return publicCallback(process.env.STRAVA_REDIRECT_URI.trim());
-  const url=getRequestUrl();
+  // OAuth must return to the public host forwarded by the HTTPS proxy.
+  const url=getRequestUrl({xForwardedHost:true});
   const protocol=getRequestHeader("x-forwarded-proto")?.split(",")[0].trim()||url.protocol.replace(":","");
   return publicCallback(`${protocol}://${url.host}/auth/strava/callback`);
 }

@@ -8,9 +8,17 @@
 
 - `GOOGLE_CLIENT_ID`: Google Cloud дахь Web application OAuth client ID.
 - `GOOGLE_CLIENT_SECRET`: тухайн client-ийн нууц түлхүүр.
-- `GOOGLE_REDIRECT_URI`: сонголттой; нийтэд нээлттэй HTTPS домэйн + `/auth/google/callback`. Өгөөгүй үед хүсэлтийн HTTPS домэйноос байгуулна.
+- `GOOGLE_REDIRECT_URI`: сонголттой; нийтэд нээлттэй HTTPS домэйн + `/auth/google/callback`. Өгөөгүй үед HTTPS проксигийн дамжуулсан нийтийн домэйноос (`x-forwarded-host`) байгуулна.
 
 Google Cloud → OAuth client → Authorized redirect URIs-д preview-ийн `https://cdfc7b97.dev.sea.maestroliving.app/auth/google/callback` болон бодит сайтын өөрийн буцах хаягийг тус бүр бүртгэнэ. Туршилт ба production-ийн түлхүүрүүдийг тус тусын орчинд тохируулна. Consent screen testing горимтой бол зөвшөөрсөн test users-ийг Google талд нэмнэ.
+
+### Google буцах хаягийг зөвшөөрөх
+
+Google-ийн хуудас буцах хаягийг хүлээн зөвшөөрөхгүй байвал **Google Cloud → Google Auth Platform → Clients → тухайн Web client → Authorized redirect URIs** хэсэгт дараах бүтэн хаягийг нэмээд хадгална:
+
+`https://cdfc7b97.dev.sea.maestroliving.app/auth/google/callback`
+
+Домэйн дангаараа хангалтгүй; `/auth/google/callback` зам хамт орно. Энэ хаяг нь client secret-ийг хадгалсан тэр OAuth client-ийн тохиргоонд байх ёстой. Аппын буцах хаягийг өөр сайтынх болгож тойрохгүй.
 
 Тохиргоогүй үед Google товч хоёр горимд харагдах боловч идэвхгүй. Түлхүүр серверт л байна; browser-т зөвхөн configured boolean очно.
 
