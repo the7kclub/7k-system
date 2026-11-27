@@ -82,6 +82,7 @@ export interface EventRow {
   kind         : string;
   theme        : string;
   starts_at    : Date | string;
+  rsvp_closes_at: Date | string | null;
   place        : string;
   map_query    : string;
   distance_km  : string | number;
@@ -151,6 +152,7 @@ export async function eventItems(
       kind          : r.kind as EventKind,
       theme         : r.theme as EventTheme,
       startsAt      : iso(r.starts_at),
+      rsvpClosesAt  : iso(r.rsvp_closes_at ?? r.starts_at),
       place         : r.place,
       mapQuery      : r.map_query,
       distanceKm    : Number(r.distance_km),
@@ -182,6 +184,7 @@ export async function eventItem(
 
 /** Moves the waitlist up into the free seats, first in line first. */
 export async function promoteWaitlist(trx: Q, event: EventRow): Promise<void> {
+  if (!event.published || new Date(event.rsvp_closes_at ?? event.starts_at).getTime() <= Date.now() || new Date(event.starts_at).getTime() <= Date.now()) return;
   const waiting = trx("rsvps").where({event_id: event.id, status: "waitlist"})
     .orderBy([{column: "updated_at"}, {column: "id"}]);
   if (event.capacity != null) {

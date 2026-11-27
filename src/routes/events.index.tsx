@@ -1,149 +1,69 @@
-import {z}                         from "zod";
-import {useEffect}                 from "react";
-import {useQuery}                  from "@tanstack/react-query";
-import {Link, createFileRoute}     from "@tanstack/react-router";
-import {listEvents}                from "../server/events";
-import {DemoChip, toastError}      from "../components/ui";
-import {dayMonth, fee, time, weekday} from "../lib/format";
-import type {EventItem}            from "../server/types";
+import {z} from "zod";
+import {useQuery} from "@tanstack/react-query";
+import {Link, createFileRoute} from "@tanstack/react-router";
+import {listPublicEvents} from "../server/events";
+import {DemoChip, Select} from "../components/ui";
+import {useAuth} from "../lib/auth";
+import {eventPhase} from "../lib/event-state";
+import {useEventClock} from "../lib/useEventClock";
+import {dayMonth, fee, parts, time} from "../lib/format";
+import type {EventItem} from "../server/types";
 
-const KINDS = ["all", "weekly", "race"] as const;
-type Kind = (typeof KINDS)[number];
-const Search = z.object({kind: z.enum(KINDS).optional()});
-
+const KINDS = ["all", "weekly", "race", "social"] as const;
+const KIND_LABEL = {all: "Бүх төрөл", weekly: "Клубын гүйлт", race: "Уралдаан", social: "Уулзалт"};
 export const Route = createFileRoute("/events/")({
-  validateSearch: (s: Record<string, unknown>): {kind?: Kind} => {
-    const r = Search.safeParse(s);
-    return r.success ? r.data : {};
-  },
+  validateSearch: z.object({
+    kind: z.enum(KINDS).optional().catch(undefined),
+    view: z.enum(["past", "upcoming"]).optional().catch(undefined),
+  }),
   component: EventsPage,
 });
 
-const KIND_TABS: {kind: Kind; label: string}[] = [
-  {kind: "all", label: "Бүгд"},
-  {kind: "weekly", label: "Долоо хоног бүр"},
-  {kind: "race", label: "Уралдаан"},
-];
-
-const KIND_LABEL: Record<EventItem["kind"], string> = {
-  weekly: "Долоо хоног бүр",
-  race  : "Уралдаан",
-  social: "Уулзалт",
-};
-
-const DAY = 24 * 60 * 60 * 1000;
-
-/** «1-д», «3-т» — the place in a line. */
-function nth(n: number): string {
-  const tens = n % 100, last = n % 10;
-  const t = last === 0 ? tens === 10 : [2, 3, 4].includes(last);
-  return `${n}-${t ? "т" : "д"}`;
-}
-
-const km = (n: number): string => `${Number.isInteger(n) ? n : n.toFixed(1)} км`;
-
-function seatsLine(e: EventItem): string {
-  if (e.seatsLeft === 0) return "Дүүрсэн — хүлээлгийн жагсаалт нээлттэй";
-  const going = e.goingCount > 0 ? `${e.goingCount} ирнэ` : "Хараахан бүртгүүлсэн хүн алга";
-  return e.seatsLeft == null ? going : `${going} · ${e.seatsLeft} суудал үлдсэн`;
-}
-
-function myLine(e: EventItem): string | null {
-  const my = e.my;
-  if (!my) return null;
-  if (my.checkedIn) return "Ирц бүртгэгдсэн";
-  if (my.status === "going") return "Та бүртгүүлсэн";
-  if (my.status === "waitlist") {
-    return my.waitlistPosition ? `Хүлээлгийн жагсаалтын ${nth(my.waitlistPosition)}` : "Хүлээлгийн жагсаалтад";
-  }
-  if (my.status === "maybe") return "Та магадгүй гэсэн";
-  if (my.status === "declined") return "Та чадахгүй гэсэн";
-  return null;
-}
-
 function EventsPage() {
-  const {kind = "all"} = Route.useSearch();
-  const q = useQuery({queryKey: ["events"], queryFn: () => listEvents()});
-
-  useEffect(() => { if (q.error) toastError(q.error); }, [q.error]);
-
-  const all   = q.data ?? [];
-  const shown = kind === "all" ? all : all.filter((e) => e.kind === kind);
-  const demo  = shown.some((e) => e.isDemo);
-
-  return (
-    <main className="page ev-list">
-      <div className="wrap">
-        <header className="page-head ev-list-head">
-          <p className="label">Арга хэмжээ</p>
-          <h1>Дараагийн <i className="serif">гүйлтүүд</i></h1>
-          <p className="lead">Бямба бүр 09:00-д гол хаалган дээр, хааяа уралдаан. Урилгаа нээгээд ирэх эсэхээ хэлээрэй.</p>
-          <div className="ev-list-tools">
-            <nav className="seg" aria-label="Төрөл">
-              {KIND_TABS.map((t) => (
-                <Link key={t.kind} to="/events" search={t.kind === "all" ? {} : {kind: t.kind}}
-                  aria-current={kind === t.kind ? "page" : undefined}>{t.label}</Link>
-              ))}
-            </nav>
-            {demo && <DemoChip />}
-          </div>
-        </header>
-
-        {q.isPending && (
-          <div className="ev-cards" aria-busy="true">
-            <div className="ev-ghost ev-ghost--lead"><p className="skeleton">Ачааллаж байна…</p></div>
-            <div className="ev-ghost" />
-            <div className="ev-ghost" />
-          </div>
-        )}
-
-        {q.isError && (
-          <div className="empty">
-            Арга хэмжээг ачаалж чадсангүй.{" "}
-            <button type="button" className="link" onClick={() => void q.refetch()}>Дахин ачаалах</button>
-          </div>
-        )}
-
-        {q.isSuccess && shown.length === 0 && (
-          <div className="empty">
-            {kind === "all"
-              ? "Одоогоор товлосон гүйлт алга. Шинэ урилга удахгүй энд гарна."
-              : <>Энэ төрлийн товлосон гүйлт одоогоор алга. <Link className="link" to="/events" search={{}}>Бүх гүйлтийг харах</Link></>}
-          </div>
-        )}
-
-        {shown.length > 0 && (
-          <ul className="ev-cards">
-            {shown.map((e, i) => <li key={e.id} className={i === 0 ? "ev-cards-lead" : undefined}><InviteCard e={e} lead={i === 0} /></li>)}
-          </ul>
-        )}
-      </div>
-    </main>
-  );
+  const {kind = "all", view = "past"} = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const {user} = useAuth();
+  const staff = user?.role === "admin" || user?.role === "organizer";
+  const now = useEventClock();
+  const q = useQuery({queryKey: ["events", "public"], queryFn: () => listPublicEvents(), refetchInterval: 30000});
+  const all = q.data ?? [];
+  const future = (e: EventItem) => Date.parse(e.startsAt) > now;
+  const shown = all.filter(e => (view === "upcoming" ? future(e) : !future(e)) && (kind === "all" || e.kind === kind))
+    .sort((a, b) => (view === "upcoming" ? 1 : -1) * (Date.parse(a.startsAt) - Date.parse(b.startsAt)) || a.id - b.id);
+  return <main className="page ev-list ev-experience">
+    <div className="wrap">
+      <header className="page-head ev-list-head">
+        <div className="ev-eyebrow"><p className="label">7K · Арга хэмжээ</p><Link className="ev-glass-button" to="/calendar" search={{show: "7k"}}>Календарь ↗</Link></div>
+        <h1>Хамтдаа <i className="serif">нэг замд.</i></h1>
+        <p className="lead">Өнгөрсөн мөчүүдээ үз. Дараагийн гүйлтэд нэгд.</p>
+        {staff && <div className="ev-host-tools" aria-label="Зохион байгуулагчийн үйлдлүүд"><span className="label">Зохион байгуулагч · 7K</span><Link className="ev-glass-button" to="/admin" search={{tab: "events", edit: "new"}}>Арга хэмжээ нэмэх</Link><Link className="ev-glass-button" to="/admin" search={{tab: "events"}}>Удирдах</Link></div>}
+        <div className="ev-list-tools">
+          <nav className="ev-view-switch" aria-label="Арга хэмжээний хугацаа">
+            <Link to="/events" search={{kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true}} resetScroll={false} aria-current={view === "past" ? "page" : undefined}>Өнгөрсөн <span>{all.filter(e => !future(e)).length}</span></Link>
+            <Link to="/events" search={{view: "upcoming", kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true}} resetScroll={false} aria-current={view === "upcoming" ? "page" : undefined}>Удахгүй <span>{all.filter(future).length}</span></Link>
+          </nav>
+          <Select label="Арга хэмжээний төрөл" value={kind} options={KINDS.map(k => ({value: k, label: KIND_LABEL[k]}))} onChange={k => void navigate({search: prev => ({...prev, kind: k === "all" ? undefined : k}), resetScroll: false})} />
+        </div>
+      </header>
+      {q.isPending ? <p className="skeleton" role="status">Арга хэмжээг ачаалж байна…</p>
+        : q.isError ? <div className="empty"><p>Арга хэмжээг ачаалж чадсангүй.</p><button className="ev-glass-button" type="button" onClick={() => void q.refetch()}>Дахин ачаалах</button></div>
+        : !shown.length ? <div className="empty"><p>{view === "past" ? "Өнгөрсөн арга хэмжээ одоогоор алга." : "Удахгүй болох арга хэмжээ одоогоор алга."}</p><Link className="ev-glass-button" to="/events" search={{view: view === "past" ? "upcoming" : undefined}}> {view === "past" ? "Удахгүй болохыг үзэх" : "Өнгөрснийг үзэх"} →</Link></div>
+        : <ul className="ev-archive-cards">{shown.map(e => <li key={e.id}><EventCard e={e} now={now} /></li>)}</ul>}
+    </div>
+  </main>;
 }
 
-function InviteCard({e, lead}: {e: EventItem; lead: boolean}) {
-  const soon = new Date(e.startsAt).getTime() - Date.now() < 6 * DAY;
-  const mine = myLine(e);
-  return (
-    <Link to="/events/$eventId" params={{eventId: String(e.id)}}
-      className={`ev-card${lead ? " ev-card--lead" : ""}`} data-theme={e.theme}>
-      <span className="ev-sticker" aria-hidden="true">{e.sticker}</span>
-      <p className="label">{lead ? `Дараагийнх · ${KIND_LABEL[e.kind]}` : KIND_LABEL[e.kind]}</p>
-      <div className="ev-card-when">
-        <time dateTime={e.startsAt} className="ev-card-figure">
-          {soon ? `${weekday(e.startsAt)}, ${time(e.startsAt)}` : dayMonth(e.startsAt)}
-        </time>
-        <span className="label">{soon ? dayMonth(e.startsAt) : `${weekday(e.startsAt)}, ${time(e.startsAt)}`}</span>
-      </div>
-      <h2 className="ev-card-title">{e.title}</h2>
-      <p className="ev-card-place">{e.place}</p>
-      <p className="ev-card-meta">{km(e.distanceKm)} · {fee(e.feeMnt)}</p>
-      <div className="ev-card-foot">
-        <span className="ev-card-count">{seatsLine(e)}</span>
-        {mine && <span className="ev-pill">{mine}</span>}
-        {e.isDemo && <DemoChip />}
-      </div>
-    </Link>
-  );
+function EventCard({e, now}: {e: EventItem; now: number}) {
+  const phase = eventPhase(e.startsAt, e.rsvpClosesAt, now);
+  return <Link className="ev-archive-card" to="/events/$eventId" params={{eventId: String(e.id)}}>
+    <div className="ev-archive-art" data-theme={e.theme}>
+      {e.coverUrl ? <img src={e.coverUrl} alt="" loading="lazy" /> : <><span className="ev-archive-orbit" aria-hidden="true" /><span className="ev-archive-sticker" aria-hidden="true">{e.sticker || "🏃"}</span><span className="ev-archive-word" aria-hidden="true">7K</span></>}
+      <span className="ev-archive-status">{phase === "past" ? "Өнгөрсөн" : phase === "closed" ? "RSVP хаагдсан" : "RSVP нээлттэй"}</span>
+    </div>
+    <div className="ev-archive-body"><p className="label"><time dateTime={e.startsAt}>{parts(e.startsAt).y} · {dayMonth(e.startsAt)} · {time(e.startsAt)}</time></p>
+      <h2>{e.title}</h2><p className="muted">{e.place}</p><p className="ev-archive-meta">{KIND_LABEL[e.kind]} · {e.distanceKm} км · {fee(e.feeMnt)}</p>
+      <div className="ev-archive-foot"><span>{phase === "past" ? `${e.goingCount} хүн бүртгүүлсэн` : `${e.goingCount} хүн ирнэ`}</span><span aria-hidden="true">↗</span></div>
+      {e.isDemo && <DemoChip />}
+    </div>
+  </Link>;
 }

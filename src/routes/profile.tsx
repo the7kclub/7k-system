@@ -248,7 +248,7 @@ function Upcoming({list, own}: {list: EventItem[]; own: boolean}) {
       {list.length === 0 ? (
         <div className="empty">
           <p>Ирэх гүйлтэд бүртгүүлээгүй байна.</p>
-          <Link to="/events" className="link">Ирэх гүйлтүүдийг харах</Link>
+          <Link to="/events" search={{view: "upcoming"}} className="link">Ирэх гүйлтүүдийг харах</Link>
         </div>
       ) : (
         <ul className="rows pro-rows">
@@ -296,7 +296,7 @@ function History({profile: p}: {profile: Profile}) {
       {p.history.length === 0 ? (
         <div className="empty">
           <p>Эхний ирц тань энд бичигдэнэ.</p>
-          <Link to="/events" className="link">Ирэх гүйлтүүдийг харах</Link>
+          <Link to="/events" search={{view: "upcoming"}} className="link">Ирэх гүйлтүүдийг харах</Link>
         </div>
       ) : (
         <>

@@ -59,6 +59,7 @@ interface EventRow {
   kind         : string;
   theme        : string;
   starts_at    : Date | string;
+  rsvp_closes_at: Date | string | null;
   place        : string;
   map_query    : string;
   distance_km  : string | number;
@@ -95,6 +96,8 @@ async function withCounts(k: Knex, rows: EventRow[]): Promise<AdminEvent[]> {
       kind          : r.kind as AdminEvent["kind"],
       theme         : r.theme as AdminEvent["theme"],
       startsAt      : iso(r.starts_at),
+      rsvpClosesAt  : iso(r.rsvp_closes_at ?? r.starts_at),
+      rsvpDeadlineCustom: r.rsvp_closes_at != null,
       place         : r.place,
       mapQuery      : r.map_query,
       distanceKm    : Number(r.distance_km),
@@ -123,6 +126,7 @@ const EventInputSchema = z.object({
   kind        : z.enum(["weekly", "race", "social"]),
   theme       : z.enum(["dawn", "ember", "snow", "night"]),
   startsAt    : z.iso.datetime({offset: true}),
+  rsvpClosesAt: z.iso.datetime({offset: true}).nullable().optional(),
   place       : z.string().trim().min(1, "Газраа бичнэ үү").max(300),
   mapQuery    : z.string().trim().max(300),
   distanceKm  : z.number().min(0).max(999),
@@ -132,6 +136,8 @@ const EventInputSchema = z.object({
   coverUrl    : z.string().trim().max(2000).nullable(),
   sticker     : z.string().trim().max(16),
   published   : z.boolean(),
+}).refine(d => !d.rsvpClosesAt || Date.parse(d.rsvpClosesAt) <= Date.parse(d.startsAt), {
+  path: ["rsvpClosesAt"], message: "Бүртгэл хаах цаг нь арга хэмжээ эхлэхээс хойш байж болохгүй.",
 });
 
 export const adminEvents = createServerFn({method: "GET"})
@@ -153,6 +159,7 @@ export const saveEvent = createServerFn({method: "POST"})
       kind        : data.kind,
       theme       : data.theme,
       starts_at   : new Date(data.startsAt),
+      rsvp_closes_at: data.rsvpClosesAt ? new Date(data.rsvpClosesAt) : null,
       place       : data.place,
       map_query   : data.mapQuery || data.place,
       distance_km : Math.round(data.distanceKm * 100) / 100,

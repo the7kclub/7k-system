@@ -11,6 +11,7 @@ export const listRaces = createServerFn({method: "GET"})
   .inputValidator(z.object({year: z.number().int().min(2000).max(2100)}))
   .handler(async ({data}): Promise<RaceItem[]> => {
     const {db} = await import("./db");
+    const published = new Set(await db()("events").where({published: true}).pluck("id"));
     const rows = await db()("races")
       .where("date", ">=", `${data.year}-01-01`)
       .where("date", "<=", `${data.year}-12-31`)
@@ -25,7 +26,7 @@ export const listRaces = createServerFn({method: "GET"})
       organizer  : r.organizer,
       url        : r.url,
       is7k       : !!r.is_7k,
-      eventId    : r.event_id,
+      eventId    : published.has(r.event_id) ? r.event_id : null,
       isDemo     : !!r.is_demo,
     }));
   });

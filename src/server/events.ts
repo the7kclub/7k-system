@@ -27,6 +27,16 @@ export const listEvents = createServerFn({method: "GET"})
     return club.eventItems(db(), rows, user?.id ?? null);
   });
 
+/** The public archive also feeds the calendar; drafts never leave the staff view. */
+export const listPublicEvents = createServerFn({method: "GET"})
+  .handler(async (): Promise<EventItem[]> => {
+    const {db} = await import("./db");
+    const club = await import("./club");
+    const user = await (await import("./session")).currentUser();
+    const rows = await (await import("./event-public")).publishedEvents(db());
+    return club.eventItems(db(), rows, user?.id ?? null);
+  });
+
 export const getEvent = createServerFn({method: "GET"})
   .inputValidator(z.object({id: Id}))
   .handler(async ({data}): Promise<EventDetail> => {
@@ -88,38 +98,7 @@ export const rsvp = createServerFn({method: "POST"})
     const user = await (await import("./session")).requireUser();
     const {db} = await import("./db");
     const club = await import("./club");
-    return db().transaction(async (trx) => {
-      const event = await trx<EventRow>("events")
-        .where({id: data.eventId}).forUpdate().first();
-      if (!event || !event.published) throw new Error("Арга хэмжээ олдсонгүй");
-      if (new Date(event.starts_at).getTime() <= Date.now())
-        throw new Error("Энэ гүйлтийн бүртгэл хаагдсан");
-
-      const had = await trx("rsvps")
-        .where({event_id: event.id, user_id: user.id}).first();
-      let status: RsvpStatus = data.status;
-      if (status === "going") {
-        if (had?.status === "going" || had?.status === "waitlist")
-          status = had.status;
-        else if (event.capacity != null) {
-          const [{n}] = await trx("rsvps")
-            .where({event_id: event.id, status: "going"})
-            .count<{n: string}[]>("* as n");
-          if (Number(n) >= Number(event.capacity)) status = "waitlist";
-        }
-      }
-
-      if (!had)
-        await trx("rsvps").insert({event_id: event.id, user_id: user.id,
-          status});
-      else if (had.status !== status)
-        await trx("rsvps").where({id: had.id})
-          .update({status, updated_at: trx.fn.now()});
-
-      if (had?.status === "going" && status !== "going")
-        await club.promoteWaitlist(trx, event);
-      return club.eventItem(trx, event.id, user.id);
-    });
+    return (await import("./event-rsvp")).respond(db(), user.id, data.eventId, data.status);
   });
 
 export const cancelRsvp = createServerFn({method: "POST"})
@@ -127,17 +106,7 @@ export const cancelRsvp = createServerFn({method: "POST"})
   .handler(async ({data}): Promise<EventItem> => {
     const user = await (await import("./session")).requireUser();
     const {db} = await import("./db");
-    const club = await import("./club");
-    return db().transaction(async (trx) => {
-      const event = await trx<EventRow>("events")
-        .where({id: data.eventId}).forUpdate().first();
-      if (!event) throw new Error("Арга хэмжээ олдсонгүй");
-      const [gone] = await trx("rsvps")
-        .where({event_id: event.id, user_id: user.id}).delete()
-        .returning("status");
-      if (gone?.status === "going") await club.promoteWaitlist(trx, event);
-      return club.eventItem(trx, event.id, user.id);
-    });
+    return (await import("./event-rsvp")).withdraw(db(), user.id, data.eventId);
   });
 
 export const checkIn = createServerFn({method: "POST"})

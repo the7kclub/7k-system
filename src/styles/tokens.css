@@ -127,6 +127,15 @@
   --stream-focus: 0 0 0 2px rgba(236, 236, 245, .65), 0 0 32px rgba(155, 175, 234, .15);
   --stream-edge-mask: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
 
+  /* Events reuse the calendar's frost, pill controls and soft spectrum. */
+  --glass-blur: 24px;
+  --ev-panel-radius: 32px;
+  --ev-tile-min: 300px;
+  --ev-art-h: 216px;
+  --ev-card-halo: radial-gradient(ellipse at 20% 0%, rgba(155,175,234,.12), transparent 65%);
+  --ev-art-gradient: linear-gradient(140deg, #16243a, #292639 65%, #162c32);
+  --ev-glass-shadow: inset 0 1px 0 rgba(236,236,245,.12), 0 16px 48px rgba(0,0,0,.18);
+
   /* Compact home destination cards. */
   --home-logo-w: 80px;
   --home-title: 64px;

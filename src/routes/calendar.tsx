@@ -1,12 +1,13 @@
 import {z}                                  from "zod";
 import {useEffect}                          from "react";
 import {useQuery}                           from "@tanstack/react-query";
-import {Link, createFileRoute}              from "@tanstack/react-router";
+import {Link, createFileRoute, useLocation}              from "@tanstack/react-router";
 import {listRaces}                          from "../server/calendar";
-import {listEvents}                         from "../server/events";
+import {listPublicEvents}                         from "../server/events";
 import type {EventItem, RaceItem}           from "../server/types";
 import {DemoChip, toastError}               from "../components/ui";
 import {fee, parts, time, weekday}          from "../lib/format";
+import {calendarSources} from "../lib/calendar-events";
 import {StreamSearch}                      from "../components/StreamSearch";
 
 const THIS_YEAR = parts(new Date()).y;
@@ -28,7 +29,7 @@ type Row =
 
 function CalendarPage() {
   const search = Route.useSearch();
-  const year   = search.year && YEARS.includes(search.year) ? search.year : THIS_YEAR;
+  const year = search.year ?? THIS_YEAR;
   const show   = search.show ?? "all";
   const q      = search.q ?? "";
   const navigate = Route.useNavigate();
@@ -41,16 +42,16 @@ function CalendarPage() {
     queryFn  : () => listRaces({data: {year}}),
   });
   const events = useQuery({
-    queryKey : ["events"],
-    queryFn  : () => listEvents(),
+    queryKey : ["events", "public"],
+    queryFn  : () => listPublicEvents(),
+    refetchInterval: 30000,
   });
   useEffect(() => { if (races.error) toastError(races.error); }, [races.error]);
   useEffect(() => { if (events.error) toastError(events.error); }, [events.error]);
 
-  const raceList  = races.data ?? [];
-  const linkedIds = new Set(raceList.map((r) => r.eventId).filter((id): id is number => id != null));
-  const runs      = (events.data ?? []).filter((e) =>
-    e.kind !== "race" && !linkedIds.has(e.id) && parts(e.startsAt).y === year);
+  const eventList = events.data ?? [];
+  const years = [...new Set([...YEARS, year, ...eventList.map(e => parts(e.startsAt).y)])].sort((a,b) => a-b);
+  const {races: raceList, runs} = calendarSources(races.data ?? [], eventList, year);
   const shown     = raceList.filter((r) => show === "all" || r.is7k);
 
   const allRows: Row[] = [
@@ -77,9 +78,19 @@ function CalendarPage() {
   const byMonth = months.map((m) => ({m, rows: rows.filter((r) => r.m === m)}));
   const empty   = byMonth.filter((x) => x.rows.length === 0).map((x) => x.m);
   const isDemo  = rows.some(row => row.kind === "race" ? row.race.isDemo : row.event.isDemo);
-  const next    = terms.length ? null : nextSevenK(shown);
+  const eventRaces: RaceItem[] = runs.filter(e => e.kind === "race").map(e => {
+    const p = parts(e.startsAt);
+    return {id: e.id, title: e.title, date: `${p.y}-${pad(p.m)}-${pad(p.d)}`, dateApprox: false,
+      place: e.place, distances: `${e.distanceKm} км`, organizer: "7K", url: null, is7k: true, eventId: e.id, isDemo: e.isDemo};
+  });
+  const next = terms.length ? null : nextSevenK([...shown, ...eventRaces].sort((a,b) => a.date.localeCompare(b.date)));
   const loading = races.isPending || events.isPending;
   const failed  = races.isError || events.isError;
+  const hash = useLocation({select: location => location.hash});
+  useEffect(() => {
+    if (loading || failed || !/^event-\d+$/.test(hash)) return;
+    document.getElementById(hash)?.scrollIntoView({block: "center", behavior: "instant"});
+  }, [hash, loading, failed, year]);
 
   return (
     <main className="page cal">
@@ -100,15 +111,15 @@ function CalendarPage() {
         <div className="wrap cal-tools">
           <div className="cal-filters">
           <nav className="cal-switch" aria-label="Он">
-            {YEARS.map((y) => (
-              <Link key={y} to="/calendar" search={{year: y === THIS_YEAR ? undefined : y, show: show === "all" ? undefined : show, q: q || undefined}} resetScroll={false}
+            {years.map((y) => (
+              <Link key={y} to="/calendar" search={{year: y === THIS_YEAR ? undefined : y, show: show === "all" ? undefined : show, q: q || undefined}} activeOptions={{exact: true}} resetScroll={false}
                 aria-current={y === year ? "page" : undefined}>{y}</Link>
             ))}
           </nav>
           <nav className="cal-switch" aria-label="Юуг харуулах">
-            <Link to="/calendar" search={{year: year === THIS_YEAR ? undefined : year, q: q || undefined}} resetScroll={false}
+            <Link to="/calendar" search={{year: year === THIS_YEAR ? undefined : year, q: q || undefined}} activeOptions={{exact: true}} resetScroll={false}
               aria-current={show === "all" ? "page" : undefined}>Бүх гараа</Link>
-            <Link to="/calendar" search={{year: year === THIS_YEAR ? undefined : year, show: "7k", q: q || undefined}} resetScroll={false}
+            <Link to="/calendar" search={{year: year === THIS_YEAR ? undefined : year, show: "7k", q: q || undefined}} activeOptions={{exact: true}} resetScroll={false}
               aria-current={show === "7k" ? "page" : undefined}>Зөвхөн 7K</Link>
           </nav>
           </div>
@@ -131,7 +142,7 @@ function CalendarPage() {
               <p className="cal-empty-do">
                 {q.trim() ? <button type="button" className="link" onClick={() => changeQuery("")}>Хайлтыг цэвэрлэх</button> : show === "7k"
                   ? <Link className="link" to="/calendar" search={{year, show: "all"}}>Бүх уралдааныг харах</Link>
-                  : <Link className="link" to="/events">Ойрын гүйлтүүдийг харах</Link>}
+                  : <Link className="link" to="/events" search={{view: "upcoming"}}>Ойрын гүйлтүүдийг харах</Link>}
               </p>
             </div>
           ) : (
@@ -184,7 +195,7 @@ function NextRace({race}: {race: RaceItem}) {
           <p className="cal-next-facts">{[race.place, race.distances].filter(Boolean).join(" · ")}</p>
           {race.eventId != null ? (
             <Link className="btn" to="/events/$eventId" params={{eventId: String(race.eventId)}}>
-              Уралдаанд бүртгүүлэх
+              Урилга нээх
             </Link>
           ) : (
             <p className="cal-next-note">Бүртгэл нээгдэхээр энд товч гарна.</p>
@@ -223,7 +234,7 @@ function RaceRow({race}: {race: RaceItem}) {
       <div className="cal-go">
         {race.is7k && race.eventId != null ? (
           <Link className="link" to="/events/$eventId" params={{eventId: String(race.eventId)}}>
-            Уралдаанд бүртгүүлэх
+            Урилга нээх
           </Link>
         ) : race.url ? (
           <a className="link" href={race.url} target="_blank" rel="noopener noreferrer">
@@ -238,7 +249,7 @@ function RaceRow({race}: {race: RaceItem}) {
 function RunRow({event}: {event: EventItem}) {
   const p = parts(event.startsAt);
   return (
-    <li className="cal-row cal-row--run">
+    <li className="cal-row cal-row--run" id={`event-${event.id}`}>
       <div className="cal-day">
         <span className="cal-day-num">{p.d}</span>
         <span className="label">{weekday(event.startsAt)}</span>
@@ -255,7 +266,7 @@ function RunRow({event}: {event: EventItem}) {
       </div>
       <div className="cal-go">
         <Link className="link" to="/events/$eventId" params={{eventId: String(event.id)}}>
-          Урилгыг нээх
+          {Date.parse(event.startsAt) <= Date.now() ? "Өнгөрсөн арга хэмжээ" : Date.parse(event.rsvpClosesAt) <= Date.now() ? "RSVP хаагдсан · Үзэх" : "RSVP · Урилга нээх"}
         </Link>
       </div>
     </li>

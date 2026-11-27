@@ -56,7 +56,7 @@ function Challenges() {
         ) : list.length === 0 ? (
           <div className="empty">
             <p>Одоогоор нээлттэй сорилт алга. Шинэ сорилт зарлагдахаар энд гарна.</p>
-            <p className="com-empty-do"><Link className="link" to="/events">Бямба гарагийн гүйлтэд бүртгүүлэх</Link></p>
+            <p className="com-empty-do"><Link className="link" to="/events" search={{view: "upcoming"}}>Бямба гарагийн гүйлтэд бүртгүүлэх</Link></p>
           </div>
         ) : (
           <ul className="com-cards">
@@ -191,7 +191,7 @@ function Leaders({period}: {period: "month" | "all"}) {
         ) : rows.length === 0 ? (
           <div className="empty">
             <p>{period === "month" ? "Энэ сард ирц бүртгэгдээгүй байна." : "Ирц бүртгэгдээгүй байна."} Эхний ирцээ бүртгүүлээд самбарт ороорой.</p>
-            <p className="com-empty-do"><Link className="link" to="/events">Гүйлтэд бүртгүүлэх</Link></p>
+            <p className="com-empty-do"><Link className="link" to="/events" search={{view: "upcoming"}}>Гүйлтэд бүртгүүлэх</Link></p>
           </div>
         ) : (
           <>

@@ -39,7 +39,7 @@ export default function EventsTab({search, go}: TabProps) {
     : list.data?.find((e) => String(e.id) === search.edit);
 
   return (
-    <>
+    <div className="adm-event-workspace">
       <div className="adm-bar">
         <p className="adm-count">{list.data ? `${list.data.length} арга хэмжээ` : ""}</p>
         {!search.edit && (
@@ -80,8 +80,10 @@ export default function EventsTab({search, go}: TabProps) {
                 <span data-label="Код" className="adm-mono">{e.checkinCode}</span>
                 <span data-label="Төлөв">
                   <span className={`adm-pill${e.published ? " adm-pill--on" : ""}`}>{e.published ? "Нийтэлсэн" : "Ноорог"}</span>
+                  <small className="muted">RSVP: {fullDay(e.rsvpClosesAt)} · {time(e.rsvpClosesAt)}</small>
                 </span>
                 <span className="adm-actions">
+                  <Link className="btn btn-quiet btn-small" to="/events/$eventId" params={{eventId: String(e.id)}}>Урилга</Link>
                   <Link className="btn btn-quiet btn-small" to="/admin" search={{tab: "roster", event: e.id}}>Ирц</Link>
                   <button type="button" className="btn btn-quiet btn-small" onClick={() => go({edit: String(e.id)})}>Засах</button>
                   <button type="button" className="btn btn-quiet btn-small" onClick={() => setDoomed(e)}>Устгах</button>
@@ -98,13 +100,13 @@ export default function EventsTab({search, go}: TabProps) {
           onYes={() => !remove.isPending && remove.mutate(doomed.id)}
           onNo={() => setDoomed(null)} />
       )}
-    </>
+    </div>
   );
 }
 
 // ── the form ──────────────────────────────────────────────────────────
 interface Draft {
-  title: string; kind: EventKind; theme: EventTheme; startsAt: string;
+  title: string; kind: EventKind; theme: EventTheme; startsAt: string; rsvpClosesAt: string | null;
   place: string; mapQuery: string; distance: string; fee: string; capacity: string;
   description: string; sticker: string; coverUrl: string; published: boolean;
 }
@@ -120,11 +122,12 @@ function nextSaturday(): string {
 function draftOf(e: AdminEvent | null): Draft {
   if (!e) return {
     title: "Бямба гарагийн 7 км", kind: "weekly", theme: "dawn", startsAt: nextSaturday(),
-    place: "", mapQuery: "", distance: "7", fee: "0", capacity: "",
+    rsvpClosesAt: null, place: "", mapQuery: "", distance: "7", fee: "0", capacity: "",
     description: "", sticker: "🥶", coverUrl: "", published: true,
   };
   return {
     title: e.title, kind: e.kind, theme: e.theme, startsAt: e.startsAt,
+    rsvpClosesAt: e.rsvpDeadlineCustom ? e.rsvpClosesAt : null,
     place: e.place, mapQuery: e.mapQuery, distance: String(e.distanceKm), fee: String(e.feeMnt),
     capacity: e.capacity == null ? "" : String(e.capacity), description: e.description,
     sticker: e.sticker, coverUrl: e.coverUrl ?? "", published: e.published,
@@ -151,6 +154,7 @@ function EventForm({event, onDone}: {event: AdminEvent | null; onDone: () => voi
     const distance = toNumber(d.distance);
     const fee      = toNumber(d.fee);
     const capacity = toNumber(d.capacity);
+    if (d.rsvpClosesAt && Date.parse(d.rsvpClosesAt) > Date.parse(d.startsAt)) e.rsvpClosesAt = "Бүртгэл хаах цаг нь эхлэх цагаас хойш байж болохгүй.";
     if (!d.title.trim()) e.title = "Нэрээ бичнэ үү";
     if (!d.place.trim()) e.place = "Хаана болохыг бичнэ үү";
     if (distance == null || distance < 0 || distance > 999) e.distance = "Зайг км-ээр бичнэ үү, жишээ нь 7";
@@ -166,6 +170,7 @@ function EventForm({event, onDone}: {event: AdminEvent | null; onDone: () => voi
       kind        : d.kind,
       theme       : d.theme,
       startsAt    : d.startsAt,
+      rsvpClosesAt: d.rsvpClosesAt,
       place       : d.place.trim(),
       mapQuery    : d.mapQuery.trim() || d.place.trim(),
       distanceKm  : distance!,
@@ -202,6 +207,12 @@ function EventForm({event, onDone}: {event: AdminEvent | null; onDone: () => voi
       </Field>
       <Field label="Огноо, цаг (Улаанбаатар)" wide>
         <DateTimeField value={d.startsAt} onChange={(v) => set("startsAt", v)} />
+      </Field>
+      <Field label="RSVP бүртгэл хаах" error={errs.rsvpClosesAt} wide>
+        <Switch on={d.rsvpClosesAt !== null} onChange={on => set("rsvpClosesAt", on ? d.startsAt : null)}
+          yes="Сонгосон цагт" no="Эхлэх үед" label="Бүртгэл хаах цаг сонгох" />
+        {d.rsvpClosesAt !== null && <DateTimeField value={d.rsvpClosesAt} onChange={v => set("rsvpClosesAt", v)} />}
+        <p className="muted">Хугацаа дуусахад шинэ хариу авахгүй. Урилга, ирэх хүмүүсийн жагсаалт болон календарь нээлттэй үлдэнэ.</p>
       </Field>
       <Field as="label" label="Газар" error={errs.place}>
         <input className="input" value={d.place} placeholder="Үндэсний цэцэрлэгт хүрээлэнгийн гол хаалга"

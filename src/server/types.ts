@@ -29,6 +29,7 @@ export interface EventItem {
   kind          : EventKind;
   theme         : EventTheme;
   startsAt      : string;             // ISO
+  rsvpClosesAt  : string;             // effective RSVP deadline, ISO
   place         : string;
   mapQuery      : string;             // text for a maps search
   distanceKm    : number;
@@ -188,6 +189,7 @@ export interface Order {
 
 // ── admin ─────────────────────────────────────────────────────────────
 export interface AdminEvent extends EventItem {
+  rsvpDeadlineCustom: boolean;
   checkinCode  : string;              // 4 digits, said aloud at the finish table
   checkedCount : number;
   published    : boolean;
@@ -228,6 +230,7 @@ export interface EventInput {
   kind        : EventKind;
   theme       : EventTheme;
   startsAt    : string;               // ISO
+  rsvpClosesAt: string | null;         // null = at start
   place       : string;
   mapQuery    : string;
   distanceKm  : number;

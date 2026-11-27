@@ -7,9 +7,11 @@ import {
 } from "../server/events";
 import {Confirm, DemoChip, toast, toastError} from "../components/ui";
 import {Avatar, AvatarStack}                 from "../components/Avatar";
+import {eventPhase} from "../lib/event-state";
+import {useEventClock} from "../lib/useEventClock";
 import {burst}                               from "../components/Confetti";
 import {useAuth, useLoginGate}               from "../lib/auth";
-import {dayMonth, fee, fullDay, mapLink, mnt, time} from "../lib/format";
+import {dayMonth, fee, fullDay, mapLink, mnt, parts, time} from "../lib/format";
 import type {EventDetail, EventGuest, EventItem} from "../server/types";
 
 const Search = z.object({guests: z.enum(["all"]).optional()});
@@ -114,6 +116,7 @@ function InvitePage() {
     queryFn : () => getEvent({data: {id}}),
     enabled : ok,
     retry   : false,
+    refetchInterval: 30000,
   });
 
   if (ok && q.isPending) {
@@ -148,7 +151,10 @@ function Invite({ev}: {ev: EventDetail}) {
   const id      = ev.id;
   const my      = ev.my;
   const status  = my?.status ?? null;
-  const past    = Date.now() - new Date(ev.startsAt).getTime() > 4 * HOUR;
+  const now = useEventClock();
+  const phase = eventPhase(ev.startsAt, ev.rsvpClosesAt, now);
+  const past = phase === "past";
+  const staff = user?.role === "admin" || user?.role === "organizer";
   const mainRef = useRef<HTMLButtonElement>(null);
   const [asking, setAsking] = useState<null | {to: Answer | "cancel"}>(null);
 
@@ -191,7 +197,7 @@ function Invite({ev}: {ev: EventDetail}) {
   const busy = answer.isPending || cancel.isPending;
 
   const choose = (to: Answer) => {
-    if (!gate()) return;
+    if (phase !== "open" || !gate()) return;
     if (to === "going" && (status === "going" || status === "waitlist")) return;
     if (to === status) return;
     if ((status === "going" || status === "waitlist") && to !== "going") {
@@ -209,9 +215,11 @@ function Invite({ev}: {ev: EventDetail}) {
   const mainSmall = status === "waitlist" ? "Хүлээлгийн жагсаалт" : "Ирнэ";
 
   return (
-    <main className="page">
+    <main className="page ev-experience">
       <div className="wrap">
-        <Link className="label ev-back" to="/events">← Бүх арга хэмжээ</Link>
+        <div className="ev-detail-nav"><Link className="label ev-back" to="/events" search={{view: past ? undefined : "upcoming"}}>← Арга хэмжээ</Link>
+          <Link className="ev-glass-button" to="/calendar" search={{year: parts(ev.startsAt).y, show: "7k"}} hash={`event-${ev.id}`}>Календарьт харах ↗</Link></div>
+        {staff && <div className="ev-host-tools"><span className="label">Зохион байгуулагч · 7K</span><Link className="ev-glass-button" to="/admin" search={{tab: "events", edit: String(id)}}>Урилга засах</Link><Link className="ev-glass-button" to="/admin" search={{tab: "roster", event: id}}>Бүртгэл ба ирц</Link></div>}
       </div>
       <div className="wrap ev-invite">
         <Poster ev={ev} />
@@ -221,13 +229,14 @@ function Invite({ev}: {ev: EventDetail}) {
             <section className="ev-block ev-past">
               <p className="label">Өнгөрсөн</p>
               <h2>Энэ гүйлт болж <i className="serif">өнгөрсөн</i></h2>
-              <p className="muted">{fullDay(ev.startsAt)}, {time(ev.startsAt)}-д {ev.goingCount} хүн бүртгүүлсэн байлаа. Дараагийн гүйлтүүд <Link className="link" to="/events">арга хэмжээний хуудсанд</Link>.</p>
+              <p className="muted">{fullDay(ev.startsAt)}, {time(ev.startsAt)}. Энэ арга хэмжээний бүртгэл хаагдсан.</p><Link className="ev-glass-button" to="/events" search={{view: "upcoming"}}>Дараагийн гүйлтүүд →</Link>
               {my?.checkedIn && <Stamp eventId={id} who={user?.clubId ?? ""} />}
             </section>
           ) : (
             <>
-              <section className="ev-block" aria-labelledby="ev-rsvp-h">
+              {phase === "open" ? <section className="ev-block" aria-labelledby="ev-rsvp-h">
                 <p className="label">Хариу</p>
+                <p className="ev-deadline"><span className="ev-live-dot" aria-hidden="true" />RSVP · {fullDay(ev.rsvpClosesAt)}, {time(ev.rsvpClosesAt)} хүртэл</p>
                 <h2 id="ev-rsvp-h">Та <i className="serif">ирэх</i> үү?</h2>
                 <div className="ev-choices" role="group" aria-label="Ирэх эсэх">
                   <button ref={mainRef} type="button" className="ev-choice ev-choice--main"
@@ -252,7 +261,7 @@ function Invite({ev}: {ev: EventDetail}) {
                 {ev.feeMnt > 0 && (
                   <p className="ev-note">Хураамж <b className="price">{mnt(ev.feeMnt)}</b> — гүйлтийн өдөр газар дээр нь бэлнээр эсвэл картаар төлнө. Онлайнаар төлөх шаардлагагүй.</p>
                 )}
-              </section>
+              </section> : <section className="ev-block ev-closed" role="status"><p className="label">RSVP хаагдсан</p><h2>Бүртгэлийн хугацаа <i className="serif">дууссан.</i></h2><p className="muted">{fullDay(ev.rsvpClosesAt)}, {time(ev.rsvpClosesAt)}-д бүртгэл хаагдсан. Арга хэмжээ {fullDay(ev.startsAt)}, {time(ev.startsAt)}-д болно.</p></section>}
 
               {status === "going" && user && (
                 <Ticket ev={ev} name={user.name} clubId={user.clubId} busy={busy}
@@ -266,24 +275,25 @@ function Invite({ev}: {ev: EventDetail}) {
                     <p className="ev-wait-title">
                       {my?.waitlistPosition ? `Хүлээлгийн жагсаалтын ${nth(my.waitlistPosition)}` : "Хүлээлгийн жагсаалтад"}
                     </p>
-                    <p className="muted">Суудал дүүрсэн. Бүртгүүлсэн хүн цуцлахад дарааллын эхний хүн автоматаар «Ирнэ» болно — тэр үед тасалбар тань энд гарч ирнэ.</p>
+                    <p className="muted">Суудал дүүрсэн. Бүртгэл нээлттэй хугацаанд суудал гарвал дарааллын эхний хүн автоматаар «Ирнэ» болно.</p>
                     <button type="button" className="btn btn-quiet btn-small ev-wait-cancel" disabled={busy}
                       onClick={() => setAsking({to: "cancel"})}>Бүртгэл цуцлах</button>
                   </div>
                 </section>
               )}
 
-              {ev.checkinOpen && !my?.checkedIn && <CheckIn ev={ev} />}
+
               {my?.checkedIn && status !== "going" && <Stamp eventId={id} who={user?.clubId ?? ""} solo />}
             </>
           )}
 
+          {ev.checkinOpen && !my?.checkedIn && <CheckIn ev={ev} />}
+          <Guests ev={ev} past={past} />
           <div className="ev-actions">
             <button type="button" className="btn btn-quiet" onClick={() => void share(ev)}>Урилга хуваалцах</button>
-            {!past && <button type="button" className="btn btn-quiet" onClick={() => downloadIcs(ev)}>Календарьт нэмэх</button>}
+            {!past && <button type="button" className="btn btn-quiet" onClick={() => downloadIcs(ev)}>Хувийн календарьт нэмэх</button>}
           </div>
 
-          <Guests ev={ev} />
           <Reactions ev={ev} />
           <Messages ev={ev} />
         </div>
@@ -294,7 +304,7 @@ function Invite({ev}: {ev: EventDetail}) {
           title={asking.to === "cancel" ? "Бүртгэлээ цуцлах уу?" : "Суудлаасаа татгалзах уу?"}
           body={status === "waitlist"
             ? "Хүлээлгийн жагсаалт дахь байраа алдана. Дахин бүртгүүлбэл жагсаалтын төгсгөлд орно."
-            : "Таны суудал хүлээлгийн жагсаалтын эхний хүнд шилжинэ."}
+            : phase === "open" ? "Таны суудал хүлээлгийн жагсаалтын эхний хүнд шилжинэ." : "Бүртгэл хаагдсан тул хүлээлгийн жагсаалтаас шинэ хүн шилжихгүй."}
           yes={asking.to === "cancel" ? "Бүртгэл цуцлах" : asking.to === "maybe" ? "Магадгүй гэж хариулах" : "Чадахгүй гэж хариулах"}
           no="Үлдэх"
           onNo={() => setAsking(null)}
@@ -312,17 +322,19 @@ function Invite({ev}: {ev: EventDetail}) {
 
 // ── the poster ───────────────────────────────────────────────────────
 function Poster({ev}: {ev: EventDetail}) {
-  const seats =
+  const phase = eventPhase(ev.startsAt, ev.rsvpClosesAt, useEventClock());
+  const seats = phase !== "open" ? "RSVP хаагдсан" :
     ev.seatsLeft == null ? "Суудал хязгааргүй"
     : ev.seatsLeft === 0 ? "Дүүрсэн — хүлээлгийн жагсаалт нээлттэй"
     : `${ev.seatsLeft} суудал үлдсэн`;
   return (
     <article className="ev-poster" data-theme={ev.theme}>
       <span className="ev-sticker" aria-hidden="true">{ev.sticker}</span>
+      {ev.coverUrl && <img className="ev-poster-cover" src={ev.coverUrl} alt="" />}
       <p className="label">7K · {KIND_LABEL[ev.kind]}</p>
       <h1 className="ev-poster-title"><Title text={ev.title} /></h1>
       <time className="ev-poster-time" dateTime={ev.startsAt}>{time(ev.startsAt)}</time>
-      <p className="ev-poster-day">{fullDay(ev.startsAt)}</p>
+      <p className="ev-poster-day">{parts(ev.startsAt).y} · {fullDay(ev.startsAt)}</p>
       <dl className="ev-facts">
         <div className="ev-facts-wide">
           <dt className="label">Хаана</dt>
@@ -473,33 +485,33 @@ function CheckIn({ev}: {ev: EventDetail}) {
 }
 
 // ── who is coming ────────────────────────────────────────────────────
-function Guests({ev}: {ev: EventDetail}) {
+function Guests({ev, past}: {ev: EventDetail; past: boolean}) {
   const {guests: all} = Route.useSearch();
   const groups: {title: string; rows: EventGuest[]}[] = [
-    {title: "Ирнэ", rows: ev.guests.filter((g) => g.status === "going")},
+    {title: past ? "Ирнэ гэж бүртгүүлсэн" : "Ирнэ", rows: ev.guests.filter((g) => g.status === "going")},
     {title: "Магадгүй", rows: ev.guests.filter((g) => g.status === "maybe")},
     {title: "Хүлээлгийн жагсаалт", rows: ev.guests.filter((g) => g.status === "waitlist")},
   ].filter((g) => g.rows.length > 0);
-  const going = groups[0]?.title === "Ирнэ" ? groups[0].rows : [];
+  const going = ev.guests.filter(g => g.status === "going");
   const cut   = !all && groups.some((g) => g.rows.length > GUESTS_SHOWN);
   const total = ev.guests.length;
 
   return (
-    <section className="ev-block" aria-labelledby="ev-guests-h">
+    <section className="ev-block" id="ev-guests" aria-labelledby="ev-guests-h">
       <div className="ev-block-head">
-        <h2 id="ev-guests-h">Хэн <i className="serif">ирэх</i> вэ</h2>
+        <h2 id="ev-guests-h">{past ? "Бүртгүүлсэн хүмүүс" : <>Хэн <i className="serif">ирэх</i> вэ?</>}</h2>
         {ev.isDemo && <DemoChip />}
       </div>
       <p className="ev-counts">
         {going.length > 0 && <AvatarStack names={going.map((g) => g.name)} total={ev.goingCount} />}
         <span>
-          {ev.goingCount} ирнэ
+          {ev.goingCount} {past ? "хүн бүртгүүлсэн" : "хүн ирнэ"}
           {ev.maybeCount > 0 && ` · ${ev.maybeCount} магадгүй`}
           {ev.waitlistCount > 0 && ` · ${ev.waitlistCount} хүлээж байна`}
         </span>
       </p>
       {total === 0 ? (
-        <p className="empty">Хараахан хэн ч хариулаагүй. Эхнийх нь болоорой.</p>
+        <p className="empty">Бүртгүүлсэн хүн одоогоор алга.</p>
       ) : (
         <>
           {groups.map((g) => (
