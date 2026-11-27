@@ -54,13 +54,15 @@
 .auth-modes { display:flex; gap:var(--s2); padding:var(--s1); margin-bottom:var(--s4); border:var(--hairline) solid var(--auth-line); border-radius:var(--radius); }
 .auth-modes a { flex:1; display:grid; place-items:center; min-height:var(--stream-clear-hit); border-radius:var(--radius-chip); text-decoration:none; font-size:var(--t-small); color:var(--ink-muted); }
 .auth-modes a[aria-current] { background:var(--surface-2); color:var(--ink); }
-.google-logo { width:var(--auth-icon-size); height:var(--auth-icon-size); flex:none; }
-.auth-google { display:flex; align-items:center; justify-content:center; gap:var(--s3); width:100%; min-height:var(--auth-field-h); padding:var(--s3) var(--s4); border:var(--hairline) solid var(--frost-line); border-radius:var(--radius); background:var(--frost); color:var(--frost-ink); font:500 var(--t-small)/1.4 var(--font-body); cursor:pointer; }
-.auth-google:hover { background:var(--paper); }
-.auth-google:disabled { opacity:.65; cursor:not-allowed; }
+.google-logo,.apple-logo { width:var(--auth-icon-size); height:var(--auth-icon-size); flex:none; }
+.auth-google,.auth-apple { display:flex; align-items:center; justify-content:center; gap:var(--s3); width:100%; min-height:var(--auth-field-h); padding:var(--s3) var(--s4); border:var(--hairline) solid var(--frost-line); border-radius:var(--radius); background:var(--frost); color:var(--frost-ink); font:500 var(--t-small)/1.4 var(--font-body); cursor:pointer; }
+.auth-google:hover,.auth-apple:hover { background:var(--paper); }
+.auth-google:disabled,.auth-apple:disabled { opacity:.65; cursor:not-allowed; }
 .auth-pending--google > svg { color:inherit; }
-.auth-providers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); }
+.auth-providers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s3); }
 .auth-providers .auth-strava { margin-top:0; }
+.auth-providers > button { flex-direction:column; gap:var(--s1); padding:var(--s2); min-height:var(--auth-provider-h); }
+.auth-pending.auth-pending--apple > svg { color:var(--ink); }
 .auth-pending { display: flex; align-items: center; gap: var(--s3); padding: var(--s4); margin-bottom: var(--s5); border: var(--hairline) solid var(--auth-line); border-radius: var(--radius); font-size: var(--t-label); color: var(--ink-muted); }
 .auth-pending > svg { width: var(--s5); color: var(--strava); flex: none; }
 .auth-pending b { color: var(--ink); font-weight: 500; }

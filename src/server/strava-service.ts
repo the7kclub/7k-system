@@ -57,6 +57,7 @@ export async function finish(input:{state:string;code?:string;error?:string}) {
     if(user.id!==state.user_id)throw new Error("Нэвтэрсэн бүртгэл өөрчлөгдсөн байна. Профайлаасаа дахин холбоно уу.");
   }
   const identity=await exchangeCode(input.code,"read");
+  await (await import("./apple-service")).discardSignup();
   if(state.user_id!==null){
     await db().transaction(trx=>saveIdentity(trx,state.user_id!,identity));
     return {next:state.next_path,needsRegistration:false};

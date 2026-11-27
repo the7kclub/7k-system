@@ -40,6 +40,7 @@ export async function finish(input:{state:string;code?:string;error?:string}) {
   if(input.error||!input.code)throw new Error("Google нэвтрэлтийг зөвшөөрөөгүй байна. Дахин оролдож болно.");
   if(await (await import("./session")).currentUser())throw new Error("Google нэвтрэх үед бүртгэл өөрчлөгдсөн байна. Дахин оролдоно уу.");
   const {clientId}=credentials(),identity=await verifyIdentity(await exchangeCode(input.code,state),state.nonce_hash,clientId);
+  await (await import("./apple-service")).discardSignup();
   const existing=await db()("google_accounts").where({subject:identity.subject}).first("user_id");
   if(existing){
     await (await import("./session")).startSession(existing.user_id,state.remember_me);

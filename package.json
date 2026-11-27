@@ -8,7 +8,7 @@
     "start": "node --import tsx scripts/start.ts",
     "migrate": "tsx scripts/migrate.ts",
     "typecheck": "tsc --noEmit",
-    "test:auth": "tsx --test src/server/strava-core.test.ts src/server/google-core.test.ts",
+    "test:auth": "tsx --test src/server/strava-core.test.ts src/server/google-core.test.ts src/server/apple-core.test.ts",
     "test:races": "tsx --test src/server/native-races.test.ts",
     "test:events": "tsx --test src/server/event-flow.test.ts"
   },
