@@ -1,3 +1,4 @@
+import {AnimatedSegments} from "../components/AnimatedSegments";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {useEffect,useId,useState,type FormEvent,type MouseEvent} from "react";
 import {Link,useNavigate,useSearch} from "@tanstack/react-router";
@@ -60,10 +61,10 @@ export default function LoginPage() {
       <Link className="auth-brand" to="/" aria-label={uiText("7K — нүүр хуудас")}><ClubMark /></Link>
       <div className="auth-form-wrap">
         <header className="auth-heading"><h1>{registering?uiText("7K-д нэгдээрэй"):uiText("Дахин тавтай морил.")}</h1><p>{registering?uiText("Өөрийн гүйлтийн түүхийг эхлүүлээрэй."):uiText("Бүртгэлдээ нэвтэрч, замаа үргэлжлүүлээрэй.")}</p></header>
-        <nav className="auth-modes" aria-label={uiText("Бүртгэлийн сонголт")} aria-busy={authBusy}>
+        <AnimatedSegments className="auth-modes" label={uiText("Бүртгэлийн сонголт")} aria-busy={authBusy}>
           <Link to="/login" search={{next,mode:undefined}} activeOptions={{exact:true,explicitUndefined:true}} disabled={authBusy} resetScroll={false} onClick={event=>void switchMode(event,false)} aria-current={!registering?"page":undefined}>{uiText("Нэвтрэх")}</Link>
           <Link to="/login" search={{next,mode:"register"}} activeOptions={{exact:true,explicitUndefined:true}} disabled={authBusy} resetScroll={false} onClick={event=>void switchMode(event,true)} aria-current={registering?"page":undefined}>{uiText("Бүртгүүлэх")}</Link>
-        </nav>
+        </AnimatedSegments>
         {googlePending&&<div className="auth-pending auth-pending--google"><GoogleLogo/><p><b>{googlePending.name}</b> {uiText(" · Google баталгаажлаа.")}<br/>{googlePending.existing?uiText("7K нууц үгээрээ нэвтэрч Google-ээ холбоно уу."):uiText("Нэр, нууц үгээ сонгож 7K бүртгэлээ дуусгана уу.")}</p><button type="button" disabled={discardGoogle.isPending} onClick={()=>discardGoogle.mutate()}>{uiText("Болих")}</button></div>}
         {applePending&&<div className="auth-pending auth-pending--apple"><AppleLogo/><p><b>{uiText("Apple баталгаажлаа.")}</b><br/>{uiText("7K бүртгэлээ дуусгах эсвэл өмнөх бүртгэлдээ нэвтэрч холбоно уу.")}</p><button type="button" disabled={discardApple.isPending} onClick={()=>discardApple.mutate()}>{uiText("Болих")}</button></div>}
         {pending&&registering&&<div className="auth-pending"><StravaLogo /><p><b>{pending.name}</b> {uiText(" · Strava баталгаажлаа.")}<br />{uiText("Бүртгэлээ дуусгахын тулд мэдээллээ бөглөнө үү.")}</p><button type="button" disabled={discard.isPending} onClick={()=>discard.mutate()}>{uiText("Болих")}</button></div>}

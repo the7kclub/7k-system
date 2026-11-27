@@ -65,6 +65,11 @@
   --radius-chip: 4px;
   --radius-card: 32px;         /* invites and tickets only */
   --shadow-float: 0 14px 44px rgba(0, 0, 0, .42);
+  --motion-quick: .16s;
+  --motion-control: .3s;
+  --pro-aside-w: 320px;
+  --pro-avatar-size: 64px;
+  --pro-stat-size: 36px;
   --ease: cubic-bezier(.16, 1, .3, 1);
 
   /* Club identity: a race bib and a full-screen route selector. */

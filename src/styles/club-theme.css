@@ -22,9 +22,6 @@
 .com-title { padding-right:0; }
 .com-avatar { background:var(--cal-glass); border:var(--hairline) solid var(--cal-line); color:var(--stream-beam); transform:none; }
 .com-bar { height:var(--s2); border-radius:var(--radius-pill); }
-.pro-hero { padding-block:var(--s5) var(--s7); }
-.pro-stamp.is-earned .pro-stamp-ring { background:var(--cal-glass); color:var(--stream-beam); border:var(--hairline) solid var(--stream-sky); outline:none; transform:none; }
-.pro-stamp.is-earned .pro-stamp-emoji { filter:grayscale(1); }
 .shop-head { background:var(--cal-bg); }
 .shop-tile { padding:var(--s3); border:var(--hairline) solid var(--cal-line); border-radius:var(--ev-panel-radius); background:var(--cal-glass); }
 .shop-photo { border-radius:calc(var(--ev-panel-radius) - var(--s3)); }
@@ -82,7 +79,7 @@
 .rc-primary, .ev-experience .ev-choice--main, .auth-submit { background:var(--brand-orange); color:var(--cal-bg); border-color:var(--brand-orange); }
 .rc-primary:hover, .ev-experience .ev-choice--main:hover { background:var(--accent-hover); }
 .rc-button[aria-pressed="true"], .rc-button[aria-current], .ev-experience .ev-choice[aria-pressed="true"] { background:var(--brand-teal); color:var(--cal-bg); }
-.ev-view-switch a:first-child { --control-tone:var(--brand-violet); }
+.ev-view-switch a:first-of-type { --control-tone:var(--brand-violet); }
 .ev-view-switch a:last-child { --control-tone:var(--brand-teal); }
 .ev-view-switch a[aria-current] { background:var(--control-tone); color:var(--cal-bg); }
 .home-service:nth-child(3n+1), .com-card:nth-child(3n+1), .shop-grid > li:nth-child(3n+1) { --card-tone:var(--brand-orange); }
@@ -96,11 +93,7 @@
 .com-num { color:var(--card-tone); }
 .shop-tile { border-color:color-mix(in srgb,var(--card-tone) 30%,var(--cal-line)); }
 .shop-tile .shop-price { color:var(--brand-teal); }
-.pro-figures > div:nth-child(1) .figure { color:var(--brand-orange); }
-.pro-figures > div:nth-child(2) .figure { color:var(--brand-teal); }
-.pro-figures > div:nth-child(3) .figure { color:var(--brand-violet); }
-.pro-stamp.is-earned .pro-stamp-ring { border-color:var(--brand-teal); }
-.auth-modes a:first-child { --control-tone:var(--brand-teal); }
+.auth-modes a:first-of-type { --control-tone:var(--brand-teal); }
 .auth-modes a:last-child { --control-tone:var(--brand-violet); }
 .auth-modes a { color:var(--control-tone); }
 .auth-modes a[aria-current] { background:var(--control-tone); color:var(--cal-bg); }

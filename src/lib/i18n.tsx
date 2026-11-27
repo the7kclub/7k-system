@@ -1,4 +1,5 @@
 import {useEffect, useSyncExternalStore, type ReactNode} from 'react';
+import {AnimatedSegments} from '../components/AnimatedSegments';
 import {messages} from './translations';
 export type Language = 'mn' | 'en';
 const readLanguage = ():Language => {try{return typeof localStorage !== 'undefined' && localStorage.getItem('7k.language') === 'en' ? 'en' : 'mn';}catch{return 'mn';}};
@@ -31,4 +32,4 @@ export function LanguageProvider({children}:{children:ReactNode}){
   useEffect(()=>{const sync=(event:StorageEvent)=>{if(event.key==='7k.language'){language=readLanguage();listeners.forEach(fn=>fn());}};window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);},[]);
   return children;
 }
-export function LanguageSwitch(){const {lang,setLang}=useLanguage();return <nav className="rc-language" aria-label={lang==='mn'?'Хэл':'Language'}><button type="button" lang="mn" aria-label="Монгол" aria-pressed={lang==='mn'} onClick={()=>setLang('mn')}>МОН</button><button type="button" lang="en" aria-label="English" aria-pressed={lang==='en'} onClick={()=>setLang('en')}>ENG</button></nav>;}
+export function LanguageSwitch(){const {lang,setLang}=useLanguage();return <AnimatedSegments className="rc-language" label={lang==='mn'?'Хэл':'Language'}><button type="button" lang="mn" aria-label="Монгол" aria-pressed={lang==='mn'} onClick={()=>setLang('mn')}>МОН</button><button type="button" lang="en" aria-label="English" aria-pressed={lang==='en'} onClick={()=>setLang('en')}>ENG</button></AnimatedSegments>;}

@@ -1,0 +1,13 @@
+/* A shared sliding surface for URL tabs and button groups. */
+.animated-segments { position:relative; isolation:isolate; }
+.segment-indicator { position:absolute; z-index:0; pointer-events:none; top:0; left:0; width:var(--segment-w); height:var(--segment-h); transform:translate3d(var(--segment-x),var(--segment-y),0); background:var(--segment-tone); border-radius:var(--radius-pill); opacity:0; }
+.animated-segments[data-segment-ready="true"] > .segment-indicator { opacity:1; }
+.animated-segments[data-segment-animated="true"] > .segment-indicator { transition:transform var(--motion-control) var(--ease),width var(--motion-control) var(--ease),height var(--motion-control) var(--ease),background-color var(--motion-control),opacity var(--motion-quick); }
+.animated-segments > a, .animated-segments > button { position:relative; z-index:1; font-weight:500; transition:color var(--motion-quick),border-color var(--motion-quick),box-shadow var(--motion-quick); }
+.animated-segments[data-segment-ready="true"] > [aria-current], .animated-segments[data-segment-ready="true"] > [aria-pressed="true"] { background:transparent; font-weight:500; }
+.animated-segments > a:active, .animated-segments > button:active { opacity:.85; }
+.animated-segments.rc-language button[aria-pressed="true"] { color:var(--cal-bg); }
+
+.adm-switch-track, .auth-remember input { transition:background-color var(--motion-quick),border-color var(--motion-quick); }
+.adm-switch-track > span { transition:transform var(--motion-control) var(--ease),background-color var(--motion-quick); }
+.rc-button, .ev-glass-button, .ev-choice, .auth-submit, .btn-quiet { transition:background-color var(--motion-quick),color var(--motion-quick),border-color var(--motion-quick),box-shadow var(--motion-quick); }

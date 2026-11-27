@@ -1,3 +1,4 @@
+import {AnimatedSegments} from "../components/AnimatedSegments";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {z}                              from "zod";
 import type {ReactNode}                 from "react";
@@ -78,12 +79,12 @@ function AdminPage() {
   const props = {search: {...search, tab}, go, isAdmin, meId: user.id};
   return (
     <Frame role={isAdmin ? uiText("Админ") : uiText("Зохион байгуулагч")}>
-      <nav className="seg adm-tabs" aria-label={uiText("Удирдлагын хэсгүүд")}>
+      <AnimatedSegments className="seg adm-tabs" label={uiText("Удирдлагын хэсгүүд")}>
         {allowed.map((t) => (
           <Link key={t} to="/admin" search={{tab: t}}
             aria-current={t === tab ? "page" : undefined}>{LABELS[t]}</Link>
         ))}
-      </nav>
+      </AnimatedSegments>
       <div className="adm-body">
         {tab === "events"   && <EventsTab   {...props} />}
         {tab === "roster"   && <RosterTab   {...props} />}

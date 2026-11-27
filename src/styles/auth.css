@@ -72,15 +72,6 @@
 .auth-callback h1 { font-size: var(--t-h3); }
 .auth-callback p { max-width: 48ch; color: var(--ink-muted); }
 .auth-callback > div { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s5); }
-.pro-strava { grid-template-columns: 22ch minmax(0,1fr); padding: var(--s6) 0; }
-.pro-strava-brand { display: flex; align-items: center; gap: var(--s3); align-self: start; }
-.pro-strava-brand > svg { width: var(--s5); color: var(--strava); }
-.pro-strava-brand h2 { font-size: var(--t-h3); }
-.pro-strava-content h3 { font: 400 var(--t-lead)/1.4 var(--font-body); }
-.pro-strava-content > p { margin-top: var(--s3); }
-.pro-strava-note { font-size: var(--t-small); color: var(--ink-muted); }
-.pro-strava-content > .strava-button { margin-top: var(--s5); }
-.pro-strava-actions { display: flex; align-items: center; gap: var(--s5); flex-wrap: wrap; margin-top: var(--s5); }
 @media (max-width: 1100px) { .auth-story { padding: var(--s6); } .auth-story-top span { display: none; } }
 @media (max-width: 900px) { .auth-page { grid-template-columns: 1fr; padding: 0; } .auth-story { display: none; } .auth-form-side { min-height: 100svh; } }
 @media (max-width: 760px) {
@@ -93,5 +84,4 @@
   .auth-divider { margin-block: var(--s4); }
   .auth-swap { margin-top: var(--s4); }
   .auth-home { margin-top: var(--s5); }
-  .pro-strava { grid-template-columns: 1fr; gap: var(--s5); }
 }

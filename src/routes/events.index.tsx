@@ -1,3 +1,4 @@
+import {AnimatedSegments} from "../components/AnimatedSegments";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {z} from "zod";
 import {useQuery} from "@tanstack/react-query";
@@ -40,10 +41,10 @@ function EventsPage() {
         <p className="lead">{uiText("Өнгөрсөн мөчүүдээ үз. Дараагийн гүйлтэд нэгд.")}</p>
         {staff && <div className="ev-host-tools" aria-label={uiText("Зохион байгуулагчийн үйлдлүүд")}><span className="label">{uiText("Зохион байгуулагч · 7K")}</span><Link className="ev-glass-button" to="/admin" search={{tab: "events", edit: "new"}}>{uiText("Арга хэмжээ нэмэх")}</Link><Link className="ev-glass-button" to="/admin" search={{tab: "events"}}>{uiText("Удирдах")}</Link></div>}
         <div className="ev-list-tools">
-          <nav className="ev-view-switch" aria-label={uiText("Арга хэмжээний хугацаа")}>
+          <AnimatedSegments className="ev-view-switch" label={uiText("Арга хэмжээний хугацаа")}>
             <Link to="/events" search={{view:undefined,kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true, explicitUndefined:true}} resetScroll={false} aria-current={view === "past" ? "page" : undefined}>{uiText("Өнгөрсөн ")}<span>{all.filter(e => !future(e)).length}</span></Link>
             <Link to="/events" search={{view: "upcoming", kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true, explicitUndefined:true}} resetScroll={false} aria-current={view === "upcoming" ? "page" : undefined}>{uiText("Удахгүй ")}<span>{all.filter(future).length}</span></Link>
-          </nav>
+          </AnimatedSegments>
           <Select label={uiText("Арга хэмжээний төрөл")} value={kind} options={KINDS.map(k => ({value: k, label: KIND_LABEL[k]}))} onChange={k => void navigate({search: prev => ({...prev, kind: k === "all" ? undefined : k}), resetScroll: false})} />
         </div>
       </header>

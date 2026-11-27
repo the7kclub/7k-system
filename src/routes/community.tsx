@@ -1,3 +1,4 @@
+import {AnimatedSegments} from "../components/AnimatedSegments";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {z}                                       from "zod";
 import {useEffect, useRef, useState}           from "react";
@@ -29,12 +30,12 @@ function CommunityPage() {
         <p className="label">{uiText("Хамт олон")}</p>
         <h1>{uiText("Хамтдаа гүйхэд ")}<span className="serif">{uiText("илүү")}</span> {uiText(" дулаан")}</h1>
         <p className="lead">{uiText("Сарын сорилтод нэгдээрэй. Барианы ширээн дээр ирцээ бүртгүүлэх бүрд километр тань өөрөө нэмэгдэнэ.")}</p>
-        <nav className="seg com-tabs" aria-label={uiText("Хэсэг")}>
+        <AnimatedSegments className="seg com-tabs" label={uiText("Хэсэг")}>
           <Link to="/community" search={{tab: "challenges", period}}
             aria-current={tab === "challenges" ? "page" : undefined}>{uiText("Сорилтууд")}</Link>
           <Link to="/community" search={{tab: "leaders", period}}
             aria-current={tab === "leaders" ? "page" : undefined}>{uiText("Тэргүүлэгчид")}</Link>
-        </nav>
+        </AnimatedSegments>
       </div>
       {tab === "challenges" ? <Challenges /> : <Leaders period={period} />}
     </main>
@@ -181,12 +182,12 @@ function Leaders({period}: {period: "month" | "all"}) {
     <section className="com-section" aria-label={uiText("Тэргүүлэгчид")}>
       <div className="wrap">
         <div className="com-leaders-head">
-          <nav className="seg" aria-label={uiText("Хугацаа")}>
+          <AnimatedSegments className="seg" label={uiText("Хугацаа")}>
             <Link to="/community" search={{tab: "leaders", period: "month"}}
               aria-current={period === "month" ? "page" : undefined}>{uiText("Энэ сар")}</Link>
             <Link to="/community" search={{tab: "leaders", period: "all"}}
               aria-current={period === "all" ? "page" : undefined}>{uiText("Бүх цаг үе")}</Link>
-          </nav>
+          </AnimatedSegments>
           {rows.some((r) => r.isDemo) && <DemoChip />}
         </div>
         {query.isPending ? (
