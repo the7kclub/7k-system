@@ -7,14 +7,16 @@ import {listEvents}                         from "../server/events";
 import type {EventItem, RaceItem}           from "../server/types";
 import {DemoChip, toastError}               from "../components/ui";
 import {fee, parts, time, weekday}          from "../lib/format";
+import {StreamSearch}                      from "../components/StreamSearch";
 
 const THIS_YEAR = parts(new Date()).y;
 const YEARS     = [THIS_YEAR, THIS_YEAR + 1];
 
 export const Route = createFileRoute("/calendar")({
   validateSearch : z.object({
-    year : z.number().int().min(2000).max(2100).optional().catch(undefined),
+    year : z.coerce.number().int().min(2000).max(2100).optional().catch(undefined),
     show : z.enum(["all", "7k"]).optional().catch(undefined),
+    q    : z.string().max(120).optional().catch(undefined),
   }),
   component      : CalendarPage,
 });
@@ -28,6 +30,11 @@ function CalendarPage() {
   const search = Route.useSearch();
   const year   = search.year && YEARS.includes(search.year) ? search.year : THIS_YEAR;
   const show   = search.show ?? "all";
+  const q      = search.q ?? "";
+  const navigate = Route.useNavigate();
+  const changeQuery = (value: string) => {
+    void navigate({search: prev => ({...prev, q: value || undefined}), replace: true, resetScroll: false});
+  };
 
   const races  = useQuery({
     queryKey : ["races", year],
@@ -46,7 +53,7 @@ function CalendarPage() {
     e.kind !== "race" && !linkedIds.has(e.id) && parts(e.startsAt).y === year);
   const shown     = raceList.filter((r) => show === "all" || r.is7k);
 
-  const rows: Row[] = [
+  const allRows: Row[] = [
     ...shown.map((race): Row => ({
       kind: "race", m: parts(race.date).m, race,
       sortKey: race.dateApprox ? `${race.date.slice(0, 8)}15~` : `${race.date}~`,
@@ -57,50 +64,72 @@ function CalendarPage() {
         sortKey: `${p.y}-${pad(p.m)}-${pad(p.d)} ${p.hh}:${p.mm}`};
     }),
   ].sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+  const terms = q.normalize("NFKC").trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const rows = allRows.filter(row => {
+    const text = row.kind === "race"
+      ? [row.race.title, row.race.place, row.race.organizer, row.race.distances, row.race.date, row.race.is7k ? "7k 7к" : ""].join(" ")
+      : [row.event.title, row.event.place, `${row.event.distanceKm} км`, row.event.startsAt, "7k 7к"].join(" ");
+    const haystack = text.normalize("NFKC").toLocaleLowerCase();
+    return terms.every(term => haystack.includes(term));
+  });
 
   const months = Array.from({length: 12}, (_, i) => i + 1);
   const byMonth = months.map((m) => ({m, rows: rows.filter((r) => r.m === m)}));
   const empty   = byMonth.filter((x) => x.rows.length === 0).map((x) => x.m);
-  const isDemo  = shown.some((r) => r.isDemo) || runs.some((e) => e.isDemo);
-  const next    = nextSevenK(raceList);
+  const isDemo  = rows.some(row => row.kind === "race" ? row.race.isDemo : row.event.isDemo);
+  const next    = terms.length ? null : nextSevenK(shown);
   const loading = races.isPending || events.isPending;
+  const failed  = races.isError || events.isError;
 
   return (
     <main className="page cal">
-      <div className="wrap page-head">
+      <header className="cal-hero">
+        <div className="wrap cal-intro">
         <div className="cal-headline">
-          <p className="label">Календарь</p>
+          <p className="label">Монголын гүйлтийн календарь</p>
           {isDemo && <DemoChip />}
         </div>
-        <h1>Монголын гүйлтийн <span className="serif">календарь</span></h1>
-        <p className="lead">7K-ийн уралдаан, бямба гарагийн гүйлт, Монголд болох бусад уралдаан — нэг дор, сар сараар.</p>
-        <div className="cal-filters">
-          <nav className="seg" aria-label="Он">
+        <h1>Дараагийн <span className="serif">гараагаа ол.</span></h1>
+        <p className="cal-intro-lead">Хотын замаас уулын жим хүртэл.<br /> Таны дараагийн гүйлт энд бий.</p>
+        </div>
+        <StreamSearch value={q} onChange={changeQuery} onSubmit={() => {
+          const results = document.getElementById("cal-results");
+          results?.focus({preventScroll: true});
+          results?.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+        }} />
+        <div className="wrap cal-tools">
+          <div className="cal-filters">
+          <nav className="cal-switch" aria-label="Он">
             {YEARS.map((y) => (
-              <Link key={y} to="/calendar" search={{year: y, show}}
+              <Link key={y} to="/calendar" search={{year: y === THIS_YEAR ? undefined : y, show: show === "all" ? undefined : show, q: q || undefined}} resetScroll={false}
                 aria-current={y === year ? "page" : undefined}>{y}</Link>
             ))}
           </nav>
-          <nav className="seg" aria-label="Юуг харуулах">
-            <Link to="/calendar" search={{year, show: "all"}}
-              aria-current={show === "all" ? "page" : undefined}>Бүх уралдаан</Link>
-            <Link to="/calendar" search={{year, show: "7k"}}
+          <nav className="cal-switch" aria-label="Юуг харуулах">
+            <Link to="/calendar" search={{year: year === THIS_YEAR ? undefined : year, q: q || undefined}} resetScroll={false}
+              aria-current={show === "all" ? "page" : undefined}>Бүх гараа</Link>
+            <Link to="/calendar" search={{year: year === THIS_YEAR ? undefined : year, show: "7k", q: q || undefined}} resetScroll={false}
               aria-current={show === "7k" ? "page" : undefined}>Зөвхөн 7K</Link>
           </nav>
+          </div>
+          <a className="cal-result-link" href="#cal-results">{loading ? "Ачааллаж байна…" : `${rows.length} гараа`} <span aria-hidden="true">↓</span></a>
         </div>
-      </div>
+      </header>
 
       {next && <NextRace race={next} />}
 
-      <section className="cal-year" aria-label={`${year} оны календарь`}>
+      <section className="cal-year" id="cal-results" tabIndex={-1} aria-label={`${year} оны календарь`}>
         <div className="wrap">
+          <div className="cal-results-head"><h2>{year}<span> оны замууд</span></h2><p aria-live="polite">{loading ? "Гараануудыг цуглуулж байна…" : q.trim() ? `«${q.trim()}» · ${rows.length} гараа` : "Уралдаан · Клубын гүйлт · Уулзалт"}</p></div>
           {loading ? (
             <p className="skeleton">Ачааллаж байна…</p>
+          ) : failed ? (
+            <div className="empty"><p>Календарийг ачаалж чадсангүй.</p><button type="button" className="btn btn-quiet" onClick={() => {void races.refetch(); void events.refetch();}}>Дахин ачаалах</button></div>
           ) : rows.length === 0 ? (
             <div className="empty">
-              <p>{year} онд {show === "7k" ? "7K-ийн" : ""} уралдаан одоогоор бүртгэгдээгүй байна.</p>
+              <p>{q.trim() ? "Таны хайлтад тохирох гараа олдсонгүй." : `${year} онд ${show === "7k" ? "7K-ийн " : ""}гүйлт, уралдаан одоогоор бүртгэгдээгүй байна.`}</p>
               <p className="cal-empty-do">
-                {show === "7k"
+                {q.trim() ? <button type="button" className="link" onClick={() => changeQuery("")}>Хайлтыг цэвэрлэх</button> : show === "7k"
                   ? <Link className="link" to="/calendar" search={{year, show: "all"}}>Бүх уралдааныг харах</Link>
                   : <Link className="link" to="/events">Ойрын гүйлтүүдийг харах</Link>}
               </p>
@@ -120,7 +149,7 @@ function CalendarPage() {
                   </ol>
                 </section>
               ))}
-              {empty.length > 0 && (
+              {!terms.length && empty.length > 0 && (
                 <p className="cal-quiet-months">
                   <span className="label">Төлөвлөгдөөгүй</span>
                   <span>{monthRanges(empty)} — одоогоор гүйлт, уралдаан бүртгэгдээгүй.</span>
@@ -138,10 +167,11 @@ function CalendarPage() {
 function NextRace({race}: {race: RaceItem}) {
   const p = parts(race.date);
   return (
-    <section className="band band--field cal-next" aria-label="Дараагийн 7K уралдаан">
+    <section className="cal-next" aria-label="Дараагийн 7K уралдаан">
       <div className="wrap cal-next-grid">
         <div className="cal-next-when">
           <p className="label">Дараагийн 7K уралдаан</p>
+          {race.isDemo && <DemoChip />}
           <p className="cal-next-date">
             {race.dateApprox ? <>{p.m}-р сар</> : <>{p.m}/{p.d}</>}
           </p>
@@ -183,6 +213,7 @@ function RaceRow({race}: {race: RaceItem}) {
         <h3>
           {race.title}
           {race.is7k && <span className="cal-mark"><i aria-hidden="true" />7K</span>}
+          {race.isDemo && <DemoChip />}
         </h3>
         <p className="cal-facts">
           {[race.place, race.distances].filter(Boolean).join(" · ")}
@@ -216,6 +247,7 @@ function RunRow({event}: {event: EventItem}) {
         <h3>
           {event.title}
           <span className="cal-mark cal-mark--quiet"><i aria-hidden="true" />7K</span>
+          {event.isDemo && <DemoChip />}
         </h3>
         <p className="cal-facts">
           <time dateTime={event.startsAt}>{time(event.startsAt)}</time> · {event.place} · {fmtKm(event.distanceKm)} км · {fee(event.feeMnt)}
