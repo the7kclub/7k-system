@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState, type ReactNode} from "react";
 import {Link, useLocation} from "@tanstack/react-router";
 import {useAuth} from "../lib/auth";
-import {SoftTabs, type SoftTab} from "./SoftTabs";
+import {SoftTabs, SoftAccountLink, type SoftTab} from "./SoftTabs";
 import {SHOP_URL} from "../lib/links";
 
 const SECTIONS = [
@@ -45,17 +45,15 @@ const PRIMARY_TABS: SoftTab[] = [
 ];
 
 export function ClubRouteMenu() {
-  const {user,loading}=useAuth(),{pathname}=useLocation();
+  const {pathname}=useLocation();
   const value=pathname.startsWith("/races")?"/calendar":PRIMARY_TABS.find(s=>pathname===s.id||pathname.startsWith(s.id+"/"))?.id??"";
-  return <SoftTabs tabs={PRIMARY_TABS} value={value} account={{
-    to:user?"/profile":"/login", label:user?"Профайл":"Нэвтрэх",
-    ariaLabel:user?"Миний профайл":"Нэвтрэх эсвэл бүртгүүлэх", next:pathname, loading,
-  }}/>;
+  return <SoftTabs tabs={PRIMARY_TABS} value={value}/>;
 }
 
 export function ClubNavigation() {
   const [open, setOpen] = useState(false);
-  const {href} = useLocation();
+  const {href,pathname} = useLocation();
+  const {user,loading}=useAuth();
   const panel = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -79,8 +77,12 @@ export function ClubNavigation() {
   return <>
     <a className="club-skip" href="#club-content">Агуулга руу очих</a>
     <div className="club-nav-edge" aria-hidden="true" onPointerEnter={e => { if(e.pointerType === "mouse" && matchMedia("(hover:hover) and (pointer:fine)").matches) reveal(); }}/>
+    <div className="club-nav-controls">
     <button ref={toggle} type="button" className="club-nav-toggle" aria-controls="club-navigation" aria-expanded={open}
       onClick={() => { cancelClose(); setOpen(v => !v); }}>{open ? "Хаах" : "Цэс"}</button>
+      <SoftAccountLink account={{to:user?"/profile":"/login",label:user?"Профайл":"Нэвтрэх",
+        ariaLabel:user?"Миний профайл":"Нэвтрэх эсвэл бүртгүүлэх",next:pathname,loading}}/>
+    </div>
     <header id="club-navigation" ref={panel} className="club-soft-header" data-open={open} inert={!open}
       onClick={e => { if((e.target as HTMLElement).closest("a")) { cancelClose(); setOpen(false); } }}
       onPointerEnter={cancelClose} onPointerLeave={e => { if(e.pointerType === "mouse") timer.current = setTimeout(hide, 220); }}

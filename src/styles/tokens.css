@@ -10,8 +10,8 @@
   --ink: var(--stream-beam);
   --ink-muted: var(--cal-muted);
   --line: var(--cal-line);
-  --accent: var(--stream-beam);
-  --accent-hover: var(--soft-highlight);
+  --accent: var(--brand-orange);
+  --accent-hover: color-mix(in srgb, var(--brand-orange) 85%, var(--stream-beam));
   --accent-ink: var(--cal-bg);
   --disabled: #5C6466;
 
@@ -55,7 +55,7 @@
   --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
   --pad: 48px;
   --wrap: 1280px;
-  --nav-h: 24px;
+  --nav-h: var(--s8);
   --tab-h: 0px;
   --control-h: 48px;
 
@@ -112,6 +112,10 @@
   --cal-action-col: 208px;
   --cal-glass: linear-gradient(135deg, rgba(236, 236, 245, .075), rgba(236, 236, 245, .02));
   --cal-month-gradient: linear-gradient(150deg, #ececec 10%, #9bafea 70%, #ae7ccd);
+  /* Three accents drawn from the search streams. */
+  --brand-teal: var(--stream-teal);
+  --brand-violet: var(--stream-violet);
+  --brand-orange: var(--stream-orange);
   --stream-teal: #76d7dd;
   --stream-lime: #adb47f;
   --stream-gold: #e1b262;
@@ -194,7 +198,7 @@
 @media (max-width: 760px) {
   :root {
     --t-display: 40px; --t-figure: 36px; --t-h1: 28px; --t-h2: 24px; --t-h3: 22px; --t-lead: 18px; --t-price: 28px;
-    --pad: 20px; --nav-h: 48px; --tab-h: 0px;
+    --pad: 20px; --nav-h: var(--s8); --tab-h: 0px;
     --club-bib-w: 80px; --club-bib-pad: 8px; --club-control-h: 56px;
     --club-row-h: 68px; --club-scene-h: 96px; --club-scene-mark: 80px;
     --club-route-type: 28px; --club-footer-mark: 64px;

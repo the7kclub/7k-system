@@ -10,7 +10,7 @@
 .home-service { color:var(--stream-beam); }
 .home-service:hover { border-color:var(--cal-muted); }
 .home-service h2 { font-weight:300; }
-.home-service:nth-child(2n) { background:var(--ev-card-halo), var(--cal-glass); }
+
 .home-card-art { color:var(--stream-sky); opacity:.2; }
 .home-hub { padding-top:calc(var(--nav-h) + var(--s5)); }
 .home-hub > h1 i { font-family:var(--font-display); font-style:normal; }
@@ -67,7 +67,53 @@
 .soft-tab[aria-current] { color:var(--stream-beam); }
 .home-card-art { right:var(--s3); bottom:var(--s3); width:min(var(--home-card-art),42%); opacity:.3; }
 
-@media(min-width:761px) { .club-nav-toggle { top:var(--s4); min-height:var(--soft-bar-h); } }
+@media(min-width:761px) { .club-nav-toggle { min-height:var(--soft-bar-h); } }
 .soft-glass-canvas { opacity:.3; }
 .soft-glass-fallback { background:var(--cal-glass); box-shadow:none; }
 .soft-account-content { background:var(--cal-glass); border:var(--hairline) solid var(--cal-line); text-shadow:none; }
+
+/* The search's teal, violet and orange carry through the whole club. */
+.cal-source-all { --control-tone:var(--brand-violet); }
+.cal-source-club { --control-tone:var(--brand-teal); }
+.cal-source-switch a { border:var(--hairline) solid color-mix(in srgb,var(--control-tone) 40%,transparent); background:color-mix(in srgb,var(--control-tone) 9%,transparent); color:var(--control-tone); }
+.cal-source-switch a:hover { background:color-mix(in srgb,var(--control-tone) 20%,transparent); color:var(--control-tone); }
+.cal-source-switch a[aria-current] { background:var(--control-tone); color:var(--cal-bg); border-color:var(--control-tone); font-weight:500; }
+.cal-switch:not(.cal-source-switch) a[aria-current], .seg a[aria-current], .seg button[aria-pressed="true"] { background:var(--brand-violet); color:var(--cal-bg); }
+.rc-primary, .ev-experience .ev-choice--main, .auth-submit { background:var(--brand-orange); color:var(--cal-bg); border-color:var(--brand-orange); }
+.rc-primary:hover, .ev-experience .ev-choice--main:hover { background:var(--accent-hover); }
+.rc-button[aria-pressed="true"], .rc-button[aria-current], .ev-experience .ev-choice[aria-pressed="true"] { background:var(--brand-teal); color:var(--cal-bg); }
+.ev-view-switch a:first-child { --control-tone:var(--brand-violet); }
+.ev-view-switch a:last-child { --control-tone:var(--brand-teal); }
+.ev-view-switch a[aria-current] { background:var(--control-tone); color:var(--cal-bg); }
+.home-service:nth-child(3n+1), .com-card:nth-child(3n+1), .shop-grid > li:nth-child(3n+1) { --card-tone:var(--brand-orange); }
+.home-service:nth-child(3n+2), .com-card:nth-child(3n+2), .shop-grid > li:nth-child(3n+2) { --card-tone:var(--brand-violet); }
+.home-service:nth-child(3n), .com-card:nth-child(3n), .shop-grid > li:nth-child(3n) { --card-tone:var(--brand-teal); }
+.home-service, .com-card { background:radial-gradient(ellipse at 95% 95%,color-mix(in srgb,var(--card-tone) 16%,transparent),transparent 65%),var(--cal-glass); border-color:color-mix(in srgb,var(--card-tone) 30%,var(--cal-line)); }
+.home-service:hover { border-color:var(--card-tone); }
+.home-card-art { color:var(--card-tone); opacity:.5; }
+.home-card-open { color:var(--card-tone); }
+.com-card { --c-bar:var(--card-tone); --c-pop:var(--brand-orange); }
+.com-num { color:var(--card-tone); }
+.shop-tile { border-color:color-mix(in srgb,var(--card-tone) 30%,var(--cal-line)); }
+.shop-tile .shop-price { color:var(--brand-teal); }
+.pro-figures > div:nth-child(1) .figure { color:var(--brand-orange); }
+.pro-figures > div:nth-child(2) .figure { color:var(--brand-teal); }
+.pro-figures > div:nth-child(3) .figure { color:var(--brand-violet); }
+.pro-stamp.is-earned .pro-stamp-ring { border-color:var(--brand-teal); }
+.auth-modes a:first-child { --control-tone:var(--brand-teal); }
+.auth-modes a:last-child { --control-tone:var(--brand-violet); }
+.auth-modes a { color:var(--control-tone); }
+.auth-modes a[aria-current] { background:var(--control-tone); color:var(--cal-bg); }
+.auth-user-mark { color:var(--brand-teal); }
+.auth-story { background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--brand-violet) 16%,transparent),transparent 65%),radial-gradient(ellipse at 0 100%,color-mix(in srgb,var(--brand-teal) 12%,transparent),transparent 65%),var(--cal-glass); }
+.soft-account-content { border-color:color-mix(in srgb,var(--brand-orange) 55%,var(--cal-line)); background:var(--cal-surface); }
+.soft-account-content .soft-tab-icon { color:var(--brand-orange); }
+.soft-tab:nth-of-type(3n+1) { --tab-tone:var(--brand-orange); }
+.soft-tab:nth-of-type(3n+2) { --tab-tone:var(--brand-violet); }
+.soft-tab:nth-of-type(3n) { --tab-tone:var(--brand-teal); }
+.soft-tab[aria-current] { color:var(--tab-tone); background:color-mix(in srgb,var(--tab-tone) 12%,transparent); }
+.rc-indicator i { background:var(--brand-violet); }
+.rc-indicator--trail i { background:var(--brand-teal); }
+.rc-indicator--ultra i { background:var(--brand-orange); }
+.rc-indicator--fun i { background:var(--brand-violet); }
+.club-finish a:hover, .rc-text-link:hover { color:var(--brand-teal); }
