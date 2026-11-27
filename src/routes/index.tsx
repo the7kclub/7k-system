@@ -1,8 +1,7 @@
-import {createFileRoute, Link} from "@tanstack/react-router";
+import {createFileRoute} from "@tanstack/react-router";
 import {z} from "zod";
 import {useAuth} from "../lib/auth";
 import {SHOP_URL} from "../lib/links";
-import {ClubMark} from "../components/ClubNavigation";
 import {ServiceCard, ServiceGraphic} from "../components/ServiceCard";
 
 export const Route = createFileRoute("/")({
@@ -12,16 +11,10 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const {user,loading}=useAuth();
+  const {user}=useAuth();
   const staff=!!user&&user.role!=="user";
   return (
     <main className="home-hub">
-      <header className="home-top">
-        <Link className="home-brand" to="/" aria-label="7K — нүүр хуудас"><ClubMark /><span>Гүйгчдийн клуб</span></Link>
-        <div className="home-top-links"><Link className="home-account" to="/races">Уралдааны хуанли ↗</Link>
-        {user ? <Link className="home-account" to="/profile">Миний 7K <span aria-hidden="true">↗</span></Link>
-          : !loading&&<Link className="home-account" to="/login">Нэвтрэх <span aria-hidden="true">↗</span></Link>}</div>
-      </header>
       <h1>Өөрийн <i>замыг сонго.</i></h1>
       <nav className="home-grid" aria-label="Клубын хэсгүүд" data-admin={staff||undefined}>
         <ServiceCard title="Арга хэмжээ" to="/events" variant="red" graphic={<ServiceGraphic kind="events" />} />

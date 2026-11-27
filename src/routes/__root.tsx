@@ -58,12 +58,13 @@ function Document({children}: {children: ReactNode}) {
 }
 
 function Shell() {
-  const compact = useLocation({select: location => location.pathname === "/" || location.pathname === "/login" || location.pathname.startsWith("/auth/strava/")});
+  const home = useLocation({select: location => location.pathname === "/"});
+  const compact = useLocation({select: location => location.pathname === "/login" || location.pathname.startsWith("/auth/strava/")});
   return (
     <>
       {!compact && <ClubNavigation />}
       <div id="club-content" tabIndex={-1}><Outlet /></div>
-      {!compact && <ClubFooter />}
+      {!compact && !home && <ClubFooter />}
       <Toaster />
     </>
   );

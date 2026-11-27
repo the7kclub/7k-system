@@ -113,7 +113,7 @@ function CalendarPage() {
 
   return (
     <main className="page cal">
-      <header className="wrap cal-compact-heading"><h1>Календарь</h1>{isDemo&&<DemoChip/>}<button className="rc-button" type="button" aria-expanded={search.find==="1"} onClick={()=>void navigate({search:prev=>({...prev,find:prev.find?undefined:"1"}),resetScroll:false})}>Хайх</button></header>
+      <header className="wrap cal-compact-heading"><h1>Календарь</h1>{isDemo&&<DemoChip/>}<Link className="rc-text-link" to="/races">Уралдааны хуанли ↗</Link><button className="rc-button" type="button" aria-expanded={search.find==="1"} onClick={()=>void navigate({search:prev=>({...prev,find:prev.find?undefined:"1"}),resetScroll:false})}>Хайх</button></header>
       {search.find==="1"&&<StreamSearch value={q} onChange={changeQuery} onSubmit={()=>document.getElementById("cal-results")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}/>}
       <div className="wrap cal-tools">
        <nav className="cal-switch" aria-label="Календарийн харагдац"><Link to="/calendar" search={{...search,view:undefined,day:undefined}} activeOptions={{exact:true}} resetScroll={false} aria-current={view==="calendar"?"page":undefined}>ХУАНЛИ</Link><Link to="/calendar" search={{...search,view:"list",day:undefined}} activeOptions={{exact:true}} resetScroll={false} aria-current={view==="list"?"page":undefined}>ЖАГСААЛТ</Link></nav>

@@ -1,5 +1,5 @@
 /* Home is a compact destination menu. Information lives on each destination page. */
-.home-hub { display: flex; flex-direction: column; min-height: 100svh; padding: var(--s6) var(--pad) var(--s5); }
+.home-hub { display: flex; flex-direction: column; min-height: 100svh; padding: calc(var(--nav-h) + var(--s5)) var(--pad) var(--s5); }
 .home-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); margin-bottom: var(--s7); }
 .home-brand { display: inline-flex; align-items: center; gap: var(--s4); text-decoration: none; }
 .home-brand .club-mark { width: var(--home-logo-w); }
@@ -33,7 +33,7 @@
 }
 @media (max-width: 1000px) { .home-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 760px) {
-  .home-hub { padding-top: var(--s5); padding-bottom: max(var(--s5),env(safe-area-inset-bottom)); }
+  .home-hub { padding-top: calc(var(--nav-h) + var(--s4)); padding-bottom: max(var(--s5),env(safe-area-inset-bottom)); }
   .home-top { margin-bottom: var(--s6); }
   .home-brand > span { display: none; }
   .home-grid { gap: var(--s3); margin-top: var(--s5); }

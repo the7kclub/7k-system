@@ -3,11 +3,8 @@
 .club-eyebrow { font:500 var(--t-label)/1.4 var(--font-mono); text-transform:uppercase; letter-spacing:.06em; }
 .club-skip { position:fixed; z-index:var(--club-menu-z); top:var(--s3); left:var(--pad); padding:var(--s3) var(--s4); background:var(--paper); color:var(--frost-ink); transform:translateY(-200%); }
 .club-skip:focus { transform:none; }
-.club-soft-header { position:absolute; z-index:var(--club-corner-z); inset:0 0 auto; display:grid; grid-template-columns:var(--soft-brand-w) minmax(0,1fr) auto; align-items:center; gap:var(--s5); padding:var(--s5) var(--pad); }
-.club-soft-brand { display:block; color:var(--ink); }
-.club-soft-account { min-height:var(--control-h); display:flex; align-items:center; color:var(--ink-muted); text-decoration:none; font-size:var(--t-small); white-space:nowrap; }
-.club-soft-account:hover { color:var(--ink); }
-.club-quick-actions { display:flex; flex-direction:column; align-items:stretch; gap:var(--s4); }
+.club-soft-header { position:absolute; z-index:var(--club-corner-z); inset:0 0 auto; display:grid; grid-template-columns:var(--soft-brand-w) minmax(0,1fr); align-items:center; gap:var(--s5); padding:var(--s4) var(--pad); }
+.club-soft-brand { display:grid; align-items:center; min-height:var(--stream-clear-hit); color:var(--ink); }
 .club-finish { position: relative; z-index: 1; background: var(--paper); color: var(--frost-ink); padding: var(--s6) var(--pad); }
 body:has(.home) .club-finish { padding-bottom: calc(var(--s10) + env(safe-area-inset-bottom, 0px)); }
 .club-finish a { text-decoration: none; }
@@ -30,7 +27,6 @@ body:has(.home) .club-finish { padding-bottom: calc(var(--s10) + env(safe-area-i
 @media(max-width:760px) {
  .club-soft-header { grid-template-columns:var(--soft-brand-w) minmax(0,1fr); row-gap:var(--s2); padding-block:var(--s4) var(--s2); }
  .club-soft-header > .soft-tabs { grid-row:2; grid-column:1/-1; }
- .club-soft-account { justify-self:end; grid-column:2; grid-row:1; }
  .club-finish { padding-top:var(--s5); padding-bottom:var(--s6); }
  .club-finish-main { display:block; padding:var(--s7) 0 var(--s6); }
  .club-finish-mark { max-width:75%; }

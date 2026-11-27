@@ -1,8 +1,7 @@
-import {useState, type ReactNode} from "react";
+import {type ReactNode} from "react";
 import {Link, useLocation} from "@tanstack/react-router";
 import {useAuth} from "../lib/auth";
-import {SoftTabs, type SoftIcon, type SoftTab} from "./SoftTabs";
-import {RaceDialog} from "./races/RaceDialog";
+import {SoftTabs, type SoftTab} from "./SoftTabs";
 import {SHOP_URL} from "../lib/links";
 
 const SECTIONS = [
@@ -39,26 +38,26 @@ function SectionLink({section, children, onClick, className}: {
   );
 }
 
-export function ClubRouteMenu({className=""}:{className?:string}) {
-  const {user}=useAuth(),{pathname}=useLocation(),[open,setOpen]=useState(false);
-  const icons:SoftIcon[]=["home","sun","calendar","pin","rings","shop","user"];
-  const tabs:SoftTab[]=SECTIONS.map((s,i)=>({id:s.to,label:s.to==="/races"?"Уралдаан":s.to==="/events"?"Гүйлтүүд":s.label,icon:icons[i],...(s.to==="/shop"?{href:SHOP_URL}:{to:s.to})}));
-  const value=SECTIONS.find(s=>s.to==="/"?pathname==="/":pathname===s.to||pathname.startsWith(s.to+"/"))?.to??"";
-  return <><SoftTabs tabs={tabs} value={value} onAdd={()=>setOpen(true)} className={className}/>
-    {open&&<RaceDialog label="Шуурхай үйлдэл" onClose={()=>setOpen(false)}><div className="club-quick-actions">
-      <Link className="rc-button" to="/races/contribute" onClick={()=>setOpen(false)}>Уралдаан нэмэх ↗</Link>
-      {user&&user.role!=="user"&&<><Link className="rc-button" to="/admin" search={{tab:"events",edit:"new"}} onClick={()=>setOpen(false)}>Арга хэмжээ нэмэх ↗</Link><Link className="rc-button" to="/admin" onClick={()=>setOpen(false)}>Удирдлага ↗</Link></>}
-      {user?<Link className="rc-button" to="/profile" onClick={()=>setOpen(false)}>Миний 7K ↗</Link>:<Link className="rc-button" to="/login" onClick={()=>setOpen(false)}>Клубт нэвтрэх ↗</Link>}
-    </div></RaceDialog>}
-  </>;
+const PRIMARY_TABS: SoftTab[] = [
+  {id:"/events",to:"/events",label:"Гүйлтүүд",icon:"sun"},
+  {id:"/calendar",to:"/calendar",label:"Хуанли",icon:"calendar"},
+  {id:"/community",to:"/community",label:"Клуб",icon:"rings"},
+  {id:"/shop",href:SHOP_URL,label:"Дэлгүүр",icon:"shop"},
+];
+
+export function ClubRouteMenu() {
+  const {user,loading}=useAuth(),{pathname}=useLocation();
+  const value=pathname.startsWith("/races")?"/calendar":PRIMARY_TABS.find(s=>pathname===s.id||pathname.startsWith(s.id+"/"))?.id??"";
+  return <SoftTabs tabs={PRIMARY_TABS} value={value} account={{
+    to:user?"/profile":"/login", label:user?"Профайл":"Нэвтрэх",
+    ariaLabel:user?"Миний профайл":"Нэвтрэх эсвэл бүртгүүлэх", next:pathname, loading,
+  }}/>;
 }
 
 export function ClubNavigation() {
-  const {user,loading}=useAuth();
   return <><a className="club-skip" href="#club-content">Агуулга руу очих</a><header className="club-soft-header">
     <Link className="club-soft-brand" to="/" aria-label="7K — нүүр хуудас"><ClubMark/></Link>
     <ClubRouteMenu/>
-    {user?<Link className="club-soft-account" to="/profile">Миний 7K ↗</Link>:!loading&&<Link className="club-soft-account" to="/login">Нэвтрэх ↗</Link>}
   </header></>;
 }
 
