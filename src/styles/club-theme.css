@@ -1,0 +1,73 @@
+/* Calendar is the shared visual language across the club. */
+.page-head h1 { max-width:none; letter-spacing:-.025em; }
+.page-head .lead { font-size:var(--t-body); margin-top:var(--s3); }
+.band { padding-block:var(--s7); border-block:var(--hairline) solid var(--cal-line); }
+.select-btn { border-radius:var(--radius-pill); background:var(--cal-glass); padding-inline:var(--s5); }
+.select-list, .modal { border:var(--hairline) solid var(--cal-line); background:var(--cal-surface); }
+.input:focus { box-shadow:var(--stream-focus); }
+.btn, .btn-small { min-height:var(--stream-hit); font-size:var(--t-small); font-weight:500; }
+.home-service, .com-card, .adm-sheet, .adm-code-band { border:var(--hairline) solid var(--cal-line); background:var(--cal-glass); box-shadow:var(--ev-glass-shadow); }
+.home-service { color:var(--stream-beam); }
+.home-service:hover { border-color:var(--cal-muted); }
+.home-service h2 { font-weight:300; }
+.home-service:nth-child(2n) { background:var(--ev-card-halo), var(--cal-glass); }
+.home-card-art { color:var(--stream-sky); opacity:.2; }
+.home-hub { padding-top:calc(var(--nav-h) + var(--s5)); }
+.home-hub > h1 i { font-family:var(--font-display); font-style:normal; }
+.com-card { --c-ink:var(--stream-beam); --c-bg:var(--cal-surface); --c-pop:var(--stream-beam); --c-pop-ink:var(--cal-bg); --c-bar:var(--stream-sky); --ink-muted:var(--cal-muted); --line:var(--cal-line); }
+.com-card { padding:var(--s6); }
+.com-title { font-size:var(--t-h3); font-weight:300; }
+.com-sticker { font-size:var(--t-h3); opacity:.6; filter:grayscale(1); }
+.com-when { padding-right:var(--s7); }
+.com-title { padding-right:0; }
+.com-avatar { background:var(--cal-glass); border:var(--hairline) solid var(--cal-line); color:var(--stream-beam); transform:none; }
+.com-bar { height:var(--s2); border-radius:var(--radius-pill); }
+.pro-hero { padding-block:var(--s5) var(--s7); }
+.pro-stamp.is-earned .pro-stamp-ring { background:var(--cal-glass); color:var(--stream-beam); border:var(--hairline) solid var(--stream-sky); outline:none; transform:none; }
+.pro-stamp.is-earned .pro-stamp-emoji { filter:grayscale(1); }
+.shop-head { background:var(--cal-bg); }
+.shop-tile { padding:var(--s3); border:var(--hairline) solid var(--cal-line); border-radius:var(--ev-panel-radius); background:var(--cal-glass); }
+.shop-photo { border-radius:calc(var(--ev-panel-radius) - var(--s3)); }
+.shop-tile .shop-name, .shop-tile .shop-price { margin-inline:var(--s3); }
+.shop-tile .shop-price { margin-bottom:var(--s3); }
+.shop-size, .shop-step > button:not(.shop-remove), .shop-out { border-radius:var(--radius-pill); }
+.auth-story { border:var(--hairline) solid var(--cal-line); }
+.auth-submit, .auth-modes, .auth-modes a { border-radius:var(--radius-pill); }
+.auth-field input { background:var(--cal-glass); }
+.auth-submit:hover { background:var(--accent-hover); }
+.adm-pill, .adm-check, .adm-sticker { border-radius:var(--radius-pill); }
+.club-finish { background:var(--cal-bg); border-top:var(--hairline) solid var(--cal-line); padding-block:var(--s6); }
+.club-finish-main { padding-block:var(--s6); }
+.club-finish-words p { font-size:var(--t-h3); }
+.club-finish-words p i { font-family:var(--font-display); font-style:normal; }
+.club-finish-links { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.club-finish-mark { transform:none; }
+.cal-planner-tools { display:flex; align-items:center; flex-wrap:wrap; gap:var(--s3) var(--s5); padding-bottom:var(--s5); }
+.cal-planner-tools .rc-language { margin-left:auto; }
+.cal-go { display:flex; flex-wrap:wrap; gap:var(--s2); }
+.cal-go .rc-actions { flex-wrap:wrap; }
+.cal-go .rc-button { padding-inline:var(--s3); }
+.cal .rc-comparison { margin-block:var(--s6); }
+@media(max-width:760px) {
+ .club-finish-main { display:flex; gap:var(--s5); }
+ .club-finish-words { margin-top:0; }
+ .club-finish-links { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .cal-planner-tools { gap:var(--s3); }
+ .cal-planner-tools .rc-text-link { font-size:var(--t-label); }
+ .cal-go { grid-column:1/-1; }
+ .cal-day-items .cal-go { grid-column:1/-1; }
+ .cal-compact-heading h1 { flex-basis:100%; }
+}
+
+.auth-modes a[aria-current] { background:var(--stream-beam); color:var(--cal-bg); }
+/* The revealed navigation uses the same dark frost as the page controls. */
+.soft-tabs-shell { background:var(--cal-glass); border:var(--hairline) solid var(--cal-line); box-shadow:var(--ev-glass-shadow); }
+.soft-tabs-well { background:var(--cal-glass); box-shadow:inset 0 var(--hairline) 0 var(--cal-line); }
+.soft-tab { color:var(--cal-muted); }
+.soft-tab[aria-current] { color:var(--stream-beam); }
+.home-card-art { right:var(--s3); bottom:var(--s3); width:min(var(--home-card-art),42%); opacity:.3; }
+
+@media(min-width:761px) { .club-nav-toggle { top:var(--s4); min-height:var(--soft-bar-h); } }
+.soft-glass-canvas { opacity:.3; }
+.soft-glass-fallback { background:var(--cal-glass); box-shadow:none; }
+.soft-account-content { background:var(--cal-glass); border:var(--hairline) solid var(--cal-line); text-shadow:none; }

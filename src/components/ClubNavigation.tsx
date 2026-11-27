@@ -1,4 +1,4 @@
-import {type ReactNode} from "react";
+import {useEffect, useRef, useState, type ReactNode} from "react";
 import {Link, useLocation} from "@tanstack/react-router";
 import {useAuth} from "../lib/auth";
 import {SoftTabs, type SoftTab} from "./SoftTabs";
@@ -8,7 +8,6 @@ const SECTIONS = [
   {to: "/", label: "Нүүр", note: "Эндээс эхэлнэ"},
   {to: "/events", label: "Арга хэмжээ", note: "Дараагийн гараа"},
   {to: "/calendar", label: "Календарь", note: "Урагшаа төлөвлө"},
-  {to: "/races", label: "Уралдааны хуанли", note: "Гараагаа сонго"},
   {to: "/community", label: "Хамт олон", note: "Хамтдаа илүү хол"},
   {to: "/shop", label: "Дэлгүүр", note: "Замд өмсөх хувцас"},
   {to: "/profile", label: "Профайл", note: "Таны гүйлтийн түүх"},
@@ -55,10 +54,41 @@ export function ClubRouteMenu() {
 }
 
 export function ClubNavigation() {
-  return <><a className="club-skip" href="#club-content">Агуулга руу очих</a><header className="club-soft-header">
-    <Link className="club-soft-brand" to="/" aria-label="7K — нүүр хуудас"><ClubMark/></Link>
-    <ClubRouteMenu/>
-  </header></>;
+  const [open, setOpen] = useState(false);
+  const {href} = useLocation();
+  const panel = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelClose = () => { if (timer.current) clearTimeout(timer.current); };
+  const reveal = () => { cancelClose(); setOpen(true); };
+  const hide = () => { cancelClose(); if (!panel.current?.contains(document.activeElement)) setOpen(false); };
+  useEffect(() => { cancelClose(); setOpen(false); }, [href]);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => {
+    if (!open) return;
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setOpen(false); toggle.current?.focus(); }
+    };
+    const outside = (e: PointerEvent) => {
+      if (!panel.current?.contains(e.target as Node) && e.target !== toggle.current) setOpen(false);
+    };
+    document.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", outside);
+    return () => { document.removeEventListener("keydown", escape); document.removeEventListener("pointerdown", outside); };
+  }, [open]);
+  return <>
+    <a className="club-skip" href="#club-content">Агуулга руу очих</a>
+    <div className="club-nav-edge" aria-hidden="true" onPointerEnter={e => { if(e.pointerType === "mouse" && matchMedia("(hover:hover) and (pointer:fine)").matches) reveal(); }}/>
+    <button ref={toggle} type="button" className="club-nav-toggle" aria-controls="club-navigation" aria-expanded={open}
+      onClick={() => { cancelClose(); setOpen(v => !v); }}>{open ? "Хаах" : "Цэс"}</button>
+    <header id="club-navigation" ref={panel} className="club-soft-header" data-open={open} inert={!open}
+      onClick={e => { if((e.target as HTMLElement).closest("a")) { cancelClose(); setOpen(false); } }}
+      onPointerEnter={cancelClose} onPointerLeave={e => { if(e.pointerType === "mouse") timer.current = setTimeout(hide, 220); }}
+      onBlur={e => { if(!e.currentTarget.contains(e.relatedTarget)) timer.current = setTimeout(hide, 220); }}>
+      <Link className="club-soft-brand" to="/" aria-label="7K — нүүр хуудас"><ClubMark/></Link>
+      <ClubRouteMenu/>
+    </header>
+  </>;
 }
 
 export function ClubFooter() {

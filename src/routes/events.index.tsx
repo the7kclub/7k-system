@@ -39,8 +39,8 @@ function EventsPage() {
         {staff && <div className="ev-host-tools" aria-label="Зохион байгуулагчийн үйлдлүүд"><span className="label">Зохион байгуулагч · 7K</span><Link className="ev-glass-button" to="/admin" search={{tab: "events", edit: "new"}}>Арга хэмжээ нэмэх</Link><Link className="ev-glass-button" to="/admin" search={{tab: "events"}}>Удирдах</Link></div>}
         <div className="ev-list-tools">
           <nav className="ev-view-switch" aria-label="Арга хэмжээний хугацаа">
-            <Link to="/events" search={{kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true}} resetScroll={false} aria-current={view === "past" ? "page" : undefined}>Өнгөрсөн <span>{all.filter(e => !future(e)).length}</span></Link>
-            <Link to="/events" search={{view: "upcoming", kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true}} resetScroll={false} aria-current={view === "upcoming" ? "page" : undefined}>Удахгүй <span>{all.filter(future).length}</span></Link>
+            <Link to="/events" search={{view:undefined,kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true, explicitUndefined:true}} resetScroll={false} aria-current={view === "past" ? "page" : undefined}>Өнгөрсөн <span>{all.filter(e => !future(e)).length}</span></Link>
+            <Link to="/events" search={{view: "upcoming", kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true, explicitUndefined:true}} resetScroll={false} aria-current={view === "upcoming" ? "page" : undefined}>Удахгүй <span>{all.filter(future).length}</span></Link>
           </nav>
           <Select label="Арга хэмжээний төрөл" value={kind} options={KINDS.map(k => ({value: k, label: KIND_LABEL[k]}))} onChange={k => void navigate({search: prev => ({...prev, kind: k === "all" ? undefined : k}), resetScroll: false})} />
         </div>

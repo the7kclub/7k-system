@@ -21,7 +21,7 @@ export const raceSchema=z.object({
   priceInfo:z.string().max(500),regDeadline:z.iso.date().nullable(),courseMapUrl:web,
 }).refine(v=>!v.regDeadline||v.regDeadline<=v.date,{path:['regDeadline'],message:'Registration deadline must be on or before the race date / Бүртгэл хаах өдөр уралдаанаас хойш байж болохгүй.'});
 export type RaceDraft=z.infer<typeof raceSchema>;
-export interface NativeRace extends RaceDraft {id:number;isDemo:boolean;ownerId?:number|null;reviewStatus?:string;sourceId?:string|null}
+export interface NativeRace extends RaceDraft {dateApprox?:boolean;id:number;isDemo:boolean;ownerId?:number|null;reviewStatus?:string;sourceId?:string|null}
 export interface Submission {id:number;payload:RaceDraft;kind:string;status:string;race_id:number|null;published_race_id:number|null;review_note:string;user_id:number}
 export interface OrganizerDetails {contactPerson:string;email:string;phone:string;website:string;proof:string;previousEventUrl:string;logoUrl:string}
 export interface Organizer {id:number;org_name:string;status:string;details:OrganizerDetails;review_note:string}

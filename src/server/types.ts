@@ -1,3 +1,4 @@
+import type {NativeRace} from "../lib/races/model";
 // Shapes both sides share. Types only — safe to import anywhere.
 
 /** user = гүйгч (runner). A visitor who is not signed in is a guest. */
@@ -78,6 +79,7 @@ export interface EventDetail extends EventItem {
 
 // ── calendar of races in Mongolia ─────────────────────────────────────
 export interface RaceItem {
+  details?   : NativeRace;
   id         : number;
   title      : string;
   date       : string;                // YYYY-MM-DD (day 01 when dateApprox)

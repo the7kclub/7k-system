@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {calendarSources} from './calendar-events';
+import {buildCombinedIcs} from './races/ics';
+import {emptyRace} from './races/model';
+import type {RaceItem,EventItem} from '../server/types';
+const race=(id:number,date:string,eventId:number|null=null):RaceItem=>({id,date,eventId,title:'Уралдаан',place:'Улаанбаатар',organizer:'Клуб',distances:'7 км',dateApprox:false,is7k:false,isDemo:false,url:null,details:{...emptyRace,id,date,nameMn:'Уралдаан',isDemo:false}});
+const event:EventItem={id:8,title:'Клубын гүйлт',startsAt:'2027-01-01T01:00:00Z',kind:'weekly',theme:'night',place:'Талбай',mapQuery:'',distanceKm:7,feeMnt:0,capacity:null,description:'Тайлбар\r\nEND:VEVENT',coverUrl:null,sticker:'',goingCount:0,waitlistCount:0,maybeCount:0,seatsLeft:null,isDemo:false,my:null,rsvpClosesAt:'2027-01-01T01:00:00Z'};
+test('One calendar selects its year and removes linked races even when the event moved to a different year',()=>{
+ const races=[race(1,'2026-12-31',8),race(2,'2026-11-28'),race(3,'2027-01-02')];
+ assert.deepEqual(calendarSources(races,[event],2026).races.map(r=>r.id),[2]);
+ assert.equal(calendarSources(races,[event],2026).runs.length,0);
+ const sources=calendarSources(races,[event],2027);
+ assert.deepEqual(sources.races.map(r=>r.id),[3]);assert.deepEqual(sources.runs.map(e=>e.id),[8]);
+ const ics=buildCombinedIcs(sources.races.map(r=>r.details!),sources.runs,'mn');
+ assert.equal(ics.split('\r\n').filter(l=>l==='BEGIN:VCALENDAR').length,1);
+ assert.equal(ics.split('\r\n').filter(l=>l==='END:VEVENT').length,2);
+ assert(ics.includes('UID:7k-race-3@the7k.club'));
+ assert(!ics.includes('UID:7k-race-1@the7k.club'));
+ assert(ics.includes('DTSTART;VALUE=DATE:20270102'));
+ assert(ics.includes('DTSTART:20270101T010000Z'));
+ assert(ics.includes('DESCRIPTION:Тайлбар\\nEND:VEVENT'));
+ assert(ics.split('\r\n').every(line=>Buffer.byteLength(line)<=75));
+ const approximate=buildCombinedIcs([{...emptyRace,id:99,date:'2027-03-01',dateApprox:true,isDemo:false}],[],'mn');
+ assert(!approximate.includes('BEGIN:VEVENT'), 'an unknown day must never be exported as a confirmed day');
+});

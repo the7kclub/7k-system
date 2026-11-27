@@ -1,5 +1,5 @@
 import {z}                                  from "zod";
-import {useEffect, useRef}                          from "react";
+import {useEffect, useRef, useState, type ReactNode}                          from "react";
 import {useQuery}                           from "@tanstack/react-query";
 import {Link, createFileRoute, useLocation}              from "@tanstack/react-router";
 import {listRaces}                          from "../server/calendar";
@@ -12,11 +12,18 @@ import {MonthCalendar, type CalendarMark} from "../components/MonthCalendar";
 import {RaceDialog} from "../components/races/RaceDialog";
 import {StreamSearch}                      from "../components/StreamSearch";
 
+import {CalendarRacePanels,CalendarRaceActions} from "../components/races/CalendarRacePanels";
+import {useRaceLanguage,RaceLanguageSwitch} from "../lib/races/i18n";
+import {downloadCombinedIcs,raceName,raceLocation} from "../lib/races/ics";
+
 const THIS_YEAR = parts(new Date()).y;
 const YEARS     = [THIS_YEAR, THIS_YEAR + 1];
 
 export const Route = createFileRoute("/calendar")({
   validateSearch : z.object({
+    race: z.coerce.number().int().positive().optional().catch(undefined),
+    compare: z.string().regex(/^\d+(,\d+){0,3}$/).optional().catch(undefined),
+    saved: z.literal("1").optional().catch(undefined),
     view : z.enum(["calendar", "list"]).optional().catch(undefined),
     month: z.coerce.number().int().min(1).max(12).optional().catch(undefined),
     day: z.iso.date().optional().catch(undefined),
@@ -35,6 +42,10 @@ type Row =
 
 function CalendarPage() {
   const search = Route.useSearch();
+  const {lang}=useRaceLanguage();
+  const [saved,setSaved]=useState<number[]>(()=>readSaved());
+  useEffect(()=>{const update=()=>setSaved(readSaved());window.addEventListener('storage',update);return()=>window.removeEventListener('storage',update);},[]);
+  const save=(id:number)=>setSaved(prev=>{const next=prev.includes(id)?prev.filter(n=>n!==id):[...prev,id];try{localStorage.setItem('7k.saved-races',JSON.stringify(next));}catch{}return next;});
   const year = search.year ?? THIS_YEAR;
   const view = search.view ?? "calendar";
   const trigger = useRef<HTMLElement|null>(null);
@@ -46,8 +57,9 @@ function CalendarPage() {
   };
 
   const races  = useQuery({
-    queryKey : ["races", year],
-    queryFn  : () => listRaces({data: {year}}),
+    queryKey : ["races", "all"],
+    queryFn  : () => listRaces({data: {}}),
+    refetchInterval: 30000,
   });
   const events = useQuery({
     queryKey : ["events", "public"],
@@ -57,17 +69,30 @@ function CalendarPage() {
   useEffect(() => { if (races.error) toastError(races.error); }, [races.error]);
   useEffect(() => { if (events.error) toastError(events.error); }, [events.error]);
 
+  const nativeRaces=(races.data??[]).flatMap(r=>{
+    if(!r.details)return [];
+    const event=events.data?.find(e=>e.id===r.eventId);
+    if(!event)return [r.details];
+    const p=parts(event.startsAt);
+    return [{...r.details,date:`${p.y}-${pad(p.m)}-${pad(p.d)}`,dateApprox:false}];
+  });
+  const compareIds=[...new Set(search.compare?.split(',').map(Number)??[])];
+  const compare=(id:number)=>{const ids=compareIds.includes(id)?compareIds.filter(n=>n!==id):compareIds.length<4?[...compareIds,id]:compareIds;void navigate({search:p=>({...p,compare:ids.length?ids.join(','):undefined}),resetScroll:false});};
+  const selected=nativeRaces.find(r=>r.id===search.race);
+  const openRace=(id:number)=>{if(!search.day)trigger.current=document.activeElement as HTMLElement;void navigate({search:p=>({...p,race:id,day:undefined}),resetScroll:false});};
+  const actions=(race:RaceItem)=><><button className="rc-button" onClick={()=>openRace(race.id)}>Дэлгэрэнгүй</button>{race.details&&<CalendarRaceActions race={race.details} saved={saved} save={save} compareIds={compareIds} compare={compare}/>}</>;
+  const linkedRace=(id:number)=>(races.data??[]).find(r=>r.eventId===id);
   const eventList = events.data ?? [];
-  const years = [...new Set([...YEARS, year, ...eventList.map(e => parts(e.startsAt).y)])].sort((a,b) => a-b);
+  const years = [...new Set([...YEARS, year, ...(races.data??[]).map(r=>Number(r.date.slice(0,4))), ...eventList.map(e => parts(e.startsAt).y)])].sort((a,b) => a-b);
   const {races: raceList, runs} = calendarSources(races.data ?? [], eventList, year);
-  const shown     = raceList.filter((r) => show === "all" || r.is7k);
+  const shown     = raceList.filter((r) => (show === "all" || r.is7k) && (!search.saved || saved.includes(r.id)));
 
   const allRows: Row[] = [
     ...shown.map((race): Row => ({
       kind: "race", m: parts(race.date).m, race,
       sortKey: race.dateApprox ? `${race.date.slice(0, 8)}15~` : `${race.date}~`,
     })),
-    ...runs.map((event): Row => {
+    ...runs.filter(e=>!search.saved||!!linkedRace(e.id)&&saved.includes(linkedRace(e.id)!.id)).map((event): Row => {
       const p = parts(event.startsAt);
       return {kind: "run", m: p.m, event,
         sortKey: `${p.y}-${pad(p.m)}-${pad(p.d)} ${p.hh}:${p.mm}`};
@@ -76,7 +101,7 @@ function CalendarPage() {
   const terms = q.normalize("NFKC").trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const rows = allRows.filter(row => {
     const text = row.kind === "race"
-      ? [row.race.title, row.race.place, row.race.organizer, row.race.distances, row.race.date, row.race.is7k ? "7k 7к" : ""].join(" ")
+      ? [row.race.title, row.race.details?.nameEn, row.race.place, row.race.details?.locationEn, row.race.organizer, row.race.details?.organizerEn, row.race.distances, row.race.date, row.race.is7k ? "7k 7к" : ""].join(" ")
       : [row.event.title, row.event.place, `${row.event.distanceKm} км`, row.event.startsAt, "7k 7к"].join(" ");
     const haystack = text.normalize("NFKC").toLocaleLowerCase();
     return terms.every(term => haystack.includes(term));
@@ -86,7 +111,7 @@ function CalendarPage() {
   const byMonth = months.map((m) => ({m, rows: rows.filter((r) => r.m === m)}));
   const empty   = byMonth.filter((x) => x.rows.length === 0).map((x) => x.m);
   const isDemo  = rows.some(row => row.kind === "race" ? row.race.isDemo : row.event.isDemo);
-  const eventRaces: RaceItem[] = runs.filter(e => e.kind === "race").map(e => {
+  const eventRaces: RaceItem[] = runs.filter(e => e.kind === "race" && (!search.saved || !!linkedRace(e.id)&&saved.includes(linkedRace(e.id)!.id))).map(e => {
     const p = parts(e.startsAt);
     return {id: e.id, title: e.title, date: `${p.y}-${pad(p.m)}-${pad(p.d)}`, dateApprox: false,
       place: e.place, distances: `${e.distanceKm} км`, organizer: "7K", url: null, is7k: true, eventId: e.id, isDemo: e.isDemo};
@@ -99,11 +124,14 @@ function CalendarPage() {
   const activeMonth = search.month ?? (linkedEvent&&parts(linkedEvent.startsAt).y===year?parts(linkedEvent.startsAt).m:parts(new Date()).m);
   const month = `${year}-${pad(activeMonth)}`;
   const dayOf = (row:Row):string|null => row.kind === "race" ? row.race.dateApprox ? null : row.race.date : (()=>{const p=parts(row.event.startsAt);return `${p.y}-${pad(p.m)}-${pad(p.d)}`;})();
-  const marks:CalendarMark[] = rows.flatMap(row=>{const date=dayOf(row);return date?[{id:`${row.kind}-${row.kind==="race"?row.race.id:row.event.id}`,date,title:row.kind==="race"?row.race.title:row.event.title,kind:row.kind==="race"?"road":"trail"}]:[];});
+  const marks:CalendarMark[] = rows.flatMap(row=>{const date=dayOf(row);return date?[{id:`${row.kind}-${row.kind==="race"?row.race.id:row.event.id}`,date,title:row.kind==="race"?(row.race.details?raceName(row.race.details,lang):row.race.title):row.event.title,kind:row.kind==="race"?(row.race.details?.category??"road"):"trail"}]:[];});
   const dayRows=search.day?rows.filter(row=>dayOf(row)===search.day):[];
   const approxRows=rows.filter(row=>row.kind==="race"&&row.race.dateApprox&&row.m===activeMonth);
   const changeMonth=(value:string)=>{const [y,m]=value.split("-").map(Number);if(y<2000||y>2100)return;void navigate({search:prev=>({...prev,year:y===THIS_YEAR?undefined:y,month:m,day:undefined}),hash:"",resetScroll:false});};
-  const closeDay=()=>{void navigate({search:prev=>({...prev,day:undefined}),resetScroll:false});requestAnimationFrame(()=>trigger.current?.isConnected&&trigger.current.focus());};
+  const closeDay=()=>{void navigate({search:prev=>({...prev,day:undefined,race:undefined}),resetScroll:false});};
+  useEffect(()=>{
+    if(!search.day&&!search.race&&trigger.current?.isConnected)trigger.current.focus({preventScroll:true});
+  },[search.day,search.race]);
   useEffect(() => {
     if(loading||failed||!linkedEvent)return;
     const p=parts(linkedEvent.startsAt),date=`${p.y}-${pad(p.m)}-${pad(p.d)}`;
@@ -113,19 +141,26 @@ function CalendarPage() {
 
   return (
     <main className="page cal">
-      <header className="wrap cal-compact-heading"><h1>Календарь</h1>{isDemo&&<DemoChip/>}<Link className="rc-text-link" to="/races">Уралдааны хуанли ↗</Link><button className="rc-button" type="button" aria-expanded={search.find==="1"} onClick={()=>void navigate({search:prev=>({...prev,find:prev.find?undefined:"1"}),resetScroll:false})}>Хайх</button></header>
+      <header className="wrap cal-compact-heading"><h1>Календарь</h1>{isDemo&&<DemoChip/>}<button className="rc-button" type="button" aria-expanded={search.find==="1"} onClick={()=>void navigate({search:prev=>({...prev,find:prev.find?undefined:"1"}),resetScroll:false})}>Хайх</button><button className="rc-button" disabled={loading||failed||!rows.some(r=>r.kind==="run"||!r.race.dateApprox)} onClick={()=>downloadCombinedIcs(rows.flatMap(r=>r.kind==="race"&&!r.race.dateApprox&&r.race.details?[r.race.details]:[]),rows.flatMap(r=>r.kind==="run"?[r.event]:[]),lang)}>Хуанли татах ↓</button></header>
       {search.find==="1"&&<StreamSearch value={q} onChange={changeQuery} onSubmit={()=>document.getElementById("cal-results")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}/>}
       <div className="wrap cal-tools">
-       <nav className="cal-switch" aria-label="Календарийн харагдац"><Link to="/calendar" search={{...search,view:undefined,day:undefined}} activeOptions={{exact:true}} resetScroll={false} aria-current={view==="calendar"?"page":undefined}>ХУАНЛИ</Link><Link to="/calendar" search={{...search,view:"list",day:undefined}} activeOptions={{exact:true}} resetScroll={false} aria-current={view==="list"?"page":undefined}>ЖАГСААЛТ</Link></nav>
+       <nav className="cal-switch" aria-label="Календарийн харагдац"><Link to="/calendar" search={{...search,view:undefined,day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} resetScroll={false} aria-current={view==="calendar"?"page":undefined}>ХУАНЛИ</Link><Link to="/calendar" search={{...search,view:"list",day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} resetScroll={false} aria-current={view==="list"?"page":undefined}>ЖАГСААЛТ</Link></nav>
        <Select label="Он" value={year} options={years.map(y=>({value:y,label:String(y)}))} onChange={y=>void navigate({search:prev=>({...prev,year:y===THIS_YEAR?undefined:y,day:undefined}),hash:"",resetScroll:false})}/>
-       <nav className="cal-switch" aria-label="Юуг харуулах"><Link to="/calendar" search={{...search,show:undefined,day:undefined}} activeOptions={{exact:true}} resetScroll={false} aria-current={show==="all"?"page":undefined}>Бүх гараа</Link><Link to="/calendar" search={{...search,show:"7k",day:undefined}} activeOptions={{exact:true}} resetScroll={false} aria-current={show==="7k"?"page":undefined}>Зөвхөн 7K</Link></nav>
+       <nav className="cal-switch" aria-label="Юуг харуулах"><Link to="/calendar" search={{...search,show:undefined,day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} resetScroll={false} aria-current={show==="all"?"page":undefined}>Бүх гараа</Link><Link to="/calendar" search={{...search,show:"7k",day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} resetScroll={false} aria-current={show==="7k"?"page":undefined}>Зөвхөн 7K</Link></nav>
        {q&&<div className="cal-query-summary"><span>«{q}»</span><button className="link" type="button" onClick={()=>changeQuery("")}>Цэвэрлэх</button></div>}
+      </div>
+      <div className="wrap cal-planner-tools">
+        <Link className="rc-button" to="/races/contribute">＋ Уралдаан нэмэх</Link>
+        <Link className="rc-text-link" to="/races/organizers">Зохион байгуулагчид</Link>
+        <Link className="rc-text-link" to="/races/workspace">Миний санал</Link>
+        <button className="rc-button" aria-pressed={!!search.saved} onClick={()=>void navigate({search:p=>({...p,saved:p.saved?undefined:"1",day:undefined}),resetScroll:false})}>Хадгалсан уралдаан</button>
+        <RaceLanguageSwitch/>
       </div>
       {view==="calendar"&&<section className="wrap cal-month-view" id="cal-results" tabIndex={-1} aria-label={view==="calendar"?"Сарын хуанли":"Жилийн жагсаалт"}>
        {loading?<p className="skeleton" role="status">Ачааллаж байна…</p>:failed?<div className="empty"><p>Календарийг ачаалж чадсангүй.</p><button className="rc-button" onClick={()=>{void races.refetch();void events.refetch();}}>Дахин ачаалах</button></div>:view==="calendar"?<>
-        <MonthCalendar month={month} items={marks} selectedDay={search.day} onMonthChange={changeMonth} onSelectDay={(day,el)=>{trigger.current=el;void navigate({search:prev=>({...prev,day}),resetScroll:false});}}/>
+        <MonthCalendar lang={lang} month={month} items={marks} selectedDay={search.day} onMonthChange={changeMonth} onSelectDay={(day,el)=>{trigger.current=el;void navigate({search:prev=>({...prev,day}),resetScroll:false});}}/>
         {!marks.some(mark=>mark.date.startsWith(month))&&<p className="cal-month-empty">{q?"Энэ сарын хайлтад тохирох гараа олдсонгүй.":"Энэ сард яг өдөр нь товлогдсон гараа алга."}</p>}
-        {approxRows.length>0&&<div className="cal-approx"><h2>Өдөр нь тодроогүй</h2><ul className="cal-rows">{approxRows.map(row=>row.kind==="race"&&<RaceRow key={row.race.id} race={row.race}/>)}</ul></div>}
+        {approxRows.length>0&&<div className="cal-approx"><h2>Өдөр нь тодроогүй</h2><ul className="cal-rows">{approxRows.map(row=>row.kind==="race"&&<RaceRow key={row.race.id} race={row.race} actions={actions(row.race)}/>)}</ul></div>}
        </>:null}
       </section>}
       {view==="list"&&next&&<NextRace race={next}/>}
@@ -155,8 +190,8 @@ function CalendarPage() {
                   </h2>
                   <ol className="cal-rows">
                     {rows.map((r) => r.kind === "race"
-                      ? <RaceRow key={`r${r.race.id}`} race={r.race} />
-                      : <RunRow key={`e${r.event.id}`} event={r.event} />)}
+                      ? <RaceRow key={`r${r.race.id}`} race={r.race} actions={actions(r.race)} />
+                      : <RunRow key={`e${r.event.id}`} event={r.event} actions={linkedRace(r.event.id)?actions(linkedRace(r.event.id)!):undefined} />)}
                   </ol>
                 </section>
               ))}
@@ -170,13 +205,15 @@ function CalendarPage() {
           )}
         </div>
       </section>}
-      {search.day&&view==="calendar"&&!loading&&!failed&&<RaceDialog label={search.day} onClose={closeDay}>{dayRows.length?<ul className="cal-day-items">{dayRows.map(row=>row.kind==="race"?<RaceRow key={`r${row.race.id}`} race={row.race}/>:<RunRow key={`e${row.event.id}`} event={row.event}/>)}</ul>:<p>Энэ өдөр товлосон гараа алга.</p>}</RaceDialog>}
+      {search.day&&!selected&&view==="calendar"&&!loading&&!failed&&<RaceDialog label={search.day} onClose={closeDay}>{dayRows.length?<ul className="cal-day-items">{dayRows.map(row=>row.kind==="race"?<RaceRow key={`r${row.race.id}`} race={row.race} actions={actions(row.race)}/>:<RunRow key={`e${row.event.id}`} event={row.event} actions={linkedRace(row.event.id)?actions(linkedRace(row.event.id)!):undefined}/>)}</ul>:<p>Энэ өдөр товлосон гараа алга.</p>}</RaceDialog>}
+      <div className="wrap"><CalendarRacePanels races={nativeRaces} selected={selected} approximate={selected?.dateApprox} saved={saved} save={save} compareIds={compareIds} compare={compare} onClear={()=>void navigate({search:p=>({...p,compare:undefined}),resetScroll:false})} onClose={closeDay}/></div>
     </main>
   );
 }
 
-// ── the next 7K race, as one large statement on the brand blue ─────────
+// Next club race in the shared calendar surface.
 function NextRace({race}: {race: RaceItem}) {
+  const {lang}=useRaceLanguage();
   const p = parts(race.date);
   return (
     <section className="cal-next" aria-label="Дараагийн 7K уралдаан">
@@ -193,7 +230,7 @@ function NextRace({race}: {race: RaceItem}) {
         </div>
         <div className="cal-next-what">
           <h2>{race.title}</h2>
-          <p className="cal-next-facts">{[race.place, race.distances].filter(Boolean).join(" · ")}</p>
+          <p className="cal-next-facts">{[race.details?raceLocation(race.details,lang):race.place, race.distances].filter(Boolean).join(" · ")}</p>
           {race.eventId != null ? (
             <Link className="btn" to="/events/$eventId" params={{eventId: String(race.eventId)}}>
               Урилга нээх
@@ -207,7 +244,8 @@ function NextRace({race}: {race: RaceItem}) {
   );
 }
 
-function RaceRow({race}: {race: RaceItem}) {
+function RaceRow({race,actions}: {race: RaceItem;actions?:ReactNode}) {
+  const {lang}=useRaceLanguage();
   const p = parts(race.date);
   return (
     <li className="cal-row">
@@ -223,21 +261,22 @@ function RaceRow({race}: {race: RaceItem}) {
       </div>
       <div className="cal-what">
         <h3>
-          {race.title}
+          {race.details?raceName(race.details,lang):race.title}
           {race.is7k && <span className="cal-mark"><i aria-hidden="true" />7K</span>}
           {race.isDemo && <DemoChip />}
         </h3>
         <p className="cal-facts">
-          {[race.place, race.distances].filter(Boolean).join(" · ")}
+          {[race.details?raceLocation(race.details,lang):race.place, race.distances].filter(Boolean).join(" · ")}
         </p>
         {race.organizer && <p className="cal-org">Зохион байгуулагч: {race.organizer}</p>}
       </div>
       <div className="cal-go">
+        {actions}
         {race.is7k && race.eventId != null ? (
           <Link className="link" to="/events/$eventId" params={{eventId: String(race.eventId)}}>
             Урилга нээх
           </Link>
-        ) : race.url ? (
+        ) : !actions && race.url ? (
           <a className="link" href={race.url} target="_blank" rel="noopener noreferrer">
             Зохион байгуулагчийн хуудас
           </a>
@@ -247,7 +286,7 @@ function RaceRow({race}: {race: RaceItem}) {
   );
 }
 
-function RunRow({event}: {event: EventItem}) {
+function RunRow({event,actions}: {event: EventItem;actions?:ReactNode}) {
   const p = parts(event.startsAt);
   return (
     <li className="cal-row cal-row--run" id={`event-${event.id}`}>
@@ -266,6 +305,7 @@ function RunRow({event}: {event: EventItem}) {
         </p>
       </div>
       <div className="cal-go">
+        {actions}
         <Link className="link" to="/events/$eventId" params={{eventId: String(event.id)}}>
           {Date.parse(event.startsAt) <= Date.now() ? "Өнгөрсөн арга хэмжээ" : Date.parse(event.rsvpClosesAt) <= Date.now() ? "RSVP хаагдсан · Үзэх" : "RSVP · Урилга нээх"}
         </Link>
@@ -303,3 +343,5 @@ function monthRanges(ms: number[]): string {
   }
   return `${out.join(", ")}-р сар`;
 }
+
+function readSaved():number[] {try{const value=JSON.parse(localStorage.getItem('7k.saved-races')??'[]');return Array.isArray(value)?value.filter(n=>Number.isInteger(n)&&n>0):[];}catch{return [];}}
