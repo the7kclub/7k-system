@@ -1,4 +1,5 @@
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
+import {z} from "zod";
 import {Link, createFileRoute} from "@tanstack/react-router";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import gsap             from "gsap";
@@ -6,16 +7,17 @@ import {ScrollTrigger}  from "gsap/ScrollTrigger";
 import {useAuth, useLoginGate} from "../lib/auth";
 import {SHOP_URL} from "../lib/links";
 import {DemoChip, toast, toastError} from "../components/ui";
+import {EventsWarp} from "../components/EventsWarp";
 import {
   dayMonth, fee, fullDay, mapLink, mnt, parts, shortDay, time, weekday,
 } from "../lib/format";
 import {cancelRsvp, listEvents, rsvp} from "../server/events";
-import {listRaces}                    from "../server/calendar";
 import {myProfile, sampleProfile}     from "../server/profile";
 import {listProducts}                 from "../server/shop";
 import type {EventItem, Profile, WeekDot} from "../server/types";
 
 export const Route = createFileRoute("/")({
+  validateSearch: z.object({run:z.coerce.number().int().positive().optional().catch(undefined)}),
   component: Home,
 });
 
@@ -27,6 +29,7 @@ const km = (n: number): string => (Number.isInteger(n) ? String(n) : n.toFixed(1
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const shifted = (iso: string, minutes: number): Date =>
   new Date(new Date(iso).getTime() + minutes * 60_000);
+const EMPTY_EVENTS: EventItem[] = [];
 const atGate = (place: string): boolean => /гол хаалга/i.test(place);
 
 /** What the register button and the seats line say for this event. */
@@ -49,10 +52,6 @@ function Home() {
   const cache = useQueryClient();
 
   const events   = useQuery({queryKey: ["events"], queryFn: () => listEvents()});
-  const races    = useQuery({
-    queryKey : ["races", 2027],
-    queryFn  : () => listRaces({data: {year: 2027}}),
-  });
   const profile  = useQuery({
     queryKey : user ? ["profile"] : ["profile", "sample"],
     queryFn  : () => (user ? myProfile() : sampleProfile()),
@@ -61,7 +60,6 @@ function Home() {
   const products = useQuery({queryKey: ["products"], queryFn: () => listProducts()});
 
   const next   = events.data?.[0];
-  const others = events.data?.slice(1, 3) ?? [];
   // «Бямбын өглөө» describes the Saturday run, whichever event comes first.
   const sat = events.data?.find((e) => e.kind === "weekly" && parts(e.startsAt).wd === 6);
 
@@ -141,7 +139,7 @@ function Home() {
   // Rows arriving change the page's height: the scroll marks move with it.
   useEffect(() => {
     ScrollTrigger.refresh();
-  }, [events.data, races.data, profile.data, products.data]);
+  }, [events.data, profile.data, products.data]);
 
   // ── words built from the data ───────────────────────────────────────
   const headline = next ? `${weekday(next.startsAt)}, ${time(next.startsAt)}.` : "Бямба, 09:00.";
@@ -154,8 +152,6 @@ function Home() {
         ? next.place.replace(/хаалга$/i, "хаалганаас гарна") : next.place}. ${
         next.feeMnt > 0 ? `Хураамж ${mnt(next.feeMnt)}` : "Үнэгүй"}.`
       : `${next.title}. ${next.place}. ${next.feeMnt > 0 ? `Хураамж ${mnt(next.feeMnt)}` : "Үнэгүй"}.`;
-  const later = (races.data ?? []).filter((r) => r.date >= todayKey())
-    .slice(0, 5).map((r) => `${parts(r.date).m}-р сард ${r.title}`);
   const state = next ? stateOf(next) : null;
 
   return (
@@ -225,39 +221,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="home-runs">
-        <div className="wrap">
-          <div className="home-runs-head">
-            <p className="label">Календарь · Бямбаас гадна</p>
-            {others.some((e) => e.isDemo) && <DemoChip />}
-          </div>
-          {events.isPending && <p className="home-runs-none">Ачааллаж байна…</p>}
-          {!events.isPending && others.length === 0 && (
-            <p className="home-runs-none">Одоогоор өөр гүйлт товлогдоогүй байна.</p>
-          )}
-          {others.map((e) => (
-            <article className="home-run" key={e.id}>
-              <div className="home-run-when">
-                {e.kind === "race" ? dayMonth(e.startsAt) : `${weekday(e.startsAt)}, ${time(e.startsAt)}`}
-              </div>
-              <div className="home-run-what">
-                <h3>{e.title}</h3>
-                {e.kind === "race" && e.feeMnt > 0
-                  ? <p>{weekday(e.startsAt)} · хураамж <span className="price">{mnt(e.feeMnt)}</span></p>
-                  : <p>{e.kind === "race" ? weekday(e.startsAt) : dayMonth(e.startsAt)} · {e.place} · {fee(e.feeMnt)}</p>}
-              </div>
-              <Link className="link home-run-go" to="/events/$eventId" params={{eventId: String(e.id)}}>
-                {e.kind === "race" ? "Уралдаанд бүртгүүлэх"
-                  : e.kind === "weekly" ? "Гүйлтэд бүртгүүлэх" : "Арга хэмжээг үзэх"}
-              </Link>
-            </article>
-          ))}
-          <p className="home-later">
-            {later.length > 0 && <>Цаашид Монголд: {later.join(" · ")}. </>}
-            <Link className="link" to="/calendar">Календарь нээх</Link>
-          </p>
-        </div>
-      </section>
+      <EventsWarp events={events.data ?? EMPTY_EVENTS} pending={events.isPending} failed={events.isError} />
 
       <section className="home-expand" aria-label="Барианы ширээ">
         <div className="home-expand-stick">
@@ -358,6 +322,15 @@ function FloatBar({event, state, busy, delay, onRegister}: {
 }) {
   const bar   = useRef<HTMLDivElement>(null);
   const first = useRef(delay);
+  const [carouselVisible, setCarouselVisible] = useState(false);
+  useEffect(() => {
+    const carousel = document.getElementById("next-runs");
+    if (!carousel) return;
+    // This section has its own invitation action; keep its cards and controls clear.
+    const observer = new IntersectionObserver(([entry]) => setCarouselVisible(entry.isIntersecting));
+    observer.observe(carousel);
+    return () => observer.disconnect();
+  }, []);
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
     mm.add(MOTION, () => {
@@ -366,7 +339,7 @@ function FloatBar({event, state, busy, delay, onRegister}: {
     return () => mm.revert();
   }, []);
   return (
-    <div className="home-float" ref={bar} role="region" aria-label="Дараагийн гүйлтэд бүртгүүлэх">
+    <div className="home-float" ref={bar} hidden={carouselVisible} role="region" aria-label="Дараагийн гүйлтэд бүртгүүлэх">
       <div>
         <strong>
           <span className="only-desk">{fullDay(event.startsAt)} · {time(event.startsAt)}</span>

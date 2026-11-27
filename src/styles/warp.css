@@ -1,0 +1,47 @@
+.home-warp { background: var(--bg); color: var(--ink); padding: var(--s9) 0 var(--s8); scroll-margin-top: var(--nav-h); }
+.home-warp-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s6); }
+.home-warp-heading h2 { margin-top: var(--s4); font: 200 var(--t-h1)/1.1 var(--font-display); }
+.home-warp-heading h2 i { font: italic 300 1em/1.1 var(--font-serif); }
+.home-warp-heading > p { color: var(--ink-muted); font-size: var(--t-lead); padding-bottom: var(--s1); }
+.home-warp-ring { margin-top: var(--s7); }
+.warp-stage { position: relative; width: 100%; height: var(--warp-stage-h); min-height: var(--warp-stage-min); background: var(--bg); overflow: hidden; touch-action: pan-y; user-select: none; cursor: grab; }
+.warp-stage:active { cursor: grabbing; }
+.warp-stage:focus-visible { outline-offset: var(--warp-focus-offset); }
+.warp-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.warp-sr { position: absolute; width: var(--hairline); height: var(--hairline); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.warp-stage--fallback { display: grid; place-items: center; }
+.warp-stage--fallback > canvas { visibility: hidden; }
+.warp-fallback-card { width: var(--warp-fallback-w); aspect-ratio: 4 / 5; padding: var(--s5); border-radius: var(--radius-card); border: var(--hairline) solid var(--line); background: linear-gradient(145deg, var(--warp-blue-1),var(--warp-blue-2),var(--warp-blue-3)); display: flex; flex-direction: column; justify-content: space-between; }
+.warp-fallback-card p { white-space: pre-line; font-size: var(--t-small); }
+.warp-fallback-card strong { text-align: center; font: 200 var(--warp-fallback-type)/1 var(--font-display); }
+.warp-fallback-card sup { font-size: var(--t-h3); vertical-align: super; }
+.warp-fallback-card > span { font-size: var(--t-label); }
+.home-warp-controls { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); padding: var(--s4) 0 var(--s6); border-bottom: var(--hairline) solid var(--line); font: 400 var(--t-label)/1.4 var(--font-mono); }
+.home-warp-hint { color: var(--ink-muted); }
+.home-warp-paging { display: flex; align-items: center; gap: var(--s5); }
+.home-warp-controls button { border: 0; background: transparent; color: var(--ink); padding: var(--s2); min-height: var(--control-h); cursor: pointer; font: 400 var(--t-small)/1.4 var(--font-body); }
+.home-warp-controls button:hover { text-decoration: underline; text-underline-offset: .25em; }
+.home-warp-controls button:disabled { opacity: .4; cursor: default; text-decoration: none; }
+.home-warp-paging > span { color: var(--ink-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.home-warp-selected { display: flex; justify-content: space-between; align-items: center; gap: var(--s6); padding: var(--s6) 0; }
+.home-warp-selected .label { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; }
+.home-warp-selected h3 { margin-top: var(--s3); font: 300 var(--t-h3)/1.3 var(--font-display); }
+.home-warp-selected h3 + p { margin-top: var(--s3); color: var(--ink-muted); font-size: var(--t-small); }
+.home-warp-invite { display: inline-flex; align-items: center; min-height: var(--control-h); flex: none; }
+.home-warp-calendar { display: flex; gap: var(--s6); padding-top: var(--s5); border-top: var(--hairline) solid var(--line); color: var(--ink-muted); font-size: var(--t-small); }
+.home-warp-empty { padding-top: var(--s8); padding-bottom: var(--s8); color: var(--ink-muted); }
+.home-warp-empty .link { display: inline-flex; margin-top: var(--s4); }
+@media (max-width: 760px) {
+  .home-warp { padding: var(--s8) 0; }
+  .home-warp-heading { display: block; }
+  .home-warp-heading > p { margin-top: var(--s5); font-size: var(--t-body); }
+  .home-warp-heading > p br { display: none; }
+  .home-warp-ring { margin-top: var(--s5); }
+  .home-warp-controls { flex-wrap: wrap; column-gap: var(--s3); row-gap: var(--s2); padding-bottom: var(--s5); }
+  .home-warp-hint { flex: 1 0 100%; }
+  .home-warp-paging { gap: var(--s3); }
+  .home-warp-play { margin-left: auto; }
+  .home-warp-selected { display: block; padding: var(--s5) 0; }
+  .home-warp-invite { margin-top: var(--s4); }
+  .home-warp-calendar { flex-wrap: wrap; gap: var(--s5); }
+}

@@ -84,6 +84,18 @@
   --club-motion: .35s;
   --club-scrim: linear-gradient(0deg, rgba(16, 20, 21, .94), rgba(16, 20, 21, .12) 85%);
   --hero-word-scrim: linear-gradient(90deg, rgba(16, 20, 21, .72), rgba(16, 20, 21, .2) 65%, transparent);
+
+  /* Warp event cards: dawn, warm dusk, ice and night mesh pigments. */
+  --warp-blue-1: #10275b; --warp-blue-2: #16213d; --warp-blue-3: #3b69b6;
+  --warp-ember-1: #45252b; --warp-ember-2: #24212c; --warp-ember-3: #af624e;
+  --warp-ice-1: #21444c; --warp-ice-2: #192c38; --warp-ice-3: #648e9a;
+  --warp-night-1: #32273c; --warp-night-2: #171c2b; --warp-night-3: #76628f;
+  --warp-numeral: #e2e9f2;
+  --warp-stage-h: 560px;
+  --warp-stage-min: 420px;
+  --warp-fallback-w: 280px;
+  --warp-fallback-type: 88px;
+  --warp-focus-offset: -4px;
 }
 @media (max-width: 760px) {
   :root {
@@ -92,5 +104,6 @@
     --club-bib-w: 80px; --club-bib-pad: 8px; --club-control-h: 56px;
     --club-row-h: 68px; --club-scene-h: 96px; --club-scene-mark: 80px;
     --club-route-type: 28px; --club-footer-mark: 240px;
+    --warp-stage-h: 420px; --warp-fallback-w: 232px; --warp-fallback-type: 72px;
   }
 }

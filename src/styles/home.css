@@ -38,6 +38,7 @@
 .home-float-seats { margin-left: auto; text-align: right; }
 .home-float .btn { flex: none; }
 .home-float .only-phone { display: none; }
+.home-float[hidden] { display: none; }
 @media (max-width: 760px) {
   .home-float { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 10px); width: calc(100% - var(--pad)); gap: 10px; padding: var(--s2) var(--s2) var(--s2) 14px; border-radius: 10px; }
   .home-float .only-desk, .home-float .home-float-seats { display: none; }
@@ -76,25 +77,6 @@
   .home-morning h2 { margin-bottom: 40px; }
   .home-route .t { font-size: 36px; }
   .home-route li { padding-bottom: 34px; }
-}
-
-/* 3 the other runs — the blue band, two large quiet rows */
-.home-runs { background: var(--field); color: var(--field-ink); --ink: var(--field-ink); --ink-muted: var(--field-muted); padding: calc(var(--s9) + var(--s4)) 0 var(--s9); }
-.home-runs-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.home-run { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s6); align-items: end; padding: 44px 0 40px; border-bottom: 1px solid var(--line); }
-.home-run-when { grid-column: 1 / span 6; font: 200 var(--t-figure)/1 var(--font-display); font-variant-numeric: tabular-nums; }
-.home-run-what { grid-column: 7 / span 4; }
-.home-run h3 { font-size: var(--t-h3); font-weight: 400; }
-.home-run p { color: var(--ink-muted); margin-top: var(--s2); }
-.home-run-go { grid-column: 11 / span 2; justify-self: end; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
-.home-runs-none { padding: 44px 0 40px; border-bottom: 1px solid var(--line); color: var(--ink-muted); font-size: var(--t-lead); }
-.home-later { margin-top: 40px; color: var(--ink-muted); max-width: 76ch; }
-.home-later a { color: var(--ink); }
-@media (max-width: 760px) {
-  .home-runs { padding: 72px 0 var(--s8); }
-  .home-run { display: block; padding: var(--s6) 0 26px; }
-  .home-run-what { margin-top: var(--s4); }
-  .home-run-go { margin-top: 10px; }
 }
 
 /* 4 the finish-table picture grows to full-bleed, then the history */
