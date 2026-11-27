@@ -1,0 +1,84 @@
+.auth-page { min-height: 100svh; display: grid; grid-template-columns: 1fr 1fr; padding: var(--s2); background: var(--bg); color: var(--ink); }
+.auth-form-side { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--s6) var(--pad); }
+.auth-brand { display: block; width: var(--s8); margin-right: auto; margin-bottom: var(--s7); color: var(--ink); }
+.auth-form-wrap { width: 100%; max-width: var(--auth-form-w); margin-block: auto; }
+.auth-user-mark { display: grid; place-items: center; width: var(--auth-user-size); height: var(--auth-user-size); border-radius: 50%; border: var(--hairline) solid var(--auth-line); background: var(--surface); box-shadow: var(--auth-user-halo); margin: 0 auto var(--s5); }
+.auth-user-mark svg { width: var(--s5); height: var(--s5); stroke: currentColor; stroke-width: 1.5; fill: none; }
+.auth-heading { text-align: center; margin-bottom: var(--s6); }
+.auth-heading h1 { font: 400 var(--auth-title)/1.3 var(--font-display); letter-spacing: -.035em; }
+.auth-heading p { margin-top: var(--s2); color: var(--ink-muted); font-size: var(--t-small); }
+.auth-form { display: grid; gap: var(--s4); }
+.auth-field { display: grid; gap: var(--s2); }
+.auth-field > span { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); font-size: var(--t-small); }
+.auth-field small { color: var(--ink-muted); font-size: var(--t-label); font-weight: 400; }
+.auth-field input { width: 100%; min-height: var(--auth-field-h); padding: var(--s3) var(--s4); background: transparent; color: var(--ink); border: var(--hairline) solid var(--auth-line); border-radius: var(--radius); font-size: var(--t-body); line-height: 1.3; }
+.auth-field input::placeholder { color: var(--ink-muted); opacity: .65; font-size: var(--t-small); }
+.auth-field input:focus { outline: var(--hairline) solid var(--ink); outline-offset: var(--hairline); }
+.auth-password { position: relative; }
+.auth-password input { padding-right: var(--s7); }
+.auth-password button { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: var(--auth-field-h); height: 100%; padding: 0; background: transparent; border: 0; border-radius: var(--radius); color: var(--ink-muted); cursor: pointer; }
+.auth-password svg { width: var(--auth-icon-size); height: var(--auth-icon-size); fill: none; stroke: currentColor; stroke-width: 1.5; }
+.auth-remember { display: flex; align-items: center; gap: var(--s2); min-height: var(--s6); color: var(--ink-muted); font-size: var(--t-small); cursor: pointer; }
+.auth-remember input { appearance: none; margin: 0; width: var(--auth-checkbox); height: var(--auth-checkbox); border: var(--hairline) solid var(--auth-line); border-radius: var(--radius-chip); display: grid; place-items: center; flex: none; cursor: pointer; }
+.auth-remember input:checked { background: var(--ink); border-color: var(--ink); }
+.auth-remember input:checked::after { content: "✓"; color: var(--bg); font-size: var(--t-label); line-height: 1; }
+.auth-submit { display: flex; align-items: center; justify-content: center; gap: var(--s3); width: 100%; min-height: var(--auth-field-h); padding: var(--s3) var(--s4); border: var(--hairline) solid var(--ink); border-radius: var(--radius); background: var(--ink); color: var(--bg); font: 500 var(--t-small)/1.4 var(--font-body); cursor: pointer; }
+.auth-submit:hover { background: var(--paper); }
+.auth-submit:disabled { opacity: .5; cursor: wait; }
+.auth-divider { display: flex; align-items: center; gap: var(--s3); color: var(--ink-muted); font-size: var(--t-label); text-align: center; margin: var(--s5) 0; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: var(--hairline); background: var(--auth-line); }
+.strava-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s3); min-height: var(--auth-field-h); padding: var(--s3) var(--s5); background: var(--strava); color: var(--ink); border: 0; border-radius: var(--radius); font: 500 var(--t-small)/1.4 var(--font-body); text-decoration: none; cursor: pointer; }
+.strava-button > svg { width: var(--auth-icon-size); height: var(--s5); flex: none; }
+.strava-button:hover { background: var(--strava-hover); }
+.strava-button:disabled { background: var(--surface-2); color: var(--ink-muted); cursor: not-allowed; box-shadow: inset 0 0 0 var(--hairline) var(--auth-line); }
+.strava-button:disabled > svg { color: var(--strava); }
+.auth-strava { width: 100%; }
+.auth-strava:disabled > svg { color: var(--strava); }
+.auth-provider-note { display: block; font-size: var(--t-label); color: var(--ink-muted); text-align: center; margin-top: var(--s3); }
+.auth-swap { font-size: var(--t-small); color: var(--ink-muted); text-align: center; margin-top: var(--s5); }
+.auth-swap a { color: var(--ink); font-weight: 500; }
+.auth-home { align-self: flex-start; margin-top: var(--s7); color: var(--ink-muted); font-size: var(--t-label); text-decoration: none; padding: var(--s3) 0; }
+.auth-story { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; overflow: hidden; border-radius: var(--auth-radius); padding: var(--s7); background: var(--auth-story-gradient); }
+.auth-story-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: var(--s5); }
+.auth-story-top > svg { width: var(--s8); }
+.auth-story-top span { color: var(--ink-muted); font: 400 var(--t-label)/1.4 var(--font-mono); }
+.auth-track { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(25deg) scale(1.1); stroke: var(--ink); stroke-width: 1; opacity: .13; }
+.auth-story-words { position: relative; z-index: 1; margin-top: var(--s10); }
+.auth-story-words .label { color: var(--ink-muted); }
+.auth-story-words h2 { margin: var(--s5) 0; font: 200 var(--auth-story-title)/1.1 var(--font-display); }
+.auth-story-words h2 i { font: italic 300 1em/1.1 var(--font-serif); }
+.auth-story-words > p { color: var(--ink); font-size: var(--t-body); }
+.auth-story-sign { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s7); font-size: var(--t-small); }
+.auth-story-sign svg { width: var(--s7); }
+.auth-pending { display: flex; align-items: center; gap: var(--s3); padding: var(--s4); margin-bottom: var(--s5); border: var(--hairline) solid var(--auth-line); border-radius: var(--radius); font-size: var(--t-label); color: var(--ink-muted); }
+.auth-pending > svg { width: var(--s5); color: var(--strava); flex: none; }
+.auth-pending b { color: var(--ink); font-weight: 500; }
+.auth-pending button { margin-left: auto; border: 0; background: transparent; padding: var(--s2); color: var(--ink); cursor: pointer; }
+.auth-callback { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: var(--s7) var(--pad); gap: var(--s5); }
+.auth-callback > svg { width: var(--s7); color: var(--strava); }
+.auth-callback h1 { font-size: var(--t-h3); }
+.auth-callback p { max-width: 48ch; color: var(--ink-muted); }
+.auth-callback > div { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s5); }
+.pro-strava { grid-template-columns: 22ch minmax(0,1fr); padding: var(--s6) 0; }
+.pro-strava-brand { display: flex; align-items: center; gap: var(--s3); align-self: start; }
+.pro-strava-brand > svg { width: var(--s5); color: var(--strava); }
+.pro-strava-brand h2 { font-size: var(--t-h3); }
+.pro-strava-content h3 { font: 400 var(--t-lead)/1.4 var(--font-body); }
+.pro-strava-content > p { margin-top: var(--s3); }
+.pro-strava-note { font-size: var(--t-small); color: var(--ink-muted); }
+.pro-strava-content > .strava-button { margin-top: var(--s5); }
+.pro-strava-actions { display: flex; align-items: center; gap: var(--s5); flex-wrap: wrap; margin-top: var(--s5); }
+@media (max-width: 1100px) { .auth-story { padding: var(--s6); } .auth-story-top span { display: none; } .auth-story-words h2 { font-size: var(--t-h2); } }
+@media (max-width: 900px) { .auth-page { grid-template-columns: 1fr; padding: 0; } .auth-story { display: none; } .auth-form-side { min-height: 100svh; } }
+@media (max-width: 760px) {
+  .auth-form-side { padding-top: var(--s5); padding-bottom: max(var(--s5),env(safe-area-inset-bottom)); }
+  .auth-brand { margin-bottom: var(--s4); }
+  .auth-user-mark { margin-bottom: var(--s4); }
+  .auth-heading { margin-bottom: var(--s5); }
+  .auth-form { gap: var(--s3); }
+  .auth-field { gap: var(--s1); }
+  .auth-divider { margin-block: var(--s4); }
+  .auth-swap { margin-top: var(--s4); }
+  .auth-home { margin-top: var(--s5); }
+  .pro-strava { grid-template-columns: 1fr; gap: var(--s5); }
+}

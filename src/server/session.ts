@@ -36,9 +36,10 @@ const https = () => (getRequestHeader("x-forwarded-proto")
 export const shown = ({id, email, name, role, club_no}: UserRow): User =>
   ({id, email, name, role, clubId: clubIdOf(club_no)});
 
-export async function startSession(userId: number): Promise<void> {
+export async function startSession(userId: number, remember = true): Promise<void> {
   const token   = randomBytes(32).toString("base64url");
-  const expires = new Date(Date.now() + DAYS * 86_400_000);
+  const days = remember ? DAYS : 1;
+  const expires = new Date(Date.now() + days * 86_400_000);
   await db()("sessions").insert({
     token_hash : sha256(token),
     user_id    : userId,
@@ -49,7 +50,7 @@ export async function startSession(userId: number): Promise<void> {
     httpOnly : true,
     sameSite : "lax",
     secure   : https(),
-    maxAge   : DAYS * 86_400,
+    ...(remember ? {maxAge: DAYS * 86_400} : {}),
   });
 }
 

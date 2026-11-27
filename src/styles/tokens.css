@@ -138,6 +138,22 @@
   --home-card-slate: #263843;
   --home-card-motion: .3s;
   --home-card-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+
+  /* Split sign-in form and Strava identity. */
+  --auth-form-w: 384px;
+  --auth-title: 28px;
+  --auth-story-title: 64px;
+  --auth-field-h: 48px;
+  --auth-radius: 32px;
+  --auth-checkbox: 18px;
+  --auth-user-size: 56px;
+  --auth-icon-size: 20px;
+  --auth-story-bg: #172b4e;
+  --auth-story-gradient: linear-gradient(155deg, #16243a, #203e66 55%, #333247);
+  --auth-line: rgba(247,247,247,.18);
+  --auth-user-halo: 0 0 0 12px rgba(247,247,247,.025);
+  --strava: #fc4c02;
+  --strava-hover: #de4000;
 }
 @media (max-width: 760px) {
   :root {
@@ -151,5 +167,6 @@
     --cal-date-col: 56px; --stream-h: 280px; --stream-field-min: 270px;
     --home-logo-w: 64px; --home-title: 36px; --home-card-title: 22px;
     --home-card-h: 160px; --home-card-art: 100px;
+    --auth-title: 26px; --auth-user-size: 48px;
   }
 }

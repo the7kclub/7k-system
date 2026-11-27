@@ -10,6 +10,7 @@ import type {UserRow}   from "./session";
 const Credentials = z.object({
   email    : z.string().trim().toLowerCase().email().max(320),
   password : z.string().min(1).max(1000),
+  remember : z.boolean().default(true),
 });
 
 export const me = createServerFn({method: "GET"})
@@ -26,7 +27,8 @@ export const login = createServerFn({method: "POST"})
       .first();
     if (!row || !(await checkPassword(data.password, row.password_hash)))
       throw new Error("Имэйл эсвэл нууц үг буруу");
-    await s.startSession(row.id);
+    await (await import("./strava-service")).discardSignup();
+    await s.startSession(row.id, data.remember);
     return s.shown(row);
   });
 
@@ -34,6 +36,7 @@ export const register = createServerFn({method: "POST"})
   .inputValidator(Credentials.extend({
     name     : z.string().trim().min(1, "Нэрээ бичнэ үү").max(200),
     password : z.string().min(8, "Нууц үг 8-аас дээш тэмдэгт").max(1000),
+    linkStrava: z.boolean().optional(),
   }))
   .handler(async ({data}): Promise<User> => {
     const {db}           = await import("./db");
@@ -44,22 +47,27 @@ export const register = createServerFn({method: "POST"})
     // The first real account of a new app runs it: sample runners and the
     // preview's own QA account do not count.
     const qa = process.env.QA_EMAIL?.trim().toLowerCase() ?? "";
-    const [{n}] = await db()("users").where({role: "admin"})
-      .whereNot({email: qa}).count<{n: string}[]>("* as n");
     const {nextClubNo}   = await import("./club");
     const passwordHash   = await hashPassword(data.password);
     const row = await db().transaction(async (trx) => {
+      // nextClubNo serializes account creation, including the first-admin decision.
+      const clubNo = await nextClubNo(trx);
+      const [{n}] = await trx("users").where({role: "admin", is_demo: false})
+        .whereNot({email: qa}).count<{n: string}[]>("* as n");
       const [created] = await trx<UserRow>("users").insert({
         email         : data.email,
         name          : data.name,
         role          : Number(n) === 0 ? "admin" : "user",
         password_hash : passwordHash,
-        club_no       : await nextClubNo(trx),
+        club_no       : clubNo,
       }).onConflict("email").ignore().returning("*");
+      if (created && data.linkStrava)
+        await (await import("./strava-service")).attachPending(trx, created.id);
       return created;
     });
     if (!row) throw new Error("Энэ имэйлээр бүртгэл байна");
-    await s.startSession(row.id);
+    if (data.linkStrava) (await import("./strava-service")).clearSignupCookie();
+    await s.startSession(row.id, data.remember);
     return s.shown(row);
   });
 

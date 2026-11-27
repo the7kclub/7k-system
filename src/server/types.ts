@@ -125,7 +125,7 @@ export interface Profile {
   achievements : Achievement[];
   history      : AttendanceRow[];     // newest first
   upcoming     : EventItem[];         // events I said going / waitlist to
-  strava       : {connected: boolean}; // not available yet: always false
+  strava       : {connected: boolean};
   isDemo       : boolean;
 }
 

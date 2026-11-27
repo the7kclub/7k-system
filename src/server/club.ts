@@ -380,6 +380,7 @@ export async function buildProfile(
     .orderBy("e.starts_at", "asc").select("e.*");
 
   const totalKm = att.reduce((s, a) => s + Number(a.distance_km), 0);
+  const strava = viewerId === u.id ? await q("strava_accounts").where({user_id:u.id}).first("user_id") : null;
   return {
     name     : u.name,
     clubId   : clubIdOf(u.club_no),
@@ -395,7 +396,7 @@ export async function buildProfile(
     achievements,
     history,
     upcoming : await eventItems(q, upcomingRows, viewerId),
-    strava   : {connected: false},
+    strava   : {connected: !!strava},
     isDemo   : !!u.is_demo,
   };
 }

@@ -9,6 +9,7 @@ import type {Achievement, EventItem, OrderStatus, Profile, Role, WeekDot} from "
 import {Confirm, DemoChip, toast, toastError} from "../components/ui";
 import {useAuth} from "../lib/auth";
 import {SHOP_URL} from "../lib/links";
+import {StravaConnection} from "../components/StravaConnection";
 import {dayMonth, fullDay, mnt, parts, shortDay, time} from "../lib/format";
 
 export const Route = createFileRoute("/profile")({
@@ -77,10 +78,7 @@ function ProfileView({profile: p, own}: {profile: Profile; own: boolean}) {
         <Upcoming list={p.upcoming} own={own} />
         <History profile={p} />
         {own && <Orders />}
-        <section className="pro-sec pro-strava" aria-label="Strava">
-          <p className="label">Strava</p>
-          <p className="muted">Идэвхгүй — холбогдоогүй. Холболт хараахан нээгдээгүй; үзүүлэлт зөвхөн ирцээс тооцогдоно.</p>
-        </section>
+        <StravaConnection own={own} />
         {own && (
           <div className="pro-out">
             <button type="button" className="btn btn-quiet"
