@@ -7,12 +7,12 @@ import {translate, useLanguage} from "../lib/i18n";
 // The original image remains the accessible, unmodified fallback beneath the glow.
 const LEVELS = [1, 1.5, 2.25, 3.4, 5.1, 7.6, 11.4, 17.1];
 const VERT = `attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*.5+.5;gl_Position=vec4(aPos,0.,1.);}`;
-const FRAG = `precision highp float;
+const fragmentShader = (footer: boolean) => `precision highp float;
 varying vec2 vUv;
 uniform sampler2D uA,uB;
 uniform vec2 uRes,uOrigin;
 uniform vec4 uKick;
-uniform float uTime,uHeight,uPeriod,uLocal,uRadius;
+uniform float uTime,uHeight,uPeriod,uRadius;
 uniform vec3 uFill,uRim,uInner,uGlow,uHaze;
 float between(float s,float lo,float hi,float a,float b){return mix(a,b,clamp((s-lo)/(hi-lo),0.,1.));}
 float coverage(float s){
@@ -28,7 +28,7 @@ float coverage(float s){
 void main(){
  vec2 px=vec2(vUv.x,1.-vUv.y)*uRes;
  vec2 d=(px-uOrigin)/uHeight;
- float dist=length(vec2(d.x,d.y*1.7))*uHeight/mix(uHeight,uRadius,uLocal);
+ float dist=length(vec2(d.x,d.y*1.7))${footer ? "*uHeight/uRadius" : ""};
  float w=.5+.5*cos(6.2831853*(uTime/uPeriod-.3435-.157*dist));
  float kd=length((px-uKick.xy)/uHeight);
  float ring=uKick.w*exp(-pow((kd-uKick.z)*1.6,2.));
@@ -42,9 +42,7 @@ void main(){
  else col=mix(uInner,uFill,pow((b-.71)/.29,1.4));
  float neon=mix(.5,1.,smoothstep(0.,.3,w));
  col=mix(uFill,col,neon);a=mix(b,a,neon);
- // The square symbol needs a local pool of light; the wide wordmark keeps its ripple.
- float local=1.-smoothstep(uRadius*.45,uRadius*1.5,length(px-uOrigin));
- a*=mix(1.,local,uLocal);
+ ${footer ? "a*=1.-smoothstep(uRadius*.45,uRadius*1.5,length(px-uOrigin));" : ""}
  gl_FragColor=vec4(col*a,a);
 }`;
 
@@ -81,7 +79,7 @@ export function CornerBrand({footer = false}: {footer?: boolean}) {
       const shaders: WebGLShader[] = [];
       program = gl.createProgram();
       if (!program) { fallback(); return false; }
-      for (const [type, source] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
+      for (const [type, source] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, fragmentShader(footer)]] as const) {
         const shader = gl.createShader(type);
         if (!shader) { fallback(); return false; }
         shaders.push(shader);
@@ -94,7 +92,7 @@ export function CornerBrand({footer = false}: {footer?: boolean}) {
       buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      for (const name of ["uA", "uB", "uRes", "uOrigin", "uKick", "uTime", "uHeight", "uPeriod", "uLocal", "uRadius", "uFill", "uRim", "uInner", "uGlow", "uHaze"]) uniforms[name] = gl.getUniformLocation(program, name);
+      for (const name of ["uA", "uB", "uRes", "uOrigin", "uKick", "uTime", "uHeight", "uPeriod", "uRadius", "uFill", "uRim", "uInner", "uGlow", "uHaze"]) uniforms[name] = gl.getUniformLocation(program, name);
       for (let i = 0; i < 2; i++) {
         const texture = gl.createTexture();
         if (!texture) { fallback(); return false; }
@@ -142,7 +140,6 @@ export function CornerBrand({footer = false}: {footer?: boolean}) {
       gl.uniform2f(uniforms.uRes, width, height); gl.uniform1f(uniforms.uHeight, unitHeight);
       const styles = getComputedStyle(link);
       const period = styles.getPropertyValue("--club-logo-neon-period").trim();
-      gl.uniform1f(uniforms.uLocal, footer ? 1 : 0);
       gl.uniform1f(uniforms.uRadius, footer ? parseFloat(styles.getPropertyValue("--club-footer-neon-reach")) * inkWidth * dpr : unitHeight);
       gl.uniform1f(uniforms.uPeriod, Math.max(.1, parseFloat(period) / (period.endsWith("ms") ? 1000 : 1)));
       const swatch = document.createElement("canvas").getContext("2d")!;
