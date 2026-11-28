@@ -3,7 +3,7 @@ import type {User} from './types';
 import {broadcast} from './event-notifications';
 export async function manage(q:Knex,user:User,id:number,action:'cancel'|'duplicate'){
  return q.transaction(async trx=>{
-  const e=await trx('events').where({id}).forUpdate().first();if(!e)throw new Error('Арга хэмжээ олдсонгүй');
+  const e=await trx('events').where({id}).forUpdate().first();if(!e)throw new Error('Эвент олдсонгүй');
   if(action==='cancel'){
    if(!e.cancelled_at){await trx('events').where({id}).update({cancelled_at:trx.fn.now(),revision:e.revision+1});await broadcast(trx,id,'cancelled',`cancelled:${id}`);await trx('event_audit').insert({event_id:id,actor_id:user.id,action:'cancel'});}
    return{id};

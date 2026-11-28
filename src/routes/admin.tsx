@@ -33,7 +33,7 @@ export const Route = createFileRoute("/admin")({
 });
 
 const LABELS: Record<Tab, string> = {
-  get events(){return uiText("Арга хэмжээ");},
+  get events(){return uiText("Эвентүүд");},
   get roster(){return uiText("Ирц");},
   get orders(){return uiText("Захиалга");},
   get products(){return uiText("Бараа");},

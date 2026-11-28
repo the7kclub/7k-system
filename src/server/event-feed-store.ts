@@ -4,7 +4,7 @@ import {accessEvent,isStaff,attendee} from './event-access';
 import {experienceOf} from '../lib/event-options';
 import {clubIdOf,iso} from './club';
 import {broadcast} from './event-notifications';
-export async function requirePosting(q:Knex,eventId:number,user:User){const e=await accessEvent(q,eventId,user);if(!isStaff(user)&&(!e.published||e.cancelled_at||!experienceOf(e.experience).feed||!await attendee(q,eventId,user.id)))throw new Error('Мессеж бичихийн тулд арга хэмжээнд бүртгүүлнэ үү.');return e;}
+export async function requirePosting(q:Knex,eventId:number,user:User){const e=await accessEvent(q,eventId,user);if(!isStaff(user)&&(!e.published||e.cancelled_at||!experienceOf(e.experience).feed||!await attendee(q,eventId,user.id)))throw new Error('Мессеж бичихийн тулд эвентэд бүртгүүлнэ үү.');return e;}
 export async function readFeed(q:Knex,eventId:number,user?:User|null,before?:number):Promise<{comments:EventComment[];announcements:EventComment[];hasMore:boolean}>{
  const e=await accessEvent(q,eventId,user),o=experienceOf(e.experience),staff=isStaff(user);
  const query=()=>q('event_comments as c').join('users as u','u.id','c.user_id').leftJoin('member_details as md','md.user_id','u.id').leftJoin('club_media as ma','ma.id','md.avatar_media_id').where('c.event_id',eventId).select('c.*','u.name','u.club_no','u.is_demo','ma.id as avatar_asset','ma.external_url as avatar_external','ma.storage_path as avatar_storage').select(q('event_reports').whereRaw('comment_id=c.id').count('*').as('reports')).orderBy('c.id','desc');

@@ -32,9 +32,9 @@ export default function RosterTab({search, go}: TabProps) {
   const chosen = search.event ?? (events.data ? defaultEvent(events.data)?.id : undefined);
 
   if (events.isPending) return <p className="skeleton">{uiText("Ачааллаж байна…")}</p>;
-  if (events.isError) return <p className="empty">{uiText("Арга хэмжээнүүдийг ачаалж чадсангүй. ")}<button type="button" className="link" onClick={() => void events.refetch()}>{uiText("Дахин ачаалах")}</button></p>;
+  if (events.isError) return <p className="empty">{uiText("Эвентүүдийг ачаалж чадсангүй. ")}<button type="button" className="link" onClick={() => void events.refetch()}>{uiText("Дахин ачаалах")}</button></p>;
   if (!events.data.length || chosen == null) {
-    return <p className="empty">{uiText("Арга хэмжээ алга. ")}<Link className="link" to="/admin" search={{tab: "events", edit: "new"}}>{uiText("Арга хэмжээ нэмэх")}</Link></p>;
+    return <p className="empty">{uiText("Эвент алга. ")}<Link className="link" to="/admin" search={{tab: "events", edit: "new"}}>{uiText("Эвент нэмэх")}</Link></p>;
   }
 
   const options = [...events.data]
@@ -45,7 +45,7 @@ export default function RosterTab({search, go}: TabProps) {
     <>
       <div className="adm-bar adm-bar--pick">
         <div className="adm-pick">
-          <Select label={uiText("Арга хэмжээ")} value={chosen} options={options}
+          <Select label={uiText("Эвент")} value={chosen} options={options}
             onChange={(id) => go({event: id, q: undefined})} />
         </div>
       </div>

@@ -184,7 +184,7 @@ export async function eventItem(
   q: Q, id: number, userId: number | null,
 ): Promise<EventItem> {
   const row = await q<EventRow>("events").where({id}).first();
-  if (!row) throw new Error("Арга хэмжээ олдсонгүй");
+  if (!row) throw new Error("Эвент олдсонгүй");
   return (await eventItems(q, [row], userId))[0];
 }
 

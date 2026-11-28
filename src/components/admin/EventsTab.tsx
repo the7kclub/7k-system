@@ -37,7 +37,7 @@ export default function EventsTab({search, go}: TabProps) {
 
   const remove = useMutation({
     mutationFn : (id: number) => deleteEvent({data: {id}}),
-    onSuccess  : () => { toast(uiText("Арга хэмжээг устгалаа")); refresh(...EVENT_KEYS); },
+    onSuccess  : () => { toast(uiText("Эвентийг устгалаа")); refresh(...EVENT_KEYS); },
     onError    : toastError,
     onSettled  : () => setDoomed(null),
   });
@@ -49,9 +49,9 @@ export default function EventsTab({search, go}: TabProps) {
   return (
     <div className="adm-event-workspace">
       <div className="adm-bar">
-        <p className="adm-count">{list.data ? uiText("{0} арга хэмжээ", list.data.length) : ""}</p>
+        <p className="adm-count">{list.data ? uiText("{0} эвент", list.data.length) : ""}</p>
         {!search.edit && (
-          <button type="button" className="btn" onClick={() => go({edit: "new"})}>{uiText("Арга хэмжээ нэмэх")}</button>
+          <button type="button" className="btn" onClick={() => go({edit: "new"})}>{uiText("Эвент нэмэх")}</button>
         )}
       </div>
 
@@ -59,12 +59,12 @@ export default function EventsTab({search, go}: TabProps) {
         <EventForm key={search.edit} event={editing ?? null} onDone={() => go({edit: undefined})} />
       )}
       {search.edit && search.edit !== "new" && list.data && !editing && (
-        <p className="empty">{uiText("Ийм арга хэмжээ олдсонгүй. ")}<button type="button" className="link" onClick={() => go({edit: undefined})}>{uiText("Жагсаалт руу буцах")}</button></p>
+        <p className="empty">{uiText("Ийм эвент олдсонгүй. ")}<button type="button" className="link" onClick={() => go({edit: undefined})}>{uiText("Жагсаалт руу буцах")}</button></p>
       )}
 
       {list.isPending ? <p className="skeleton">{uiText("Ачааллаж байна…")}</p>
         : list.isError ? <p className="empty">{uiText("Жагсаалтыг ачаалж чадсангүй. ")}<button type="button" className="link" onClick={() => void list.refetch()}>{uiText("Дахин ачаалах")}</button></p>
-        : list.data.length === 0 ? <p className="empty">{uiText("Арга хэмжээ алга. «Арга хэмжээ нэмэх» дээр дарж эхний гүйлтээ нэмнэ үү.")}</p>
+        : list.data.length === 0 ? <p className="empty">{uiText("Эвент алга. «Эвент нэмэх» дээр дарж эхний эвентээ нэмнэ үү.")}</p>
         : (
           <div className="adm-grid adm-grid--events" role="list">
             <div className="adm-row adm-row--head" aria-hidden="true">
@@ -102,9 +102,9 @@ export default function EventsTab({search, go}: TabProps) {
         )}
 
       {doomed && (
-        <Confirm title={doomed.published?uiText("Арга хэмжээг цуцлах уу?"):uiText("Арга хэмжээг устгах уу?")}
+        <Confirm title={doomed.published?uiText("Эвентийг цуцлах уу?"):uiText("Эвентийг устгах уу?")}
           body={doomed.published?uiText("Урилга архивт үлдэж, бүртгүүлсэн хүмүүст дотоод мэдэгдэл очно."):uiText("Ноорог болон холбогдох өгөгдөл устана.")}
-          yes={doomed.published?uiText("Арга хэмжээг цуцлах"):uiText("Устгах")}
+          yes={doomed.published?uiText("Эвентийг цуцлах"):uiText("Устгах")}
           no={uiText("Үлдэх")}
           onYes={() => {if(doomed.published){manage.mutate({id:doomed.id,action:"cancel"});setDoomed(null);}else if(!remove.isPending)remove.mutate(doomed.id);}}
           onNo={() => setDoomed(null)} />
@@ -158,7 +158,7 @@ function EventForm({event, onDone}: {event: AdminEvent | null; onDone: () => voi
 
   const save = useMutation({
     mutationFn : (input: EventInput) => saveEvent({data: input}),
-    onSuccess  : () => { toast(event ? uiText("Өөрчлөлтийг хадгаллаа") : uiText("Арга хэмжээ нэмэгдлээ")); refresh(...EVENT_KEYS); onDone(); },
+    onSuccess  : () => { toast(event ? uiText("Өөрчлөлтийг хадгаллаа") : uiText("Эвент нэмэгдлээ")); refresh(...EVENT_KEYS); onDone(); },
     onError    : toastError,
   });
 
@@ -200,7 +200,7 @@ function EventForm({event, onDone}: {event: AdminEvent | null; onDone: () => voi
 
   const feeNow = toNumber(d.fee);
   return (
-    <Sheet title={event ? uiText("«{0}» засах", event.title) : uiText("Шинэ арга хэмжээ")}
+    <Sheet title={event ? uiText("«{0}» засах", event.title) : uiText("Шинэ эвент")}
       onSubmit={submit} onCancel={onDone} busy={save.isPending||!!uploading}>
       <Field as="label" label={uiText("Нэр")} error={errs.title} wide>
         <input className="input" value={d.title} onChange={(x) => set("title", x.target.value)} />

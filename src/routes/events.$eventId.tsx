@@ -125,10 +125,10 @@ function InvitePage() {
     return (
       <main className="page">
         <div className="wrap page-head">
-          <p className="label">{uiText("Арга хэмжээ")}</p>
+          <p className="label">{uiText("Эвент")}</p>
           <h1>{uiText("Урилга ")}<i className="serif">{uiText("олдсонгүй")}</i></h1>
-          <p className="lead">{uiText("Энэ арга хэмжээ цуцлагдсан эсвэл холбоос буруу байж магадгүй.")}</p>
-          <p className="ev-notfound"><Link className="btn btn-quiet" to="/events">{uiText("Бүх арга хэмжээг харах")}</Link></p>
+          <p className="lead">{uiText("Энэ эвент цуцлагдсан эсвэл холбоос буруу байж магадгүй.")}</p>
+          <p className="ev-notfound"><Link className="btn btn-quiet" to="/events">{uiText("Бүх эвентийг харах")}</Link></p>
         </div>
       </main>
     );
@@ -169,7 +169,7 @@ function Invite({ev}: {ev: EventDetail}) {
       const s = item.my?.status;
       if (s === "going") {
         burst(mainRef.current);
-        toast(uiText("Бүртгүүллээ. Гүйлтээр уулзъя!"));
+        toast(uiText("Бүртгүүллээ. Эвентээр уулзъя!"));
       } else if (s === "waitlist") {
         toast(item.my?.waitlistPosition
           ? uiText("Хүлээлгийн жагсаалтын {0} орлоо", nth(item.my.waitlistPosition))
@@ -177,7 +177,7 @@ function Invite({ev}: {ev: EventDetail}) {
       } else if (s === "maybe") {
         toast(uiText("Магадгүй гэж хариуллаа"));
       } else if (s === "declined") {
-        toast(uiText("Ойлголоо. Дараагийн гүйлтээр уулзъя"));
+        toast(uiText("Ойлголоо. Дараагийн эвентээр уулзъя"));
       }
       void refresh();
     },
@@ -208,13 +208,13 @@ function Invite({ev}: {ev: EventDetail}) {
     status === "going" ? uiText("Та бүртгүүлсэн")
     : status === "pending" ? uiText("Зөвшөөрөл хүлээж байна")
     : status === "waitlist" ? (my?.waitlistPosition ? uiText("Жагсаалтын {0}", nth(my.waitlistPosition)) : uiText("Жагсаалтад"))
-    : full ? o.waitlist?uiText("Хүлээлгийн жагсаалтад орох"):uiText("Суудал дүүрсэн.") : uiText("Гүйлтэд бүртгүүлэх");
+    : full ? o.waitlist?uiText("Хүлээлгийн жагсаалтад орох"):uiText("Суудал дүүрсэн.") : uiText("Эвентэд бүртгүүлэх");
   const mainSmall = status === "waitlist" ? uiText("Хүлээлгийн жагсаалт") : uiText("Ирнэ");
 
   return (
     <main className="page ev-experience">
       <div className="wrap">
-        <div className="ev-detail-nav"><Link className="label ev-back" to="/events" search={{view: past ? "past" : "upcoming"}}>{uiText("← Арга хэмжээ")}</Link>
+        <div className="ev-detail-nav"><Link className="label ev-back" to="/events" search={{view: past ? "past" : "upcoming"}}>{uiText("← Эвентүүд")}</Link>
           {o.visibility!=="unlisted"&&<Link className="ev-glass-button" to="/calendar" search={{year: parts(ev.startsAt).y, show: "7k"}} hash={`event-${ev.id}`}>{uiText("Календарьт харах ↗")}</Link>}</div>
         {staff && <div className="ev-host-tools"><span className="label">{uiText("Зохион байгуулагч · 7K")}</span><Link className="ev-glass-button" to="/admin" search={{tab: "events", edit: String(id)}}>{uiText("Урилга засах")}</Link><Link className="ev-glass-button" to="/admin" search={{tab: "roster", event: id}}>{uiText("Бүртгэл ба ирц")}</Link></div>}
       </div>
@@ -223,11 +223,11 @@ function Invite({ev}: {ev: EventDetail}) {
 
         <div className="ev-side">
           {ev.isDraft&&<section className="ev-block" role="status"><h2>{uiText("Ноорог")}</h2><p>{uiText("Урилга зөвхөн зохион байгуулагчид харагдана. Удирдлагаас нийтэлсний дараа бүртгэл нээгдэнэ.")}</p></section>}
-          {ev.cancelledAt?<section className="ev-block" role="status"><p className="label">{uiText("Цуцлагдсан")}</p><h2>{uiText("Энэ арга хэмжээ цуцлагдсан")}</h2><p className="muted">{uiText("Урилга болон дурсамж архивт хадгалагдана.")}</p></section>:past ? (
+          {ev.cancelledAt?<section className="ev-block" role="status"><p className="label">{uiText("Цуцлагдсан")}</p><h2>{uiText("Энэ эвент цуцлагдсан")}</h2><p className="muted">{uiText("Урилга болон дурсамж архивт хадгалагдана.")}</p></section>:past ? (
             <section className="ev-block ev-past">
               <p className="label">{uiText("Өнгөрсөн")}</p>
-              <h2>{uiText("Энэ гүйлт болж ")}<i className="serif">{uiText("өнгөрсөн")}</i></h2>
-              <p className="muted">{fullDay(ev.startsAt)}, {time(ev.startsAt)}{uiText(". Энэ арга хэмжээний бүртгэл хаагдсан.")}</p><Link className="ev-glass-button" to="/events" search={{view: "upcoming"}}>{uiText("Дараагийн гүйлтүүд →")}</Link>
+              <h2>{uiText("Энэ эвент болж ")}<i className="serif">{uiText("өнгөрсөн")}</i></h2>
+              <p className="muted">{fullDay(ev.startsAt)}, {time(ev.startsAt)}{uiText(". Энэ эвентийн бүртгэл хаагдсан.")}</p><Link className="ev-glass-button" to="/events" search={{view: "upcoming"}}>{uiText("Дараагийн эвентүүд →")}</Link>
               {my?.checkedIn && <Stamp eventId={id} who={user?.clubId ?? ""} />}
             </section>
           ) : (
@@ -257,9 +257,9 @@ function Invite({ev}: {ev: EventDetail}) {
                 </div>
                 {!user && <p className="muted ev-note">{uiText("Хариулахын тулд нэвтэрнэ. 7K ID тань ирцийг тань бүртгэнэ.")}</p>}
                 {ev.feeMnt > 0 && (
-                  <p className="ev-note">{uiText("Хураамж ")}<b className="price">{mnt(ev.feeMnt)}</b> {uiText(" — гүйлтийн өдөр газар дээр нь бэлнээр эсвэл картаар төлнө. Онлайнаар төлөх шаардлагагүй.")}</p>
+                  <p className="ev-note">{uiText("Хураамж ")}<b className="price">{mnt(ev.feeMnt)}</b> {uiText(" — эвентийн өдөр газар дээр нь бэлнээр эсвэл картаар төлнө. Онлайнаар төлөх шаардлагагүй.")}</p>
                 )}
-              </section> : <section className="ev-block ev-closed" role="status"><p className="label">{uiText("RSVP хаагдсан")}</p><h2>{uiText("Бүртгэлийн хугацаа ")}<i className="serif">{uiText("дууссан.")}</i></h2><p className="muted">{fullDay(ev.rsvpClosesAt)}, {time(ev.rsvpClosesAt)}{uiText("-д бүртгэл хаагдсан. Арга хэмжээ ")}{fullDay(ev.startsAt)}, {time(ev.startsAt)}{uiText("-д болно.")}</p></section>}
+              </section> : <section className="ev-block ev-closed" role="status"><p className="label">{uiText("RSVP хаагдсан")}</p><h2>{uiText("Бүртгэлийн хугацаа ")}<i className="serif">{uiText("дууссан.")}</i></h2><p className="muted">{fullDay(ev.rsvpClosesAt)}, {time(ev.rsvpClosesAt)}{uiText("-д бүртгэл хаагдсан. Эвент ")}{fullDay(ev.startsAt)}, {time(ev.startsAt)}{uiText("-д болно.")}</p></section>}
 
               {status === "going" && user && (
                 <Ticket ev={ev} name={user.name} clubId={user.clubId} busy={busy}
@@ -286,7 +286,7 @@ function Invite({ev}: {ev: EventDetail}) {
           )}
 
           {status==="pending"&&!ev.cancelledAt&&<section className="ev-block" role="status"><h2>{uiText("Зөвшөөрөл хүлээж байна")}</h2><p className="muted">{uiText("Зохион байгуулагч хүсэлтийг хянана.")}</p>{!past&&<button className="btn btn-quiet" disabled={busy} onClick={()=>setAsking({to:"cancel"})}>{uiText("Бүртгэл цуцлах")}</button>}</section>}
-          {my?.status&&<section className="ev-block"><p>{my.details?.distance} {my.details?.pace} {my.details?.plusOnes?uiText("Нэмэлт хүн: {0}",my.details.plusOnes):""}</p><EventNotificationPreference event={ev}/><Link className="link" to="/events">{uiText("Арга хэмжээний мэдэгдэл")}</Link></section>}
+          {my?.status&&<section className="ev-block"><p>{my.details?.distance} {my.details?.pace} {my.details?.plusOnes?uiText("Нэмэлт хүн: {0}",my.details.plusOnes):""}</p><EventNotificationPreference event={ev}/><Link className="link" to="/events">{uiText("Эвентийн мэдэгдэл")}</Link></section>}
           {ev.checkinOpen && status==="going" && !my?.checkedIn && <CheckIn ev={ev} />}
           <Guests ev={ev} past={past} />
           <div className="ev-actions">
@@ -299,7 +299,7 @@ function Invite({ev}: {ev: EventDetail}) {
         </div>
       </div>
 
-      {formOpen&&<EventRsvpForm event={ev} onClose={()=>setFormOpen(false)} onSaved={item=>{merge(item);setFormOpen(false);toast(item.my?.status==="pending"?uiText("Зөвшөөрөл хүлээж байна"):item.my?.status==="waitlist"?uiText("Хүлээлгийн жагсаалтад орлоо"):uiText("Бүртгүүллээ. Гүйлтээр уулзъя!"));void refresh();}}/>}
+      {formOpen&&<EventRsvpForm event={ev} onClose={()=>setFormOpen(false)} onSaved={item=>{merge(item);setFormOpen(false);toast(item.my?.status==="pending"?uiText("Зөвшөөрөл хүлээж байна"):item.my?.status==="waitlist"?uiText("Хүлээлгийн жагсаалтад орлоо"):uiText("Бүртгүүллээ. Эвентээр уулзъя!"));void refresh();}}/>}
       {asking && (
         <Confirm
           title={asking.to === "cancel" ? uiText("Бүртгэлээ цуцлах уу?") : uiText("Суудлаасаа татгалзах уу?")}
@@ -352,7 +352,7 @@ function Poster({ev}: {ev: EventDetail}) {
       {ev.endsAt&&<p className="muted">{uiText("Дуусах цаг")}: {fullDay(ev.endsAt)} · {time(ev.endsAt)}</p>}<p className="muted">{uiText("Улаанбаатарын цаг · UTC+8")}</p>
       {ev.description && <p className="ev-poster-text">{ev.description}</p>}
       {ev.experience?.routeUrl&&<p><a className="btn btn-quiet" href={ev.experience.routeUrl} target="_blank" rel="noopener">{uiText("Маршрут нээх")} ↗</a></p>}
-      {(["host","agenda","instructions","faq","sponsors","recap"] as const).map(key=>ev.experience?.[key]?<section className="event-info-section" key={key}><h2>{{host:uiText("Зохион байгуулагч"),agenda:uiText("Хөтөлбөр"),instructions:uiText("Бэлтгэл ба аюулгүй байдлын заавар"),faq:uiText("Түгээмэл асуулт"),sponsors:uiText("Түнш, ивээн тэтгэгч"),recap:uiText("Арга хэмжээний тэмдэглэл")}[key]}</h2><p>{ev.experience[key]}</p></section>:null)}
+      {(["host","agenda","instructions","faq","sponsors","recap"] as const).map(key=>ev.experience?.[key]?<section className="event-info-section" key={key}><h2>{{host:uiText("Зохион байгуулагч"),agenda:uiText("Хөтөлбөр"),instructions:uiText("Бэлтгэл ба аюулгүй байдлын заавар"),faq:uiText("Түгээмэл асуулт"),sponsors:uiText("Түнш, ивээн тэтгэгч"),recap:uiText("Эвентийн тэмдэглэл")}[key]}</h2><p>{ev.experience[key]}</p></section>:null)}
     </article>
   );
 }
@@ -455,7 +455,7 @@ function CheckIn({ev}: {ev: EventDetail}) {
     <section className="ev-block ev-checkin" aria-labelledby="ev-checkin-h">
       <p className="label">{uiText("Газар дээр нь")}</p>
       <h2 id="ev-checkin-h">{uiText("Ирцээ ")}<i className="serif">{uiText("бүртгүүлэх")}</i></h2>
-      <p className="muted">{uiText("Барианы ширээний зохион байгуулагч 4 оронтой код хэлнэ. Кодоо оруулаад ирцээ бүртгүүлээрэй — ирсэн гүйлт тань профайлд үлдэнэ.")}</p>
+      <p className="muted">{uiText("Зохион байгуулагч 4 оронтой код хэлнэ. Кодоо оруулаад ирцээ бүртгүүлээрэй — оролцсон эвент тань профайлд үлдэнэ.")}</p>
       <form className="ev-code-form" onSubmit={submit}>
         <div className="ev-code" role="group" aria-label={uiText("Ирцийн код")}>
           {digits.map((d, i) => (

@@ -21,7 +21,7 @@ function Home() {
     <main className="home-hub">
       <h1>{uiText("Өөрийн ")}<i>{uiText("замыг сонго.")}</i></h1>
       <nav className="home-grid" aria-label={uiText("Клубын хэсгүүд")} data-admin={staff||undefined}>
-        <ServiceCard title={uiText("Арга хэмжээ")} to="/events" variant="red" graphic={<ServiceGraphic kind="events" />} />
+        <ServiceCard title={uiText("Эвентүүд")} to="/events" variant="red" graphic={<ServiceGraphic kind="events" />} />
         <ServiceCard title={uiText("Календарь")} to="/calendar" variant="blue" graphic={<ServiceGraphic kind="calendar" />} />
         <ServiceCard title={uiText("Хамт олон")} to="/community" variant="paper" graphic={<ServiceGraphic kind="community" />} />
         <ServiceCard title={uiText("Дэлгүүр")} href={SHOP_URL} variant="gray" graphic={<ServiceGraphic kind="shop" />} />

@@ -10,7 +10,7 @@ import {SHOP_URL} from "../lib/links";
 
 const SECTIONS = [
   {to: "/", get label(){return uiText("Нүүр");}, get note(){return uiText("Эндээс эхэлнэ");}},
-  {to: "/events", get label(){return uiText("Арга хэмжээ");}, get note(){return uiText("Дараагийн гараа");}},
+  {to: "/events", get label(){return uiText("Эвентүүд");}, get note(){return uiText("Дараагийн гараа");}},
   {to: "/calendar", get label(){return uiText("Календарь");}, get note(){return uiText("Урагшаа төлөвлө");}},
   {to: "/community", get label(){return uiText("Хамт олон");}, get note(){return uiText("Хамтдаа илүү хол");}},
   {to: "/shop", get label(){return uiText("Дэлгүүр");}, get note(){return uiText("Замд өмсөх хувцас");}},
@@ -38,7 +38,7 @@ function SectionLink({section, children, onClick, className}: {
 }
 
 const PRIMARY_TABS: SoftTab[] = [
-  {id:"/events",to:"/events",get label(){return uiText("Арга хэмжээ");},icon:"sun"},
+  {id:"/events",to:"/events",get label(){return uiText("Эвентүүд");},icon:"sun"},
   {id:"/calendar",to:"/calendar",get label(){return uiText("Хуанли");},icon:"calendar"},
   {id:"/community",to:"/community",get label(){return uiText("Клуб");},icon:"rings"},
   {id:"/shop",href:SHOP_URL,get label(){return uiText("Дэлгүүр");},icon:"shop"},

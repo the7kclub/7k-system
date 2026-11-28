@@ -190,7 +190,7 @@ function CalendarPage() {
               <p className="cal-empty-do">
                 {q.trim() ? <button type="button" className="link" onClick={() => changeQuery("")}>{uiText("Хайлтыг цэвэрлэх")}</button> : show === "7k"
                   ? <Link className="link" to="/calendar" search={{year, show: "all"}}>{uiText("Бүх уралдааныг харах")}</Link>
-                  : <Link className="link" to="/events" search={{view: "upcoming"}}>{uiText("Ойрын гүйлтүүдийг харах")}</Link>}
+                  : <Link className="link" to="/events" search={{view: "upcoming"}}>{uiText("Ойрын эвентүүдийг харах")}</Link>}
               </p>
             </div>
           ) : (
@@ -320,7 +320,7 @@ function RunRow({event,actions}: {event: EventItem;actions?:ReactNode}) {
       <div className="cal-go">
         {actions}
         <Link className="link" to="/events/$eventId" params={{eventId: String(event.id)}}>
-          {Date.parse(event.startsAt) <= Date.now() ? uiText("Өнгөрсөн арга хэмжээ") : Date.parse(event.rsvpClosesAt) <= Date.now() ? uiText("RSVP хаагдсан · Үзэх") : uiText("RSVP · Урилга нээх")}
+          {Date.parse(event.startsAt) <= Date.now() ? uiText("Өнгөрсөн эвент") : Date.parse(event.rsvpClosesAt) <= Date.now() ? uiText("RSVP хаагдсан · Үзэх") : uiText("RSVP · Урилга нээх")}
         </Link>
       </div>
     </li>

@@ -19,7 +19,7 @@ export function EventDiscussion({event:ev,before}:{event:EventDetail;before?:num
  {(ev.announcements?.length??0)>0&&<section className="ev-block"><h2>{t('Зарлал')}</h2><ul className="ev-msgs">{ev.announcements!.map(render)}</ul></section>}
  {(ev.experience?.feed||staff)&&<section className="ev-block"><h2>{t('Хэлэлцүүлэг')}</h2>
  {ev.canPost&&<form className="event-form-stack" onSubmit={e=>{e.preventDefault();if(body.trim()&&!post.isPending)post.mutate();}}><textarea className="input" aria-label={t('Мессеж')} placeholder={t('Гүйгчдэд хэлэх үг…')} maxLength={announcement?3000:1000} value={body} onChange={e=>setBody(e.target.value)} disabled={post.isPending}/>{staff&&<label className="event-check"><input type="checkbox" checked={announcement} onChange={e=>setAnnouncement(e.target.checked)}/>{t('Зарлал болгон нийтлэх')}</label>}<button className="btn" disabled={post.isPending||!body.trim()}>{post.isPending?t('Хадгалж байна…'):t('Нийтлэх')}</button></form>}
- {!ev.canPost&&<p className="muted">{t('Мессеж бичихийн тулд арга хэмжээнд бүртгүүлнэ үү.')}</p>}
+ {!ev.canPost&&<p className="muted">{t('Мессеж бичихийн тулд эвентэд бүртгүүлнэ үү.')}</p>}
  {ev.comments.length?<ul className="ev-msgs">{ev.comments.map(render)}</ul>:<p className="empty">{t('Одоогоор мессеж алга. Хамт гүйх хүмүүстээ мэндээ үлдээгээрэй.')}</p>}
  <div className="ev-actions">{before&&<Link className="link" to="/events/$eventId" params={{eventId:String(ev.id)}} search={{}} resetScroll={false}>{t('Сүүлийн мессежүүд')}</Link>}{ev.hasMoreComments&&<Link className="link" to="/events/$eventId" params={{eventId:String(ev.id)}} search={{before:ev.comments.at(-1)?.id}} resetScroll={false}>{t('Өмнөх мессежүүд')}</Link>}</div>
  </section>}

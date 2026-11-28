@@ -146,7 +146,7 @@ const EventInputSchema = z.object({
   sticker     : z.string().trim().max(16),
   published   : z.boolean(),
 }).refine(d=>!d.endsAt||Date.parse(d.endsAt)>Date.parse(d.startsAt),{path:["endsAt"],message:"Дуусах цаг эхлэх цагаас хойш байна."}).refine(d => !d.rsvpClosesAt || Date.parse(d.rsvpClosesAt) <= Date.parse(d.startsAt), {
-  path: ["rsvpClosesAt"], message: "Бүртгэл хаах цаг нь арга хэмжээ эхлэхээс хойш байж болохгүй.",
+  path: ["rsvpClosesAt"], message: "Бүртгэл хаах цаг нь эвент эхлэхээс хойш байж болохгүй.",
 });
 
 export const adminEvents = createServerFn({method: "GET"})
@@ -206,7 +206,7 @@ export const deleteEvent = createServerFn({method: "POST"})
     await staff();
     const k = await knexOf();
     const e=await k("events").where({id:data.id}).first();
-    if(e?.published)throw new Error("Нийтэлсэн арга хэмжээг цуцална уу. Архив хадгалагдана.");
+    if(e?.published)throw new Error("Нийтэлсэн эвентийг цуцална уу. Архив хадгалагдана.");
     await k("events").where({id: data.id,published:false}).delete();
     return Ok;
   });
@@ -270,7 +270,7 @@ export const setAttendance = createServerFn({method: "POST"})
     const me = await staff();
     const k  = await knexOf();
     await k.transaction(async trx=>{
-      const e=await trx("events").where({id:data.eventId}).forUpdate().first();if(!e||!e.published||e.cancelled_at)throw new Error("Арга хэмжээ олдсонгүй");
+      const e=await trx("events").where({id:data.eventId}).forUpdate().first();if(!e||!e.published||e.cancelled_at)throw new Error("Эвент олдсонгүй");
       if(data.present){const [created]=await trx("attendance").insert({event_id:data.eventId,user_id:data.userId,checked_at:trx.fn.now(),by_user_id:me.id}).onConflict(["event_id","user_id"]).ignore().returning("id");if(!created)return;}
       else{const n=await trx("attendance").where({event_id:data.eventId,user_id:data.userId}).delete();if(!n)return;}
       await trx("event_audit").insert({event_id:data.eventId,actor_id:me.id,subject_id:data.userId,action:data.present?"check_in":"check_out"});

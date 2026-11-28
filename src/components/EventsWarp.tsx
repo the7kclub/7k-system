@@ -48,33 +48,33 @@ export function EventsWarp({events: allEvents, pending, failed}: {events: EventI
         <div><p className="label">{uiText("Дараагийн гараа · 7K")}</p><h2 id="home-warp-title">{uiText("Өөрийн ")}<i>{uiText("хэмнэлээр.")}</i></h2></div>
         <p>{uiText("Зам бүр өөр.")}<br /> {uiText(" Хамт гүйх хүмүүс энд бий.")}</p>
       </div>
-      {pending ? <p className="wrap home-warp-empty" role="status">{uiText("Гүйлтүүдийг ачааллаж байна…")}</p>
-        : failed ? <div className="wrap home-warp-empty"><p>{uiText("Гүйлтүүдийг ачаалж чадсангүй.")}</p><Link to="/events" className="link">{uiText("Арга хэмжээг нээх ↗")}</Link></div>
-        : !selected ? <div className="wrap home-warp-empty"><p>{uiText("Дараагийн гүйлт удахгүй зарлагдана.")}</p><Link to="/calendar" className="link">{uiText("Календарь нээх ↗")}</Link></div>
+      {pending ? <p className="wrap home-warp-empty" role="status">{uiText("Эвентүүдийг ачаалж байна…")}</p>
+        : failed ? <div className="wrap home-warp-empty"><p>{uiText("Эвентүүдийг ачаалж чадсангүй.")}</p><Link to="/events" className="link">{uiText("Эвентийг нээх ↗")}</Link></div>
+        : !selected ? <div className="wrap home-warp-empty"><p>{uiText("Дараагийн эвент удахгүй зарлагдана.")}</p><Link to="/calendar" className="link">{uiText("Календарь нээх ↗")}</Link></div>
         : <>
           <div className="home-warp-ring">
             <WarpCarousel cards={cards} index={index} onIndexChange={select}
               autoplay={playing&&(explicitPlay||(!hovered&&!focused))&&!reduced&&events.length>1} interval={6} />
           </div>
           <div className="wrap">
-            <div className="home-warp-controls" role="group" aria-label={uiText("Гүйлтийн карт шилжүүлэх")}>
+            <div className="home-warp-controls" role="group" aria-label={uiText("Эвентийн карт шилжүүлэх")}>
               <span className="home-warp-hint">{uiText("Хажуу тийш чирж үзээрэй")}</span>
               <div className="home-warp-paging">
                 <button type="button" onClick={()=>select(index-1)} disabled={events.length<2}>{uiText("← Өмнөх")}</button>
-                <span aria-label={uiText("{0} гүйлтийн {1} дахь карт", events.length, index+1)}>{String(index+1).padStart(2,"0")} / {String(events.length).padStart(2,"0")}</span>
+                <span aria-label={uiText("{0} эвентийн {1} дахь карт", events.length, index+1)}>{String(index+1).padStart(2,"0")} / {String(events.length).padStart(2,"0")}</span>
                 <button type="button" onClick={()=>select(index+1)} disabled={events.length<2}>{uiText("Дараах →")}</button>
               </div>
               {!reduced&&events.length>1&&<button className="home-warp-play" type="button" onClick={()=>{setExplicitPlay(!playing);setPlaying(!playing);}} aria-pressed={playing}>
                 {playing?uiText("Ⅱ Зогсоох"):uiText("▷ Эргүүлэх")}
               </button>}
             </div>
-            <article className="home-warp-selected" aria-label={uiText("Сонгосон гүйлт")}>
+            <article className="home-warp-selected" aria-label={uiText("Сонгосон эвент")}>
               <div><p className="label">{KIND[selected.kind]} {selected.isDemo&&<DemoChip />}</p><h3>{selected.title}</h3><p>{fullDay(selected.startsAt)} · {time(selected.startsAt)}<br />{selected.place} · {fee(selected.feeMnt)}</p></div>
               <Link className="link home-warp-invite" to="/events/$eventId" params={{eventId:String(selected.id)}}>{uiText("Урилга нээх ↗")}</Link>
             </article>
           </div>
         </>}
-      <div className="wrap home-warp-calendar"><Link to="/events" className="link">{uiText("Бүх арга хэмжээ ↗")}</Link><Link to="/calendar" className="link">{uiText("Жилийн календарь ↗")}</Link></div>
+      <div className="wrap home-warp-calendar"><Link to="/events" className="link">{uiText("Бүх эвент ↗")}</Link><Link to="/calendar" className="link">{uiText("Жилийн календарь ↗")}</Link></div>
     </section>
   );
 }

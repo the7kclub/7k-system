@@ -10,7 +10,7 @@ import {notify} from './event-notifications';
 export async function respond(k:Knex,userId:number,eventId:number,answer:'going'|'maybe'|'declined',details?:RsvpDetails){
  return k.transaction(async trx=>{
   const e=await trx<EventRow>('events').where({id:eventId}).forUpdate().first();
-  if(!e||!e.published)throw new Error('Арга хэмжээ олдсонгүй');
+  if(!e||!e.published)throw new Error('Эвент олдсонгүй');
   if(e.cancelled_at||eventPhase(e.starts_at,e.rsvp_closes_at)!=='open')throw new Error('Энэ гүйлтийн бүртгэл хаагдсан');
   const o=experienceOf(e.experience),had=await trx('rsvps').where({event_id:eventId,user_id:userId}).first();
   if(answer==='maybe'&&!o.allowMaybe)throw new Error('Энэ хариултыг зөвшөөрөхгүй.');
@@ -41,8 +41,8 @@ export async function respond(k:Knex,userId:number,eventId:number,answer:'going'
  });
 }
 export async function withdraw(k:Knex,userId:number,eventId:number){return k.transaction(async trx=>{
- const e=await trx<EventRow>('events').where({id:eventId}).forUpdate().first();if(!e||!e.published)throw new Error('Арга хэмжээ олдсонгүй');
- if(new Date(e.starts_at).getTime()<=Date.now())throw new Error('Өнгөрсөн арга хэмжээний бүртгэлийг өөрчлөх боломжгүй.');
+ const e=await trx<EventRow>('events').where({id:eventId}).forUpdate().first();if(!e||!e.published)throw new Error('Эвент олдсонгүй');
+ if(new Date(e.starts_at).getTime()<=Date.now())throw new Error('Өнгөрсөн эвентийн бүртгэлийг өөрчлөх боломжгүй.');
  const [gone]=await trx('rsvps').where({event_id:eventId,user_id:userId}).delete().returning('status');
  if(gone?.status==='going')await club.promoteWaitlist(trx,e);return club.eventItem(trx,eventId,userId);
 });}

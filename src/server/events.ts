@@ -117,8 +117,8 @@ export const checkIn = createServerFn({method: "POST"})
     const club = await import("./club");
     return db().transaction(async trx=>{
       const event=await trx<EventRow>("events").where({id:data.eventId}).forUpdate().first();
-      if(!event||!event.published||event.cancelled_at)throw new Error("Арга хэмжээ олдсонгүй");
-      if(!club.checkinOpen(event.starts_at))throw new Error("Ирц гүйлт эхлэхээс 1 цагийн өмнөөс 4 цагийн дараа хүртэл бүртгэгдэнэ");
+      if(!event||!event.published||event.cancelled_at)throw new Error("Эвент олдсонгүй");
+      if(!club.checkinOpen(event.starts_at))throw new Error("Ирц эвент эхлэхээс 1 цагийн өмнөөс 4 цагийн дараа хүртэл бүртгэгдэнэ");
       await trx.raw("select pg_advisory_xact_lock(?, ?)",[713,user.id]);
       const recent=Number((await trx("event_audit").where({actor_id:user.id,action:"checkin_attempt"}).where("created_at",">",new Date(Date.now()-60000)).count("* as n").first())?.n??0);
       if(recent>=5)return {error:"Түр хүлээгээд дахин оролдоно уу."} as const;

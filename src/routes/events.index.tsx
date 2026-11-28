@@ -37,22 +37,22 @@ function EventsPage() {
   return <main className="page ev-list ev-experience">
     <div className="wrap">
       <header className="page-head ev-list-head">
-        <div className="ev-eyebrow"><p className="label">{uiText("7K · Арга хэмжээ")}</p><Link className="ev-glass-button" to="/calendar" search={{show: "7k"}}>{uiText("Календарь ↗")}</Link></div>
+        <div className="ev-eyebrow"><p className="label">{uiText("7K · Эвентүүд")}</p><Link className="ev-glass-button" to="/calendar" search={{show: "7k"}}>{uiText("Календарь ↗")}</Link></div>
         <h1>{uiText("Хамтдаа ")}<i className="serif">{uiText("нэг замд.")}</i></h1>
-        <p className="lead">{uiText("Өнгөрсөн мөчүүдээ үз. Дараагийн гүйлтэд нэгд.")}</p>
-        {staff && <div className="ev-host-tools" aria-label={uiText("Зохион байгуулагчийн үйлдлүүд")}><span className="label">{uiText("Зохион байгуулагч · 7K")}</span><Link className="ev-glass-button" to="/admin" search={{tab: "events", edit: "new"}}>{uiText("Арга хэмжээ нэмэх")}</Link><Link className="ev-glass-button" to="/admin" search={{tab: "events"}}>{uiText("Удирдах")}</Link></div>}
+        <p className="lead">{uiText("Өнгөрсөн мөчүүдээ үз. Дараагийн эвентэд нэгд.")}</p>
+        {staff && <div className="ev-host-tools" aria-label={uiText("Зохион байгуулагчийн үйлдлүүд")}><span className="label">{uiText("Зохион байгуулагч · 7K")}</span><Link className="ev-glass-button" to="/admin" search={{tab: "events", edit: "new"}}>{uiText("Эвент нэмэх")}</Link><Link className="ev-glass-button" to="/admin" search={{tab: "events"}}>{uiText("Удирдах")}</Link></div>}
         <div className="ev-list-tools">
-          <AnimatedSegments className="ev-view-switch" label={uiText("Арга хэмжээний хугацаа")}>
+          <AnimatedSegments className="ev-view-switch" label={uiText("Эвентийн хугацаа")}>
             <Link to="/events" search={{view:"past",kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true, explicitUndefined:true}} resetScroll={false} aria-current={view === "past" ? "page" : undefined}>{uiText("Өнгөрсөн ")}<span>{all.filter(e => !future(e)).length}</span></Link>
             <Link to="/events" search={{view: "upcoming", kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true, explicitUndefined:true}} resetScroll={false} aria-current={view === "upcoming" ? "page" : undefined}>{uiText("Удахгүй ")}<span>{all.filter(future).length}</span></Link>
           </AnimatedSegments>
-          <Select label={uiText("Арга хэмжээний төрөл")} value={kind} options={KINDS.map(k => ({value: k, label: KIND_LABEL[k]}))} onChange={k => void navigate({search: prev => ({...prev, kind: k === "all" ? undefined : k}), resetScroll: false})} />
+          <Select label={uiText("Эвентийн төрөл")} value={kind} options={KINDS.map(k => ({value: k, label: KIND_LABEL[k]}))} onChange={k => void navigate({search: prev => ({...prev, kind: k === "all" ? undefined : k}), resetScroll: false})} />
         </div>
       </header>
       <EventInbox/>
-      {q.isPending ? <p className="skeleton" role="status">{uiText("Арга хэмжээг ачаалж байна…")}</p>
-        : q.isError ? <div className="empty"><p>{uiText("Арга хэмжээг ачаалж чадсангүй.")}</p><button className="ev-glass-button" type="button" onClick={() => void q.refetch()}>{uiText("Дахин ачаалах")}</button></div>
-        : !shown.length ? <div className="empty"><p>{view === "past" ? uiText("Өнгөрсөн арга хэмжээ одоогоор алга.") : uiText("Удахгүй болох арга хэмжээ одоогоор алга.")}</p><Link className="ev-glass-button" to="/events" search={{view: view === "past" ? "upcoming" : "past"}}> {view === "past" ? uiText("Удахгүй болохыг үзэх") : uiText("Өнгөрснийг үзэх")} →</Link></div>
+      {q.isPending ? <p className="skeleton" role="status">{uiText("Эвентүүдийг ачаалж байна…")}</p>
+        : q.isError ? <div className="empty"><p>{uiText("Эвентүүдийг ачаалж чадсангүй.")}</p><button className="ev-glass-button" type="button" onClick={() => void q.refetch()}>{uiText("Дахин ачаалах")}</button></div>
+        : !shown.length ? <div className="empty"><p>{view === "past" ? uiText("Өнгөрсөн эвент одоогоор алга.") : uiText("Удахгүй болох эвент одоогоор алга.")}</p><Link className="ev-glass-button" to="/events" search={{view: view === "past" ? "upcoming" : "past"}}> {view === "past" ? uiText("Удахгүй болохыг үзэх") : uiText("Өнгөрснийг үзэх")} →</Link></div>
         : <ul className="ev-archive-cards">{shown.map(e => <li key={e.id}><EventCard e={e} now={now} /></li>)}</ul>}
     </div>
   </main>;

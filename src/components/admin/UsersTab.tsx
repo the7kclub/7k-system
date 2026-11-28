@@ -90,7 +90,7 @@ export default function UsersTab({search, go, isAdmin, meId}: TabProps) {
         <Confirm title={uiText("Эрхийг өөрчлөх үү?")}
           body={<>{pending.user.name} ({pending.user.clubId}): {ROLE[pending.user.role]} → <b>{ROLE[pending.role]}</b>.
             {pending.role === "admin" ? uiText(" Админ бүх хэсгийг, захиалга, гүйгчдийн эрхийг удирдана.")
-              : pending.role === "organizer" ? uiText(" Зохион байгуулагч арга хэмжээ, ирцийг удирдана.") : uiText(" Удирдлагын хэсэгт орохгүй болно.")}</>}
+              : pending.role === "organizer" ? uiText(" Зохион байгуулагч эвент, ирцийг удирдана.") : uiText(" Удирдлагын хэсэгт орохгүй болно.")}</>}
           yes={change.isPending ? uiText("Хадгалж байна…") : uiText("Эрхийг өөрчлөх")}
           onYes={() => !change.isPending && change.mutate({userId: pending.user.id, role: pending.role})}
           onNo={() => setPending(null)} />
