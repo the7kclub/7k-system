@@ -54,6 +54,7 @@ const Ok = {ok: true} as const;
 
 // ── events ────────────────────────────────────────────────────────────
 interface EventRow {
+  revision?:number; ends_at?:Date|string|null; cancelled_at?:Date|string|null; experience?:import("../lib/event-options").EventExperience;
   id           : number;
   title        : string;
   kind         : string;
@@ -79,8 +80,7 @@ async function withCounts(k: Knex, rows: EventRow[]): Promise<AdminEvent[]> {
   const ids = rows.map((r) => r.id);
   const [rsvps, checked] = await Promise.all([
     k("rsvps").whereIn("event_id", ids).groupBy("event_id", "status")
-      .select("event_id", "status").count<{event_id: number; status: string;
-        n: string}[]>("* as n"),
+      .select("event_id", "status").select(k.raw("sum(1+plus_ones) as n")),
     k("attendance").whereIn("event_id", ids).groupBy("event_id")
       .select("event_id").count<{event_id: number; n: string}[]>("* as n"),
   ]);
@@ -88,9 +88,11 @@ async function withCounts(k: Knex, rows: EventRow[]): Promise<AdminEvent[]> {
   for (const r of rsvps) rsvpN.set(`${r.event_id}:${r.status}`, Number(r.n));
   const checkedN = new Map(checked.map((c) => [c.event_id, Number(c.n)]));
 
+  const awaitedOptions=(await import("../lib/event-options")).experienceOf;
   return rows.map((r): AdminEvent => {
     const going = rsvpN.get(`${r.id}:going`) ?? 0;
     return {
+      revision:r.revision??0,endsAt:r.ends_at?iso(r.ends_at):null,cancelledAt:r.cancelled_at?iso(r.cancelled_at):null,experience:(awaitedOptions(r.experience)),countsVisible:true,
       id            : r.id,
       title         : r.title,
       kind          : r.kind as AdminEvent["kind"],
@@ -121,6 +123,13 @@ async function withCounts(k: Knex, rows: EventRow[]): Promise<AdminEvent[]> {
 }
 
 const EventInputSchema = z.object({
+  endsAt:z.iso.datetime({offset:true}).nullable().optional(),
+  experience:z.object({
+    visibility:z.enum(["public","unlisted","members"]),guestList:z.enum(["members","attendees","hidden"]),showCounts:z.boolean(),showSelections:z.boolean(),
+    distances:z.array(z.string().trim().min(1).max(100)).max(20),paces:z.array(z.string().trim().min(1).max(100)).max(20),questions:z.array(z.string().trim().min(1).max(200)).max(10),
+    maxPlusOnes:z.number().int().min(0).max(5),approval:z.boolean(),waitlist:z.boolean(),allowMaybe:z.boolean(),feed:z.boolean(),photos:z.enum(["members","attendees","hidden"]),photosBefore:z.boolean(),reminders:z.array(z.number().int().min(1).max(168)).max(5),
+    host:z.string().max(500),routeUrl:z.string().max(2000),agenda:z.string().max(5000),instructions:z.string().max(5000),faq:z.string().max(5000),sponsors:z.string().max(3000),recap:z.string().max(5000),
+  }).optional(),
   id          : Id.optional(),
   title       : z.string().trim().min(1, "Гарчгаа бичнэ үү").max(200),
   kind        : z.enum(["weekly", "race", "social"]),
@@ -136,7 +145,7 @@ const EventInputSchema = z.object({
   coverUrl    : z.string().trim().max(2000).nullable(),
   sticker     : z.string().trim().max(16),
   published   : z.boolean(),
-}).refine(d => !d.rsvpClosesAt || Date.parse(d.rsvpClosesAt) <= Date.parse(d.startsAt), {
+}).refine(d=>!d.endsAt||Date.parse(d.endsAt)>Date.parse(d.startsAt),{path:["endsAt"],message:"Дуусах цаг эхлэх цагаас хойш байна."}).refine(d => !d.rsvpClosesAt || Date.parse(d.rsvpClosesAt) <= Date.parse(d.startsAt), {
   path: ["rsvpClosesAt"], message: "Бүртгэл хаах цаг нь арга хэмжээ эхлэхээс хойш байж болохгүй.",
 });
 
@@ -152,9 +161,15 @@ export const adminEvents = createServerFn({method: "GET"})
 export const saveEvent = createServerFn({method: "POST"})
   .inputValidator(EventInputSchema)
   .handler(async ({data}): Promise<{id: number}> => {
-    await staff();
+    const actor=await staff();
     const k   = await knexOf();
+    if(data.experience?.routeUrl)(await import("../lib/member-input")).safeImageUrl(data.experience.routeUrl);
+    if(data.coverUrl?.startsWith("//"))throw new Error("Зургийн эрх хүрэхгүй.");
+    if(data.coverUrl?.startsWith("/media/")){const id=data.coverUrl.slice(7);if(!/^[a-f0-9-]{36}$/i.test(id))throw new Error("Зургийн эрх хүрэхгүй.");const m=await k("club_media").where({id,purpose:"event"}).first();const old=data.id?await k("events").where({id:data.id}).first():null;if(!m||(m.user_id!==actor.id&&old?.cover_url!==data.coverUrl))throw new Error("Зургийн эрх хүрэхгүй.");}
+    if(data.coverUrl&&!data.coverUrl.startsWith("/"))(await import("../lib/member-input")).safeImageUrl(data.coverUrl);
     const row = {
+      ends_at:data.endsAt?new Date(data.endsAt):null,
+      experience:JSON.stringify(data.experience??(await import("../lib/event-options")).defaultExperience),
       title       : data.title,
       kind        : data.kind,
       theme       : data.theme,
@@ -170,16 +185,19 @@ export const saveEvent = createServerFn({method: "POST"})
       sticker     : data.sticker,
       published   : data.published,
     };
-    if (data.id) {
-      const n = await k("events").where({id: data.id}).update(row);
-      if (!n) throw new Error("Ийм гүйлт олдсонгүй.");
-      return {id: data.id};
-    }
-    const checkin_code = String(Math.floor(Math.random() * 10_000))
-      .padStart(4, "0");
-    const [{id}] = await k("events").insert({...row, checkin_code})
-      .returning("id");
-    return {id};
+    return k.transaction(async trx=>{
+      if(data.id){
+        const previous=await trx("events").where({id:data.id}).forUpdate().first();if(!previous)throw new Error("Ийм гүйлт олдсонгүй.");
+        const used=Number((await trx("rsvps").where({event_id:data.id,status:"going"}).select(trx.raw("coalesce(sum(1+plus_ones),0) as n")).first())?.n??0);
+        if(data.capacity!=null&&data.capacity<used)throw new Error("Хүний хязгаар бүртгүүлсэн хүний тооноос бага байна.");
+        await trx("events").where({id:data.id}).update({...row,revision:previous.revision+1});
+        if(previous.published&&data.published&&(iso(previous.starts_at)!==iso(row.starts_at)||previous.place!==row.place||previous.experience?.routeUrl!==data.experience?.routeUrl))await(await import("./event-notifications")).broadcast(trx,data.id,"changed",`changed:${data.id}:${previous.revision+1}`);
+        await(await import("./club")).promoteWaitlist(trx,{...previous,...row,experience:data.experience});
+        await trx("event_audit").insert({event_id:data.id,actor_id:actor.id,action:"edit_event"});return{id:data.id};
+      }
+      const checkin_code=String((await import("node:crypto")).randomInt(10000)).padStart(4,"0");
+      const [{id}]=await trx("events").insert({...row,checkin_code}).returning("id");await trx("event_audit").insert({event_id:id,actor_id:actor.id,action:"create_event"});return{id};
+    });
   });
 
 export const deleteEvent = createServerFn({method: "POST"})
@@ -187,7 +205,9 @@ export const deleteEvent = createServerFn({method: "POST"})
   .handler(async ({data}) => {
     await staff();
     const k = await knexOf();
-    await k("events").where({id: data.id}).delete();
+    const e=await k("events").where({id:data.id}).first();
+    if(e?.published)throw new Error("Нийтэлсэн арга хэмжээг цуцална уу. Архив хадгалагдана.");
+    await k("events").where({id: data.id,published:false}).delete();
     return Ok;
   });
 
@@ -203,18 +223,18 @@ export const roster = createServerFn({method: "GET"})
       k("rsvps").join("users", "users.id", "rsvps.user_id")
         .where("rsvps.event_id", data.eventId)
         .select("users.id as user_id", "users.name", "users.club_no",
-          "rsvps.status", "rsvps.updated_at") as Promise<{user_id: number;
+          "rsvps.status", "rsvps.updated_at", "rsvps.details", "rsvps.plus_ones") as Promise<{user_id: number;
           name: string; club_no: number | null; status: RsvpStatus;
-          updated_at: Date | string}[]>,
+          updated_at: Date | string;details:any;plus_ones:number}[]>,
       k("attendance").join("users", "users.id", "attendance.user_id")
         .where("attendance.event_id", data.eventId)
         .select("users.id as user_id", "users.name",
-          "users.club_no") as Promise<{user_id: number; name: string;
-          club_no: number | null}[]>,
+          "users.club_no", "attendance.checked_at") as Promise<{user_id: number; name: string;
+          club_no: number | null;checked_at:Date|string}[]>,
     ]);
     const present = new Set(att.map((a) => a.user_id));
     const order: Record<RsvpStatus, number> =
-      {going: 0, waitlist: 1, maybe: 2, declined: 3};
+      {going: 0, waitlist: 1, pending:2, maybe: 3, declined: 4};
     const listed = rsvps
       .filter((r) => r.status !== "declined" || present.has(r.user_id))
       .sort((a, b) => order[a.status] - order[b.status]
@@ -226,6 +246,7 @@ export const roster = createServerFn({method: "GET"})
       .sort((a, b) => a.name.localeCompare(b.name));
     const rows: RosterRow[] = [
       ...listed.map((r) => ({
+        details:{...r.details,plusOnes:r.plus_ones},checkedAt:att.find(a=>a.user_id===r.user_id)?.checked_at?iso(att.find(a=>a.user_id===r.user_id)!.checked_at):null,
         userId    : r.user_id,
         name      : r.name,
         clubId    : clubIdOf(r.club_no, r.user_id),
@@ -248,24 +269,12 @@ export const setAttendance = createServerFn({method: "POST"})
   .handler(async ({data}) => {
     const me = await staff();
     const k  = await knexOf();
-    if (!data.present) {
-      await k("attendance")
-        .where({event_id: data.eventId, user_id: data.userId}).delete();
-      return Ok;
-    }
-    const [event, runner] = await Promise.all([
-      k("events").where({id: data.eventId}).first("id"),
-      k("users").where({id: data.userId}).first("id"),
-    ]);
-    if (!event)  throw new Error("Ийм гүйлт олдсонгүй.");
-    if (!runner) throw new Error("Ийм гүйгч олдсонгүй.");
-    await k("attendance").insert({
-      event_id   : data.eventId,
-      user_id    : data.userId,
-      checked_at : new Date(),
-      by_user_id : me.id,
-    }).onConflict(["event_id", "user_id"]).merge(["by_user_id"]);
-    return Ok;
+    await k.transaction(async trx=>{
+      const e=await trx("events").where({id:data.eventId}).forUpdate().first();if(!e||!e.published||e.cancelled_at)throw new Error("Арга хэмжээ олдсонгүй");
+      if(data.present){const [created]=await trx("attendance").insert({event_id:data.eventId,user_id:data.userId,checked_at:trx.fn.now(),by_user_id:me.id}).onConflict(["event_id","user_id"]).ignore().returning("id");if(!created)return;}
+      else{const n=await trx("attendance").where({event_id:data.eventId,user_id:data.userId}).delete();if(!n)return;}
+      await trx("event_audit").insert({event_id:data.eventId,actor_id:me.id,subject_id:data.userId,action:data.present?"check_in":"check_out"});
+    });return Ok;
   });
 
 export const findRunners = createServerFn({method: "GET"})

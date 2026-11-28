@@ -1,3 +1,8 @@
+import {EventRsvpForm} from "../components/EventRsvpForm";
+import {EventDiscussion} from "../components/EventDiscussion";
+import {EventNotificationPreference} from "../components/EventInbox";
+import {experienceOf} from "../lib/event-options";
+import {buildCombinedIcs} from "../lib/races/ics";
 import {MemberLink,MemberAvatar} from "../components/MemberBasics";
 import {EventAlbumLink} from "../components/ClubMemories";
 import {useLanguage as useSiteLanguage, translate as uiText, getLanguage} from "../lib/i18n";
@@ -6,21 +11,21 @@ import {useEffect, useRef, useState, type FormEvent} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {Link, createFileRoute}               from "@tanstack/react-router";
 import {
-  addComment, cancelRsvp, checkIn, getEvent, rsvp, toggleReaction,
+  cancelRsvp, checkIn, getEvent, rsvp, toggleReaction,
 } from "../server/events";
 import {Confirm, DemoChip, toast, toastError} from "../components/ui";
-import {Avatar, AvatarStack}                 from "../components/Avatar";
+import {AvatarStack}                 from "../components/Avatar";
 import {eventPhase} from "../lib/event-state";
 import {useEventClock} from "../lib/useEventClock";
 import {burst}                               from "../components/Confetti";
 import {useAuth, useLoginGate}               from "../lib/auth";
-import {dayMonth, fee, fullDay, mapLink, mnt, parts, time} from "../lib/format";
+import {dayMonth, fullDay, mapLink, mnt, parts, time} from "../lib/format";
 import type {EventDetail, EventGuest, EventItem} from "../server/types";
 
-const Search = z.object({guests: z.enum(["all"]).optional()});
+const Search = z.object({guests: z.enum(["all"]).optional(),before:z.coerce.number().int().positive().optional()});
 
 export const Route = createFileRoute("/events/$eventId")({
-  validateSearch: (s: Record<string, unknown>): {guests?: "all"} => {
+  validateSearch: (s: Record<string, unknown>): {guests?: "all";before?:number} => {
     const r = Search.safeParse(s);
     return r.success ? r.data : {};
   },
@@ -35,7 +40,6 @@ const KIND_LABEL: Record<EventItem["kind"], string> = {
   get race(){return uiText("Уралдаан");},
   get social(){return uiText("Уулзалт");},
 };
-const HOUR = 60 * 60 * 1000;
 const GUESTS_SHOWN = 12;
 
 /** «1-д», «3-т» — the place in a line. */
@@ -61,28 +65,8 @@ function Title({text}: {text: string}) {
 function icsStamp(d: Date): string {
   return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 }
-function icsText(s: string): string {
-  return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
-}
 function downloadIcs(e: EventItem): void {
-  const start = new Date(e.startsAt);
-  const end   = new Date(start.getTime() + 2 * HOUR);
-  const url   = `${window.location.origin}/events/${e.id}`;
-  const lines = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//7K Running Club//Events//MN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-    "BEGIN:VEVENT",
-    `UID:7k-event-${e.id}@${window.location.host}`,
-    `DTSTAMP:${icsStamp(new Date())}`,
-    `DTSTART:${icsStamp(start)}`,
-    `DTEND:${icsStamp(end)}`,
-    `SUMMARY:${icsText(`7K · ${e.title}`)}`,
-    `LOCATION:${icsText(e.place)}`,
-    `DESCRIPTION:${icsText(`${km(e.distanceKm)} · ${fee(e.feeMnt)}\n${e.description}\n${url}`)}`,
-    `URL:${url}`,
-    "BEGIN:VALARM", "TRIGGER:-PT2H", "ACTION:DISPLAY", `DESCRIPTION:${icsText(e.title)}`, "END:VALARM",
-    "END:VEVENT", "END:VCALENDAR",
-  ];
-  const blob = new Blob([lines.join("\r\n") + "\r\n"], {type: "text/calendar;charset=utf-8"});
+  const blob=new Blob([buildCombinedIcs([],[e],getLanguage())],{type:"text/calendar;charset=utf-8"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `7k-${e.id}.ics`;
@@ -115,11 +99,12 @@ async function share(e: EventItem): Promise<void> {
 function InvitePage() {
   useSiteLanguage();
   const {eventId} = Route.useParams();
+  const {before}=Route.useSearch();
   const id = Number(eventId);
   const ok = Number.isInteger(id) && id > 0;
   const q = useQuery({
-    queryKey: ["event", id],
-    queryFn : () => getEvent({data: {id}}),
+    queryKey: ["event", id,before],
+    queryFn : () => getEvent({data: {id,before}}),
     enabled : ok,
     retry   : false,
     refetchInterval: 30000,
@@ -152,6 +137,9 @@ function InvitePage() {
 
 function Invite({ev}: {ev: EventDetail}) {
   useSiteLanguage();
+  const {before}=Route.useSearch();
+  const o=experienceOf(ev.experience);
+  const [formOpen,setFormOpen]=useState(false);
   const {user}  = useAuth();
   const gate    = useLoginGate();
   const cache   = useQueryClient();
@@ -171,7 +159,7 @@ function Invite({ev}: {ev: EventDetail}) {
     cache.invalidateQueries({queryKey: ["profile"]}),
   ]);
   const merge = (item: EventItem) =>
-    cache.setQueryData<EventDetail>(["event", id], (old) => (old ? {...old, ...item} : old));
+    cache.setQueriesData<EventDetail>({queryKey:["event",id]}, (old) => (old ? {...old, ...item} : old));
 
   const answer = useMutation({
     mutationFn: (to: Answer) => rsvp({data: {eventId: id, status: to}}),
@@ -204,10 +192,10 @@ function Invite({ev}: {ev: EventDetail}) {
   const busy = answer.isPending || cancel.isPending;
 
   const choose = (to: Answer) => {
-    if (phase !== "open" || !gate()) return;
-    if (to === "going" && (status === "going" || status === "waitlist")) return;
+    if (ev.isDraft || ev.cancelledAt || phase !== "open" || !gate()) return;
+    if(to==="going"){setFormOpen(true);return;}
     if (to === status) return;
-    if ((status === "going" || status === "waitlist") && to !== "going") {
+    if ((status === "going" || status === "waitlist") ) {
       setAsking({to});
       return;
     }
@@ -217,22 +205,24 @@ function Invite({ev}: {ev: EventDetail}) {
   const full = ev.seatsLeft === 0;
   const mainBig =
     status === "going" ? uiText("Та бүртгүүлсэн")
+    : status === "pending" ? uiText("Зөвшөөрөл хүлээж байна")
     : status === "waitlist" ? (my?.waitlistPosition ? uiText("Жагсаалтын {0}", nth(my.waitlistPosition)) : uiText("Жагсаалтад"))
-    : full ? uiText("Хүлээлгийн жагсаалтад орох") : uiText("Гүйлтэд бүртгүүлэх");
+    : full ? o.waitlist?uiText("Хүлээлгийн жагсаалтад орох"):uiText("Суудал дүүрсэн.") : uiText("Гүйлтэд бүртгүүлэх");
   const mainSmall = status === "waitlist" ? uiText("Хүлээлгийн жагсаалт") : uiText("Ирнэ");
 
   return (
     <main className="page ev-experience">
       <div className="wrap">
-        <div className="ev-detail-nav"><Link className="label ev-back" to="/events" search={{view: past ? undefined : "upcoming"}}>{uiText("← Арга хэмжээ")}</Link>
-          <Link className="ev-glass-button" to="/calendar" search={{year: parts(ev.startsAt).y, show: "7k"}} hash={`event-${ev.id}`}>{uiText("Календарьт харах ↗")}</Link></div>
+        <div className="ev-detail-nav"><Link className="label ev-back" to="/events" search={{view: past ? "past" : "upcoming"}}>{uiText("← Арга хэмжээ")}</Link>
+          {o.visibility!=="unlisted"&&<Link className="ev-glass-button" to="/calendar" search={{year: parts(ev.startsAt).y, show: "7k"}} hash={`event-${ev.id}`}>{uiText("Календарьт харах ↗")}</Link>}</div>
         {staff && <div className="ev-host-tools"><span className="label">{uiText("Зохион байгуулагч · 7K")}</span><Link className="ev-glass-button" to="/admin" search={{tab: "events", edit: String(id)}}>{uiText("Урилга засах")}</Link><Link className="ev-glass-button" to="/admin" search={{tab: "roster", event: id}}>{uiText("Бүртгэл ба ирц")}</Link></div>}
       </div>
       <div className="wrap ev-invite">
         <Poster ev={ev} />
 
         <div className="ev-side">
-          {past ? (
+          {ev.isDraft&&<section className="ev-block" role="status"><h2>{uiText("Ноорог")}</h2><p>{uiText("Урилга зөвхөн зохион байгуулагчид харагдана. Удирдлагаас нийтэлсний дараа бүртгэл нээгдэнэ.")}</p></section>}
+          {ev.cancelledAt?<section className="ev-block" role="status"><p className="label">{uiText("Цуцлагдсан")}</p><h2>{uiText("Энэ арга хэмжээ цуцлагдсан")}</h2><p className="muted">{uiText("Урилга болон дурсамж архивт хадгалагдана.")}</p></section>:past ? (
             <section className="ev-block ev-past">
               <p className="label">{uiText("Өнгөрсөн")}</p>
               <h2>{uiText("Энэ гүйлт болж ")}<i className="serif">{uiText("өнгөрсөн")}</i></h2>
@@ -248,18 +238,18 @@ function Invite({ev}: {ev: EventDetail}) {
                 <div className="ev-choices" role="group" aria-label={uiText("Ирэх эсэх")}>
                   <button ref={mainRef} type="button" className="ev-choice ev-choice--main"
                     aria-pressed={status === "going" || status === "waitlist"}
-                    disabled={busy} onClick={() => choose("going")}>
+                    disabled={busy||ev.isDraft||full&&!o.waitlist&&status!=="going"} onClick={() => choose("going")}>
                     <span className="ev-choice-emoji" aria-hidden="true">🏃</span>
                     <span className="ev-choice-small">{mainSmall}</span>
                     <span className="ev-choice-word">{mainBig}</span>
                   </button>
-                  <button type="button" className="ev-choice" aria-pressed={status === "maybe"}
-                    disabled={busy} onClick={() => choose("maybe")}>
+                  <button type="button" className="ev-choice" hidden={!o.allowMaybe} aria-pressed={status === "maybe"}
+                    disabled={busy||ev.isDraft} onClick={() => choose("maybe")}>
                     <span className="ev-choice-emoji" aria-hidden="true">🤔</span>
                     <span className="ev-choice-word">{uiText("Магадгүй")}</span>
                   </button>
                   <button type="button" className="ev-choice" aria-pressed={status === "declined"}
-                    disabled={busy} onClick={() => choose("declined")}>
+                    disabled={busy||ev.isDraft} onClick={() => choose("declined")}>
                     <span className="ev-choice-emoji" aria-hidden="true">🥲</span>
                     <span className="ev-choice-word">{uiText("Чадахгүй")}</span>
                   </button>
@@ -294,18 +284,21 @@ function Invite({ev}: {ev: EventDetail}) {
             </>
           )}
 
-          {ev.checkinOpen && !my?.checkedIn && <CheckIn ev={ev} />}
+          {status==="pending"&&!ev.cancelledAt&&<section className="ev-block" role="status"><h2>{uiText("Зөвшөөрөл хүлээж байна")}</h2><p className="muted">{uiText("Зохион байгуулагч хүсэлтийг хянана.")}</p>{!past&&<button className="btn btn-quiet" disabled={busy} onClick={()=>setAsking({to:"cancel"})}>{uiText("Бүртгэл цуцлах")}</button>}</section>}
+          {my?.status&&<section className="ev-block"><p>{my.details?.distance} {my.details?.pace} {my.details?.plusOnes?uiText("Нэмэлт хүн: {0}",my.details.plusOnes):""}</p><EventNotificationPreference event={ev}/><Link className="link" to="/events">{uiText("Арга хэмжээний мэдэгдэл")}</Link></section>}
+          {ev.checkinOpen && status==="going" && !my?.checkedIn && <CheckIn ev={ev} />}
           <Guests ev={ev} past={past} />
           <div className="ev-actions">
             <button type="button" className="btn btn-quiet" onClick={() => void share(ev)}>{uiText("Урилга хуваалцах")}</button>
-            {!past && <button type="button" className="btn btn-quiet" onClick={() => downloadIcs(ev)}>{uiText("Хувийн календарьт нэмэх")}</button>}
+            {<button type="button" className="btn btn-quiet" onClick={() => downloadIcs(ev)}>{uiText("Календарь татах (.ics)")}</button>}{ev.endsAt&&!ev.cancelledAt&&<><a className="btn btn-quiet" target="_blank" rel="noopener" href={"https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:ev.title,dates:`${icsStamp(new Date(ev.startsAt))}/${icsStamp(new Date(ev.endsAt))}`,location:ev.place,details:`${ev.description}\n${window.location.href}`})}>Google Calendar ↗</a><a className="btn btn-quiet" target="_blank" rel="noopener" href={"https://outlook.live.com/calendar/0/deeplink/compose?"+new URLSearchParams({subject:ev.title,startdt:ev.startsAt,enddt:ev.endsAt,location:ev.place,body:window.location.href})}>Outlook ↗</a></>}
           </div>
 
-          <EventAlbumLink eventId={ev.id} past={past}/><Reactions ev={ev} />
-          <Messages ev={ev} />
+          {o.photos!=="hidden"&&<EventAlbumLink eventId={ev.id} past={past||o.photosBefore}/>}<Reactions ev={ev} />
+          <EventDiscussion event={ev} before={before}/>
         </div>
       </div>
 
+      {formOpen&&<EventRsvpForm event={ev} onClose={()=>setFormOpen(false)} onSaved={item=>{merge(item);setFormOpen(false);toast(item.my?.status==="pending"?uiText("Зөвшөөрөл хүлээж байна"):item.my?.status==="waitlist"?uiText("Хүлээлгийн жагсаалтад орлоо"):uiText("Бүртгүүллээ. Гүйлтээр уулзъя!"));void refresh();}}/>}
       {asking && (
         <Confirm
           title={asking.to === "cancel" ? uiText("Бүртгэлээ цуцлах уу?") : uiText("Суудлаасаа татгалзах уу?")}
@@ -331,9 +324,9 @@ function Invite({ev}: {ev: EventDetail}) {
 function Poster({ev}: {ev: EventDetail}) {
   useSiteLanguage();
   const phase = eventPhase(ev.startsAt, ev.rsvpClosesAt, useEventClock());
-  const seats = phase !== "open" ? uiText("RSVP хаагдсан") :
+  const seats = ev.cancelledAt?uiText("Цуцлагдсан"):phase !== "open" ? uiText("RSVP хаагдсан") :
     ev.seatsLeft == null ? uiText("Суудал хязгааргүй")
-    : ev.seatsLeft === 0 ? uiText("Дүүрсэн — хүлээлгийн жагсаалт нээлттэй")
+    : ev.seatsLeft === 0 ? experienceOf(ev.experience).waitlist?uiText("Дүүрсэн — хүлээлгийн жагсаалт нээлттэй"):uiText("Суудал дүүрсэн.")
     : uiText("{0} суудал үлдсэн", ev.seatsLeft);
   return (
     <article className="ev-poster" data-theme={ev.theme}>
@@ -350,12 +343,15 @@ function Poster({ev}: {ev: EventDetail}) {
         </div>
         <div><dt className="label">{uiText("Зай")}</dt><dd>{km(ev.distanceKm)}</dd></div>
         <div><dt className="label">{uiText("Хураамж")}</dt><dd>{ev.feeMnt > 0 ? <span className="price">{mnt(ev.feeMnt)}</span> : uiText("үнэгүй")}</dd></div>
-        <div className="ev-facts-wide">
+        <div className="ev-facts-wide" hidden={ev.countsVisible===false}>
           <dt className="label">{uiText("Суудал")}</dt>
           <dd>{seats}{ev.isDemo && <> <DemoChip /></>}</dd>
         </div>
       </dl>
+      {ev.endsAt&&<p className="muted">{uiText("Дуусах цаг")}: {fullDay(ev.endsAt)} · {time(ev.endsAt)}</p>}<p className="muted">{uiText("Улаанбаатарын цаг · UTC+8")}</p>
       {ev.description && <p className="ev-poster-text">{ev.description}</p>}
+      {ev.experience?.routeUrl&&<p><a className="btn btn-quiet" href={ev.experience.routeUrl} target="_blank" rel="noopener">{uiText("Маршрут нээх")} ↗</a></p>}
+      {(["host","agenda","instructions","faq","sponsors","recap"] as const).map(key=>ev.experience?.[key]?<section className="event-info-section" key={key}><h2>{{host:uiText("Зохион байгуулагч"),agenda:uiText("Хөтөлбөр"),instructions:uiText("Бэлтгэл ба аюулгүй байдлын заавар"),faq:uiText("Түгээмэл асуулт"),sponsors:uiText("Түнш, ивээн тэтгэгч"),recap:uiText("Арга хэмжээний тэмдэглэл")}[key]}</h2><p>{ev.experience[key]}</p></section>:null)}
     </article>
   );
 }
@@ -365,14 +361,14 @@ function Ticket({ev, name, clubId, busy, onCancel}: {
   ev: EventDetail; name: string; clubId: string; busy: boolean; onCancel: () => void;
 }) {
   useSiteLanguage();
-  const meet = new Date(new Date(ev.startsAt).getTime() - 15 * 60 * 1000);
+
   return (
     <section className="ev-ticket" aria-label={uiText("Таны тасалбар")}>
       <div className="ev-ticket-main">
         <p className="label">{uiText("7K · Тасалбар")}</p>
         <p className="ev-ticket-title">{ev.title}</p>
         <p className="ev-ticket-when">{fullDay(ev.startsAt)} · {time(ev.startsAt)}</p>
-        <p className="ev-ticket-meet">{time(meet)}{uiText("-д ")}{ev.place} {uiText(" дээр уулзъя. 7K ID-гаа барианы ширээнд хэлээрэй.")}</p>
+        <p className="ev-ticket-meet">{ev.place} · {uiText("7K ID-гаа барианы ширээнд хэлээрэй.")}</p>
         <button type="button" className="btn btn-quiet btn-small" disabled={busy} onClick={onCancel}>{uiText("Бүртгэл цуцлах")}</button>
       </div>
       <div className="ev-ticket-perf" aria-hidden="true" />
@@ -418,7 +414,7 @@ function CheckIn({ev}: {ev: EventDetail}) {
   const send = useMutation({
     mutationFn: () => checkIn({data: {eventId: ev.id, code}}),
     onSuccess : (item) => {
-      cache.setQueryData<EventDetail>(["event", ev.id], (old) => (old ? {...old, ...item} : old));
+      cache.setQueriesData<EventDetail>({queryKey:["event", ev.id]}, (old) => (old ? {...old, ...item} : old));
       toast(uiText("Ирц бүртгэгдлээ. Сайн гүйлээ!"));
       void Promise.all([
         cache.invalidateQueries({queryKey: ["events"]}),
@@ -508,20 +504,21 @@ function Guests({ev, past}: {ev: EventDetail; past: boolean}) {
   const cut   = !all && groups.some((g) => g.rows.length > GUESTS_SHOWN);
   const total = ev.guests.length;
 
+  if(ev.guestListVisible===false)return <section className="ev-block"><p className="muted">{uiText("Оролцогчдын жагсаалт хязгаарлагдсан.")}</p></section>;
   return (
     <section className="ev-block" id="ev-guests" aria-labelledby="ev-guests-h">
       <div className="ev-block-head">
         <h2 id="ev-guests-h">{past ? uiText("Бүртгүүлсэн хүмүүс") : <>{uiText("Хэн ")}<i className="serif">{uiText("ирэх")}</i> {uiText(" вэ?")}</>}</h2>
         {ev.isDemo && <DemoChip />}
       </div>
-      <p className="ev-counts">
+      {ev.countsVisible!==false&&<p className="ev-counts">
         {going.length > 0 && <AvatarStack names={going.map((g) => g.name)} total={ev.goingCount} />}
         <span>
           {ev.goingCount} {past ? uiText("хүн бүртгүүлсэн") : uiText("хүн ирнэ")}
           {ev.maybeCount > 0 && uiText(" · {0} магадгүй", ev.maybeCount)}
           {ev.waitlistCount > 0 && uiText(" · {0} хүлээж байна", ev.waitlistCount)}
         </span>
-      </p>
+      </p>}
       {total === 0 ? (
         <p className="empty">{uiText("Бүртгүүлсэн хүн одоогоор алга.")}</p>
       ) : (
@@ -535,7 +532,7 @@ function Guests({ev, past}: {ev: EventDetail; past: boolean}) {
                     <MemberLink clubId={r.clubId} ariaLabel={uiText("{0} · Профайл үзэх",r.name)}><MemberAvatar name={r.name} src={r.avatarUrl}/></MemberLink>
                     <span className="ev-guest-who">
                       <MemberLink className="ev-guest-name member-link" clubId={r.clubId}>{r.name}</MemberLink>
-                      <span className="ev-guest-id">{r.clubId}{r.checkedIn && uiText(" · ирсэн")}</span>
+                      <span className="ev-guest-id">{r.clubId}{r.checkedIn && uiText(" · ирсэн")} {r.distance} {r.pace} {r.plusOnes?`+${r.plusOnes}`:""}</span>
                     </span>
                   </li>
                 ))}
@@ -565,7 +562,7 @@ function Reactions({ev}: {ev: EventDetail}) {
     mutationFn: (emoji: string) =>
       toggleReaction({data: {eventId: ev.id, emoji: emoji as Emoji}}),
     onSuccess : (reactions) => {
-      cache.setQueryData<EventDetail>(["event", ev.id], (old) => (old ? {...old, reactions} : old));
+      cache.setQueriesData<EventDetail>({queryKey:["event", ev.id]}, (old) => (old ? {...old, reactions} : old));
       void cache.invalidateQueries({queryKey: ["event", ev.id]});
     },
     onError: toastError,
@@ -582,61 +579,6 @@ function Reactions({ev}: {ev: EventDetail}) {
           </button>
         ))}
       </div>
-    </section>
-  );
-}
-
-// ── messages ─────────────────────────────────────────────────────────
-function Messages({ev}: {ev: EventDetail}) {
-  useSiteLanguage();
-  const gate  = useLoginGate();
-  const cache = useQueryClient();
-  const [body, setBody] = useState("");
-  const post = useMutation({
-    mutationFn: (text: string) => addComment({data: {eventId: ev.id, body: text}}),
-    onSuccess : () => {
-      setBody("");
-      void cache.invalidateQueries({queryKey: ["event", ev.id]});
-    },
-    onError: toastError,
-  });
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!gate()) return;
-    const text = body.trim();
-    if (!text) return;
-    post.mutate(text);
-  };
-  const demo = ev.comments.some((c) => c.isDemo);
-  return (
-    <section className="ev-block" aria-labelledby="ev-msg-h">
-      <div className="ev-block-head">
-        <h2 id="ev-msg-h">{uiText("Мессеж")}</h2>
-        {demo && <DemoChip />}
-      </div>
-      <form className="ev-composer" onSubmit={submit}>
-        <input className="input" value={body} maxLength={500} placeholder={uiText("Гүйгчдэд хэлэх үг…")}
-          aria-label={uiText("Мессеж")} onChange={(e) => setBody(e.target.value)} disabled={post.isPending} />
-        <button type="submit" className="btn btn-ink" disabled={post.isPending || !body.trim()}>{uiText("Мессеж үлдээх")}</button>
-      </form>
-      {ev.comments.length === 0 ? (
-        <p className="empty">{uiText("Одоогоор мессеж алга. Хамт гүйх хүмүүстээ мэндээ үлдээгээрэй.")}</p>
-      ) : (
-        <ul className="ev-msgs">
-          {ev.comments.map((c) => (
-            <li key={c.id} className="ev-msg">
-              <MemberLink clubId={c.clubId} ariaLabel={uiText("{0} · Профайл үзэх",c.name)}><MemberAvatar name={c.name} src={c.avatarUrl}/></MemberLink>
-              <div>
-                <p className="ev-msg-who">
-                  <MemberLink clubId={c.clubId}>{c.name}</MemberLink>
-                  <span className="ev-guest-id">{c.clubId} · {dayMonth(c.createdAt)}, {time(c.createdAt)}</span>
-                </p>
-                <p className="ev-msg-body">{c.body}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
     </section>
   );
 }

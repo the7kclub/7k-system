@@ -139,7 +139,7 @@ function Upcoming({list, own}: {list: EventItem[]; own: boolean}) {
   });
 
   const status = (e: EventItem) =>
-    e.my?.status === "waitlist"
+    e.cancelledAt ? uiText("Цуцлагдсан") : e.my?.status === "pending" ? uiText("Зөвшөөрөл хүлээж байна") : e.my?.status === "waitlist"
       ? uiText("Хүлээлгийн жагсаалтад{0}", e.my.waitlistPosition ? ` · #${e.my.waitlistPosition}` : "")
       : e.my?.status === "maybe" ? uiText("Магадгүй") : uiText("Явна");
 
@@ -164,7 +164,7 @@ function Upcoming({list, own}: {list: EventItem[]; own: boolean}) {
                 <p className="muted pro-small">{e.place} · {status(e)}</p>
               </div>
               <div className="pro-up-actions">
-                {own&&e.my?.status==="going"&&!e.my.checkedIn&&now>=Date.parse(e.startsAt)-3600000&&now<=Date.parse(e.startsAt)+14400000&&<Link className="btn btn-small" to="/events/$eventId" params={{eventId:String(e.id)}}>{uiText("Ирц бүртгүүлэх")}</Link>}
+                {own&&!e.cancelledAt&&e.my?.status==="going"&&!e.my.checkedIn&&now>=Date.parse(e.startsAt)-3600000&&now<=Date.parse(e.startsAt)+14400000&&<Link className="btn btn-small" to="/events/$eventId" params={{eventId:String(e.id)}}>{uiText("Ирц бүртгүүлэх")}</Link>}
                 {own&&<button type="button" className="btn btn-quiet btn-small" disabled={cancel.isPending||now>=Date.parse(e.startsAt)} onClick={()=>setAsking(e)}>{uiText("Бүртгэл цуцлах")}</button>}
               </div>
             </li>

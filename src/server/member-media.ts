@@ -24,10 +24,14 @@ export async function upload(user:User,data:FormData){
   await db()("club_media").insert({id,user_id:user.id,purpose,storage_path:result.path,mime_type:mime});return {assetId:id,imageUrl:`/media/${id}`};
 }
 export async function read(id:string):Promise<Response>{
-  const user=await currentUser();if(!user)return new Response(null,{status:401,headers:{"Cache-Control":"no-store"}});
+  const user=await currentUser();
   if(!/^[\da-f-]{36}$/i.test(id))return new Response(null,{status:404});
   const m=await db()("club_media").where({id}).first();if(!m?.storage_path)return new Response(null,{status:404});
-  const visible=m.user_id===user.id||user.role!=="user"||!!await db()("member_details").where({avatar_media_id:id}).first()||!!await db()("member_medals").where({media_id:id}).first()||!!await db()("event_photos as p").join("events as e","e.id","p.event_id").where({"p.media_id":id,"p.published":true,"e.published":true}).where("e.starts_at","<",new Date()).first();
+  const covers=await db()("events").where({cover_url:`/media/${id}`,published:true}).select("experience");
+  const publicCover=covers.some(e=>(e.experience?.visibility??"public")!=="members"||!!user);
+  if(!user&&!publicCover)return new Response(null,{status:401,headers:{"Cache-Control":"no-store"}});
+  const event=await db()("event_photos as p").join("events as e","e.id","p.event_id").where({"p.media_id":id,"p.published":true,"e.published":true}).select("e.*").first();
+  const visible=publicCover||!!user&&(m.user_id===user.id||user.role!=="user"||!!await db()("member_details").where({avatar_media_id:id}).first()||!!await db()("member_medals").where({media_id:id}).first()||!!event&&await(await import("./event-access")).canSeeAlbum(db(),event,user));
   if(!visible)return new Response(null,{status:404});
   const s=storage(),r=await fetch(`${s.base}/${encodeURIComponent(s.app)}/${m.storage_path.split("/").map(encodeURIComponent).join("/")}`,{headers:s.headers,signal:AbortSignal.timeout(20000)});
   if(!r.ok)return new Response(null,{status:404});

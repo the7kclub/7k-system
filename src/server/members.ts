@@ -19,10 +19,10 @@ export const deleteMedal=createServerFn({method:"POST"}).inputValidator(z.object
   const user=await (await import("./session")).requireUser();await (await import("./member-store")).deleteMedal((await import("./db")).db(),user.id,data.id);
 });
 export const listAlbums=createServerFn({method:"GET"}).inputValidator(z.object({year:z.number().int().min(2000).max(2100).optional()})).handler(async({data})=>{
-  await (await import("./session")).requireUser();return (await import("./member-store")).albums((await import("./db")).db(),data.year);
+  const user=await (await import("./session")).requireUser();return (await import("./member-store")).albums((await import("./db")).db(),data.year,user);
 });
-export const getAlbum=createServerFn({method:"GET"}).inputValidator(z.object({eventId:z.number().int().positive()})).handler(async({data})=>{
-  const user=await (await import("./session")).requireUser();return (await import("./member-store")).album((await import("./db")).db(),user,data.eventId);
+export const getAlbum=createServerFn({method:"GET"}).inputValidator(z.object({eventId:z.number().int().positive(),page:z.number().int().min(1).max(10000).optional(),photoId:z.number().int().positive().optional()})).handler(async({data})=>{
+  const user=await (await import("./session")).requireUser();return (await import("./member-store")).album((await import("./db")).db(),user,data.eventId,data.page,data.photoId);
 });
 export const addAlbumPhoto=createServerFn({method:"POST"}).inputValidator(z.object({...image,eventId:z.number().int().positive(),caption:z.string().trim().max(500)})).handler(async({data})=>{
   const user=await (await import("./session")).requireUser();return (await import("./member-store")).addPhoto(user,data);

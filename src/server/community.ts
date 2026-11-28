@@ -60,6 +60,7 @@ export const leaderboard = createServerFn({method: "GET"})
       .join("events as e", "e.id", "a.event_id")
       .join("users as u", "u.id", "a.user_id")
       .leftJoin("member_details as md","md.user_id","u.id").leftJoin("club_media as ma","ma.id","md.avatar_media_id")
+      .where("e.published",true).whereRaw("coalesce(e.experience->>'visibility','public') = 'public'").whereRaw("coalesce(e.experience->>'guestList','members') = 'members'").whereRaw("coalesce((e.experience->>'showCounts')::boolean,true)")
       .groupBy("u.id", "u.name", "u.club_no", "u.is_demo", "ma.id")
       .select("u.id", "u.name", "u.club_no", "u.is_demo", "ma.id as avatar_asset", "ma.external_url as avatar_external", "ma.storage_path as avatar_storage",
         db().raw("sum(e.distance_km) as km"),

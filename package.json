@@ -12,7 +12,7 @@
     "test:auth": "tsx --test src/server/strava-core.test.ts src/server/google-core.test.ts src/server/apple-core.test.ts",
     "test:members": "tsx --test src/server/member-store.test.ts",
     "test:races": "tsx --test src/server/native-races.test.ts",
-    "test:events": "tsx --test src/server/event-flow.test.ts src/lib/calendar-events.test.ts"
+    "test:events": "tsx --test src/server/event-flow.test.ts src/lib/calendar-events.test.ts src/server/event-ecosystem.test.ts"
   },
   "dependencies": {
     "@hono/node-server": "^1.19.0",

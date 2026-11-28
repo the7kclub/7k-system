@@ -1,5 +1,6 @@
 /* 7K — design tokens. Every page styles only through these. See DESIGN.md. */
 :root {
+  --event-inbox-h: 400px;
   --member-card-min: 280px;
   --memory-view-h: 70svh;
   --com-timeline-chapter-w: 128px;

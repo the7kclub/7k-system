@@ -53,7 +53,7 @@ function CommunityPage() {
           <Link to="/community" search={{tab:"memories"}} activeOptions={{exact:true,explicitUndefined:true}} aria-current={tab==="memories"?"page":undefined}>{uiText("Дурсамж")}</Link>
         </AnimatedSegments>
       </div>
-      {tab==="members"?<MemberDirectory q={search.q??""} page={search.page??1} onQuery={q=>void go({search:p=>({...p,q:q||undefined,page:undefined}),replace:true,resetScroll:false})}/>:tab==="memories"?<ClubMemories search={search} onChange={change=>void go({search:p=>({...p,album:change.album,photo:change.photo,year:change.year}),resetScroll:false})}/>:tab === "about" ? <ClubAbout/> : tab === "challenges" ? <Challenges /> : <Leaders period={period} />}
+      {tab==="members"?<MemberDirectory q={search.q??""} page={search.page??1} onQuery={q=>void go({search:p=>({...p,q:q||undefined,page:undefined}),replace:true,resetScroll:false})}/>:tab==="memories"?<ClubMemories search={search} onChange={change=>void go({search:p=>({...p,album:change.album,photo:change.photo,year:change.year,page:change.page}),resetScroll:false})}/>:tab === "about" ? <ClubAbout/> : tab === "challenges" ? <Challenges /> : <Leaders period={period} />}
     </main>
   );
 }

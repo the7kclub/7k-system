@@ -1,3 +1,4 @@
+import {EventInbox} from "../components/EventInbox";
 import {AnimatedSegments} from "../components/AnimatedSegments";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {z} from "zod";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/events/")({
 
 function EventsPage() {
   useSiteLanguage();
-  const {kind = "all", view = "past"} = Route.useSearch();
+  const {kind = "all", view = "upcoming"} = Route.useSearch();
   const navigate = Route.useNavigate();
   const {user} = useAuth();
   const staff = user?.role === "admin" || user?.role === "organizer";
@@ -42,15 +43,16 @@ function EventsPage() {
         {staff && <div className="ev-host-tools" aria-label={uiText("Зохион байгуулагчийн үйлдлүүд")}><span className="label">{uiText("Зохион байгуулагч · 7K")}</span><Link className="ev-glass-button" to="/admin" search={{tab: "events", edit: "new"}}>{uiText("Арга хэмжээ нэмэх")}</Link><Link className="ev-glass-button" to="/admin" search={{tab: "events"}}>{uiText("Удирдах")}</Link></div>}
         <div className="ev-list-tools">
           <AnimatedSegments className="ev-view-switch" label={uiText("Арга хэмжээний хугацаа")}>
-            <Link to="/events" search={{view:undefined,kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true, explicitUndefined:true}} resetScroll={false} aria-current={view === "past" ? "page" : undefined}>{uiText("Өнгөрсөн ")}<span>{all.filter(e => !future(e)).length}</span></Link>
+            <Link to="/events" search={{view:"past",kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true, explicitUndefined:true}} resetScroll={false} aria-current={view === "past" ? "page" : undefined}>{uiText("Өнгөрсөн ")}<span>{all.filter(e => !future(e)).length}</span></Link>
             <Link to="/events" search={{view: "upcoming", kind: kind === "all" ? undefined : kind}} activeOptions={{exact: true, explicitUndefined:true}} resetScroll={false} aria-current={view === "upcoming" ? "page" : undefined}>{uiText("Удахгүй ")}<span>{all.filter(future).length}</span></Link>
           </AnimatedSegments>
           <Select label={uiText("Арга хэмжээний төрөл")} value={kind} options={KINDS.map(k => ({value: k, label: KIND_LABEL[k]}))} onChange={k => void navigate({search: prev => ({...prev, kind: k === "all" ? undefined : k}), resetScroll: false})} />
         </div>
       </header>
+      <EventInbox/>
       {q.isPending ? <p className="skeleton" role="status">{uiText("Арга хэмжээг ачаалж байна…")}</p>
         : q.isError ? <div className="empty"><p>{uiText("Арга хэмжээг ачаалж чадсангүй.")}</p><button className="ev-glass-button" type="button" onClick={() => void q.refetch()}>{uiText("Дахин ачаалах")}</button></div>
-        : !shown.length ? <div className="empty"><p>{view === "past" ? uiText("Өнгөрсөн арга хэмжээ одоогоор алга.") : uiText("Удахгүй болох арга хэмжээ одоогоор алга.")}</p><Link className="ev-glass-button" to="/events" search={{view: view === "past" ? "upcoming" : undefined}}> {view === "past" ? uiText("Удахгүй болохыг үзэх") : uiText("Өнгөрснийг үзэх")} →</Link></div>
+        : !shown.length ? <div className="empty"><p>{view === "past" ? uiText("Өнгөрсөн арга хэмжээ одоогоор алга.") : uiText("Удахгүй болох арга хэмжээ одоогоор алга.")}</p><Link className="ev-glass-button" to="/events" search={{view: view === "past" ? "upcoming" : "past"}}> {view === "past" ? uiText("Удахгүй болохыг үзэх") : uiText("Өнгөрснийг үзэх")} →</Link></div>
         : <ul className="ev-archive-cards">{shown.map(e => <li key={e.id}><EventCard e={e} now={now} /></li>)}</ul>}
     </div>
   </main>;
@@ -62,11 +64,12 @@ function EventCard({e, now}: {e: EventItem; now: number}) {
   return <Link className="ev-archive-card" to="/events/$eventId" params={{eventId: String(e.id)}}>
     <div className="ev-archive-art" data-theme={e.theme}>
       {e.coverUrl ? <img src={e.coverUrl} alt="" loading="lazy" /> : <><span className="ev-archive-orbit" aria-hidden="true" /><span className="ev-archive-sticker" aria-hidden="true">{e.sticker || "🏃"}</span><span className="ev-archive-word" aria-hidden="true">7K</span></>}
-      <span className="ev-archive-status">{phase === "past" ? uiText("Өнгөрсөн") : phase === "closed" ? uiText("RSVP хаагдсан") : uiText("RSVP нээлттэй")}</span>
+      <span className="ev-archive-status">{e.cancelledAt?uiText("Цуцлагдсан"):phase === "past" ? uiText("Өнгөрсөн") : phase === "closed" ? uiText("RSVP хаагдсан") : uiText("RSVP нээлттэй")}</span>
     </div>
     <div className="ev-archive-body"><p className="label"><time dateTime={e.startsAt}>{parts(e.startsAt).y} · {dayMonth(e.startsAt)} · {time(e.startsAt)}</time></p>
       <h2>{e.title}</h2><p className="muted">{e.place}</p><p className="ev-archive-meta">{KIND_LABEL[e.kind]} · {e.distanceKm} {uiText(" км · ")}{fee(e.feeMnt)}</p>
-      <div className="ev-archive-foot"><span>{phase === "past" ? uiText("{0} хүн бүртгүүлсэн", e.goingCount) : uiText("{0} хүн ирнэ", e.goingCount)}</span><span aria-hidden="true">↗</span></div>
+      <div className="ev-archive-foot"><span>{e.countsVisible===false?"":phase === "past" ? uiText("{0} хүн бүртгүүлсэн", e.goingCount) : uiText("{0} хүн ирнэ", e.goingCount)}</span><span aria-hidden="true">↗</span></div>
+      {e.my?.status&&<p className="label">{{going:uiText("Та бүртгүүлсэн"),pending:uiText("Зөвшөөрөл хүлээж байна"),waitlist:uiText("Хүлээлгийн жагсаалт"),maybe:uiText("Магадгүй"),declined:uiText("Ирэхгүй")}[e.my.status]}</p>}
       {e.isDemo && <DemoChip />}
     </div>
   </Link>;

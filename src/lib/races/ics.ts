@@ -16,7 +16,7 @@ export function buildCombinedIcs(races:NativeRace[],events:EventItem[],lang:Lang
  const compactTime=(date:string)=>new Date(date).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
  const items=events.flatMap(e=>[
   'BEGIN:VEVENT',`UID:7k-event-${e.id}@the7k.club`,`DTSTAMP:${compactTime(new Date().toISOString())}`,
-  `DTSTART:${compactTime(e.startsAt)}`,`SUMMARY:${esc(e.title)}`,`LOCATION:${esc(e.place)}`,
+  `SEQUENCE:${e.revision??0}`,`DTSTART:${compactTime(e.startsAt)}`,...(e.endsAt?[`DTEND:${compactTime(e.endsAt)}`]:[]),...(e.cancelledAt?["STATUS:CANCELLED"]:[]),`URL:https://www.the7k.club/events/${e.id}`,`SUMMARY:${esc(e.title)}`,`LOCATION:${esc(e.place)}`,
   `DESCRIPTION:${esc(e.description)}`,'END:VEVENT',
  ]).map(fold).join('\r\n');
  return buildIcs(races.filter(r=>!r.dateApprox),lang).replace('END:VCALENDAR',items?items+'\r\nEND:VCALENDAR':'END:VCALENDAR');

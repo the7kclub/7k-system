@@ -7,5 +7,5 @@ export interface MemberProfile extends MemberCard {
 }
 export interface AlbumCard {eventId:number;title:string;date:string;place:string;coverUrl:string|null;photoCount:number;isDemo:boolean}
 export interface AlbumPhoto {id:number;imageUrl:string;caption:string;author:MemberCard;canDelete:boolean}
-export interface Album extends AlbumCard {photos:AlbumPhoto[]}
+export interface Album extends AlbumCard {photos:AlbumPhoto[];page?:number;pages?:number;canUpload?:boolean}
 export interface ImageInput {assetId?:string;imageUrl?:string}

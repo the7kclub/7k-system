@@ -1,3 +1,5 @@
+import {experienceOf} from "../lib/event-options";
+import type {EventExperience} from "../lib/event-options";
 import type {Knex} from "knex";
 import type {
   Achievement, AttendanceRow, Challenge, EventItem, EventReaction, EventKind, EventTheme, MyRsvp,
@@ -77,6 +79,7 @@ export const checkinOpen = (startsAt: Date | string, now = Date.now()) => {
 };
 
 export interface EventRow {
+  ends_at?: Date|string|null; cancelled_at?:Date|string|null; experience?:EventExperience; revision?:number;
   id           : number;
   title        : string;
   kind         : string;
@@ -106,12 +109,13 @@ export async function eventItems(
 ): Promise<EventItem[]> {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
+  const viewer=userId?await q("users").where({id:userId}).first("role"):null;
+  const staff=viewer?.role==="admin"||viewer?.role==="organizer";
 
   const counts = new Map<number, Record<string, number>>();
   for (const c of await q("rsvps").whereIn("event_id", ids)
     .groupBy("event_id", "status")
-    .select("event_id", "status").count<{event_id: number; status: string;
-      n: string}[]>("* as n")) {
+    .select("event_id", "status").select(q.raw("sum(1 + plus_ones) as n"))) {
     const m = counts.get(c.event_id) ?? {};
     m[c.status] = Number(c.n);
     counts.set(c.event_id, m);
@@ -120,9 +124,9 @@ export async function eventItems(
   const mine = new Map<number, MyRsvp>();
   if (userId != null) {
     for (const r of await q("rsvps").whereIn("event_id", ids)
-      .where({user_id: userId}).select("event_id", "status"))
+      .where({user_id: userId}).select("event_id", "status", "details", "plus_ones", "notify"))
       mine.set(r.event_id, {status: r.status as RsvpStatus,
-        waitlistPosition: null, checkedIn: false});
+        waitlistPosition: null, checkedIn: false, details:{...r.details,plusOnes:r.plus_ones,notify:r.notify}});
     const waiting = [...mine].filter(([, m]) => m.status === "waitlist")
       .map(([id]) => id);
     if (waiting.length) {
@@ -146,7 +150,9 @@ export async function eventItems(
   return rows.map((r): EventItem => {
     const c     = counts.get(r.id) ?? {};
     const going = c.going ?? 0;
+    const visible=experienceOf(r.experience).showCounts||staff;
     return {
+      revision:r.revision??0,endsAt:r.ends_at ? iso(r.ends_at):null, cancelledAt:r.cancelled_at ? iso(r.cancelled_at):null,experience:experienceOf(r.experience),countsVisible:visible,
       id            : r.id,
       title         : r.title,
       kind          : r.kind as EventKind,
@@ -161,10 +167,10 @@ export async function eventItems(
       description   : r.description ?? "",
       coverUrl      : r.cover_url,
       sticker       : r.sticker,
-      goingCount    : going,
-      waitlistCount : c.waitlist ?? 0,
-      maybeCount    : c.maybe ?? 0,
-      seatsLeft     : r.capacity == null ? null
+      goingCount    : visible?going:0,
+      waitlistCount : visible?(c.waitlist ?? 0):0,
+      maybeCount    : visible?(c.maybe ?? 0):0,
+      seatsLeft     : !visible||r.capacity == null ? null
         : Math.max(0, Number(r.capacity) - going),
       isDemo        : !!r.is_demo,
       my            : userId == null ? null : mine.get(r.id)
@@ -184,20 +190,14 @@ export async function eventItem(
 
 /** Moves the waitlist up into the free seats, first in line first. */
 export async function promoteWaitlist(trx: Q, event: EventRow): Promise<void> {
-  if (!event.published || new Date(event.rsvp_closes_at ?? event.starts_at).getTime() <= Date.now() || new Date(event.starts_at).getTime() <= Date.now()) return;
-  const waiting = trx("rsvps").where({event_id: event.id, status: "waitlist"})
-    .orderBy([{column: "updated_at"}, {column: "id"}]);
-  if (event.capacity != null) {
-    const [{n}] = await trx("rsvps")
-      .where({event_id: event.id, status: "going"})
-      .count<{n: string}[]>("* as n");
-    const free = Number(event.capacity) - Number(n);
-    if (free <= 0) return;
-    waiting.limit(free);
+  if (!event.published || event.cancelled_at || new Date(event.rsvp_closes_at ?? event.starts_at).getTime() <= Date.now() || new Date(event.starts_at).getTime() <= Date.now()) return;
+  const waiting = await trx("rsvps").where({event_id:event.id,status:"waitlist"}).orderBy([{column:"updated_at"},{column:"id"}]);
+  const used=Number((await trx("rsvps").where({event_id:event.id,status:"going"}).select(trx.raw("coalesce(sum(1+plus_ones),0) as n")).first())?.n??0);
+  let free=event.capacity==null?Infinity:Number(event.capacity)-used;
+  for(const r of waiting){const seats=1+r.plus_ones;if(seats>free)break;
+    await trx("rsvps").where({id:r.id}).update({status:"going",updated_at:trx.fn.now()});free-=seats;
+    await (await import("./event-notifications")).notify(trx,event.id,r.user_id,"promotion",`promotion:${r.id}:${new Date(r.updated_at).toISOString()}`);
   }
-  const ids = await waiting.pluck("id");
-  if (ids.length) await trx("rsvps").whereIn("id", ids)
-    .update({status: "going", updated_at: trx.fn.now()});
 }
 
 /** The fixed set of reactions on an invite. */
@@ -314,7 +314,7 @@ export async function buildProfile(
     checked_at: Date | string}[] = await q("attendance as a")
     .join("events as e", "e.id", "a.event_id")
     .where("a.user_id", u.id)
-    .modify(query=>{if(membersOnly)query.where("e.published",true);})
+    .modify(query=>{if(membersOnly){query.where("e.published",true);if(viewerId!==u.id)query.whereRaw("coalesce(e.experience->>'guestList','members') = 'members'").whereRaw("coalesce(e.experience->>'visibility','public') = 'public'");}})
     .orderBy("e.starts_at", "asc")
     .select("a.event_id", "e.title", "e.kind", "e.starts_at", "e.distance_km",
       "a.checked_at");
@@ -378,7 +378,7 @@ export async function buildProfile(
 
   const upcomingRows = await q<EventRow>("events as e")
     .join("rsvps as r", "r.event_id", "e.id")
-    .where("r.user_id", u.id).whereIn("r.status", ["going", "waitlist"])
+    .where("r.user_id", u.id).whereIn("r.status", ["going", "waitlist", "pending"])
     .modify(query=>{if(membersOnly)query.whereRaw("false");})
     .where("e.published", true)
     .where("e.starts_at", ">", new Date(Date.now() - CHECKIN_AFTER_MS))

@@ -1,3 +1,4 @@
+import {decideRsvp} from "../../server/event-ecosystem";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../../lib/i18n";
 import {useState} from "react";
 import {Link} from "@tanstack/react-router";
@@ -9,6 +10,7 @@ import {fullDay, time} from "../../lib/format";
 import {useDebounced, useRefresh, type TabProps} from "./common";
 
 const STATUS: Record<RsvpStatus, string> = {
+  get pending(){return uiText("Зөвшөөрөл хүлээж байна");},
   get going(){return uiText("Ирнэ");},
   get waitlist(){return uiText("Хүлээлгэнд");},
   get maybe(){return uiText("Магадгүй");},
@@ -79,6 +81,7 @@ function Roster({eventId, q, setQ}: {eventId: number; q: string; setQ: (q: strin
     },
   });
 
+  const decision=useMutation({mutationFn:(v:{userId:number;approve:boolean})=>decideRsvp({data:{eventId,...v}}),onSuccess:()=>refresh(key,["admin","events"],...ATT_KEYS),onError:toastError});
   if (data.isPending) return <p className="skeleton">{uiText("Ачааллаж байна…")}</p>;
   if (data.isError) return <p className="empty">{uiText("Ирцийн жагсаалтыг ачаалж чадсангүй. ")}<button type="button" className="link" onClick={() => void data.refetch()}>{uiText("Дахин ачаалах")}</button></p>;
 
@@ -104,6 +107,7 @@ function Roster({eventId, q, setQ}: {eventId: number; q: string; setQ: (q: strin
       </section>
 
       <div className="adm-bar">
+        <button type="button" className="btn btn-quiet" onClick={()=>{const cell=(v:unknown)=>{let s=String(v??"");if(/^[=+@\-\t\r]/.test(s))s="\'"+s;return `"${s.replaceAll('"','""')}"`;};const lines=[[uiText("Нэр"),"7K ID",uiText("Төлөв"),uiText("Сонгосон зай"),uiText("Хурдны бүлэг"),uiText("Нэмэлт хүн"),uiText("Ирц")],...rows.map(r=>[r.name,r.clubId,r.status?STATUS[r.status]:"",r.details?.distance,r.details?.pace,r.details?.plusOnes??0,r.checkedIn?uiText("Ирсэн"):uiText("Ирээгүй")])];const url=URL.createObjectURL(new Blob(["\uFEFF"+lines.map(row=>row.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=`7k-roster-${eventId}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>{uiText("Бүртгэл татах (.csv)")}</button>
         <input className="input adm-search" type="search" value={q} placeholder={uiText("Нэр эсвэл 7K ID-аар хайх")}
           aria-label={uiText("Гүйгч хайх")} onChange={(e) => setQ(e.target.value)} />
         <button type="button" className="btn btn-quiet" onClick={() => setAdding(true)}>{uiText("Гүйгч нэмэх")}</button>
@@ -120,7 +124,7 @@ function Roster({eventId, q, setQ}: {eventId: number; q: string; setQ: (q: strin
               <div className="adm-roster-who">
                 <span className="adm-roster-name">{r.name}</span>
                 <span className="adm-mono muted">{r.clubId}</span>
-                <span className="muted">{r.status ? STATUS[r.status] : uiText("Бүртгэлгүй ирсэн")}</span>
+                <span className="muted">{r.status ? STATUS[r.status] : uiText("Бүртгэлгүй ирсэн")}</span><span className="muted">{r.details?.distance} {r.details?.pace} {r.details?.plusOnes?`+${r.details.plusOnes}`:""}</span>{r.checkedAt&&<time>{time(r.checkedAt)}</time>}{r.details?.answers&&Object.entries(r.details.answers).map(([q,a])=><small key={q}>{q}: {a}</small>)}{r.status==="pending"&&<span className="ev-actions"><button className="btn btn-small" disabled={decision.isPending} onClick={()=>decision.mutate({userId:r.userId,approve:true})}>{uiText("Зөвшөөрөх")}</button><button className="btn btn-quiet btn-small" disabled={decision.isPending} onClick={()=>decision.mutate({userId:r.userId,approve:false})}>{uiText("Татгалзах")}</button></span>}
               </div>
               <button type="button" className="adm-check" aria-pressed={r.checkedIn}
                 aria-label={`${r.name}: ${r.checkedIn ? uiText("Ирсэн") : uiText("Ирээгүй")}`}

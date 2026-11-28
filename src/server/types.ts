@@ -1,3 +1,4 @@
+import type {EventExperience, RsvpDetails} from "../lib/event-options";
 import type {NativeRace} from "../lib/races/model";
 // Shapes both sides share. Types only — safe to import anywhere.
 
@@ -16,15 +17,21 @@ export interface User {
 export type EventKind  = "weekly" | "race" | "social";
 export type EventTheme = "dawn" | "ember" | "snow" | "night";
 /** going beyond the capacity becomes waitlist on the server. */
-export type RsvpStatus = "going" | "waitlist" | "maybe" | "declined";
+export type RsvpStatus = "going" | "waitlist" | "maybe" | "declined" | "pending";
 
 export interface MyRsvp {
+  details?: RsvpDetails;
   status           : RsvpStatus | null;
   waitlistPosition : number | null;   // 1 = next in line
   checkedIn        : boolean;
 }
 
 export interface EventItem {
+  revision?:number;
+  endsAt?: string|null;
+  cancelledAt?: string|null;
+  experience?: EventExperience;
+  countsVisible?: boolean;
   id            : number;
   title         : string;
   kind          : EventKind;
@@ -48,6 +55,7 @@ export interface EventItem {
 }
 
 export interface EventGuest {
+  distance?:string; pace?:string; plusOnes?:number;
   avatarUrl? : string|null;
   name      : string;
   clubId    : string;                 // «7K-0427»
@@ -57,6 +65,7 @@ export interface EventGuest {
 }
 
 export interface EventComment {
+  canEdit?:boolean; announcement?:boolean; reportCount?:number; editedAt?:string|null;
   avatarUrl? : string|null;
   id        : number;
   name      : string;
@@ -73,6 +82,11 @@ export interface EventReaction {
 }
 
 export interface EventDetail extends EventItem {
+  isDraft?:boolean;
+  guestListVisible?: boolean;
+  canPost?: boolean;
+  hasMoreComments?:boolean;
+  announcements?:EventComment[];
   guests      : EventGuest[];         // going first, then maybe, then waitlist
   comments    : EventComment[];       // newest first
   reactions   : EventReaction[];      // always the same fixed set, count may be 0
@@ -202,6 +216,7 @@ export interface AdminEvent extends EventItem {
 }
 
 export interface RosterRow {
+  details?:RsvpDetails; checkedAt?:string|null;
   userId    : number;
   name      : string;
   clubId    : string;
@@ -231,6 +246,8 @@ export interface AdminUser {
 }
 
 export interface EventInput {
+  endsAt?:string|null;
+  experience?:EventExperience;
   id?         : number;
   title       : string;
   kind        : EventKind;

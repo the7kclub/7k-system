@@ -1,3 +1,8 @@
+import {ImagePicker} from "../MemberBasics";
+import {useIsMutating} from "@tanstack/react-query";
+import {EventSettings} from "./EventSettings";
+import {experienceOf,type EventExperience} from "../../lib/event-options";
+import {manageEvent} from "../../server/event-ecosystem";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../../lib/i18n";
 import {useState} from "react";
 import {Link} from "@tanstack/react-router";
@@ -37,6 +42,7 @@ export default function EventsTab({search, go}: TabProps) {
     onSettled  : () => setDoomed(null),
   });
 
+  const manage=useMutation({mutationFn:(v:{id:number;action:"cancel"|"duplicate"})=>manageEvent({data:v}),onSuccess:(r,_v)=>{refresh(...EVENT_KEYS);if(_v.action==="duplicate")go({edit:String(r.id)});},onError:toastError});
   const editing = search.edit === "new" ? null
     : list.data?.find((e) => String(e.id) === search.edit);
 
@@ -81,14 +87,14 @@ export default function EventsTab({search, go}: TabProps) {
                 </span>
                 <span data-label={uiText("Код")} className="adm-mono">{e.checkinCode}</span>
                 <span data-label={uiText("Төлөв")}>
-                  <span className={`adm-pill${e.published ? " adm-pill--on" : ""}`}>{e.published ? uiText("Нийтэлсэн") : uiText("Ноорог")}</span>
+                  <span className={`adm-pill${e.published ? " adm-pill--on" : ""}`}>{e.cancelledAt?uiText("Цуцлагдсан"):e.published ? uiText("Нийтэлсэн") : uiText("Ноорог")}</span>
                   <small className="muted">RSVP: {fullDay(e.rsvpClosesAt)} · {time(e.rsvpClosesAt)}</small>
                 </span>
                 <span className="adm-actions">
                   <Link className="btn btn-quiet btn-small" to="/events/$eventId" params={{eventId: String(e.id)}}>{uiText("Урилга")}</Link>
                   <Link className="btn btn-quiet btn-small" to="/admin" search={{tab: "roster", event: e.id}}>{uiText("Ирц")}</Link>
                   <button type="button" className="btn btn-quiet btn-small" onClick={() => go({edit: String(e.id)})}>{uiText("Засах")}</button>
-                  <button type="button" className="btn btn-quiet btn-small" onClick={() => setDoomed(e)}>{uiText("Устгах")}</button>
+                  <button type="button" className="btn btn-quiet btn-small" disabled={manage.isPending} onClick={()=>manage.mutate({id:e.id,action:"duplicate"})}>{uiText("Хувилах")}</button>{!e.cancelledAt&&<button type="button" className="btn btn-quiet btn-small" onClick={() => setDoomed(e)}>{e.published?uiText("Цуцлах"):uiText("Устгах")}</button>}
                 </span>
               </div>
             ))}
@@ -96,10 +102,11 @@ export default function EventsTab({search, go}: TabProps) {
         )}
 
       {doomed && (
-        <Confirm title={uiText("Арга хэмжээг устгах уу?")}
-          body={<>«{doomed.title}» ({fullDay(doomed.startsAt)}{uiText(") устана. Бүртгүүлсэн ")}{doomed.goingCount} {uiText(" гүйгчийн бүртгэл, ирц, сэтгэгдэл хамт устана.")}</>}
-          yes={remove.isPending ? uiText("Устгаж байна…") : uiText("Устгах")}
-          onYes={() => !remove.isPending && remove.mutate(doomed.id)}
+        <Confirm title={doomed.published?uiText("Арга хэмжээг цуцлах уу?"):uiText("Арга хэмжээг устгах уу?")}
+          body={doomed.published?uiText("Урилга архивт үлдэж, бүртгүүлсэн хүмүүст дотоод мэдэгдэл очно."):uiText("Ноорог болон холбогдох өгөгдөл устана.")}
+          yes={doomed.published?uiText("Арга хэмжээг цуцлах"):uiText("Устгах")}
+          no={uiText("Үлдэх")}
+          onYes={() => {if(doomed.published){manage.mutate({id:doomed.id,action:"cancel"});setDoomed(null);}else if(!remove.isPending)remove.mutate(doomed.id);}}
           onNo={() => setDoomed(null)} />
       )}
     </div>
@@ -108,6 +115,7 @@ export default function EventsTab({search, go}: TabProps) {
 
 // ── the form ──────────────────────────────────────────────────────────
 interface Draft {
+  endsAt:string|null; experience:EventExperience;
   title: string; kind: EventKind; theme: EventTheme; startsAt: string; rsvpClosesAt: string | null;
   place: string; mapQuery: string; distance: string; fee: string; capacity: string;
   description: string; sticker: string; coverUrl: string; published: boolean;
@@ -125,9 +133,10 @@ function draftOf(e: AdminEvent | null): Draft {
   if (!e) return {
     title: uiText("Бямба гарагийн 7 км"), kind: "weekly", theme: "dawn", startsAt: nextSaturday(),
     rsvpClosesAt: null, place: "", mapQuery: "", distance: "7", fee: "0", capacity: "",
-    description: "", sticker: "🥶", coverUrl: "", published: true,
+    description: "", sticker: "🥶", coverUrl: "", published: false,endsAt:null,experience:experienceOf(),
   };
   return {
+    endsAt:e.endsAt??null,experience:experienceOf(e.experience),
     title: e.title, kind: e.kind, theme: e.theme, startsAt: e.startsAt,
     rsvpClosesAt: e.rsvpDeadlineCustom ? e.rsvpClosesAt : null,
     place: e.place, mapQuery: e.mapQuery, distance: String(e.distanceKm), fee: String(e.feeMnt),
@@ -139,6 +148,7 @@ function draftOf(e: AdminEvent | null): Draft {
 function EventForm({event, onDone}: {event: AdminEvent | null; onDone: () => void}) {
   useSiteLanguage();
   const refresh = useRefresh();
+  const uploading=useIsMutating({mutationKey:["member-image-upload"]});
   const [d, setD]       = useState<Draft>(() => draftOf(event));
   const [errs, setErrs] = useState<Partial<Record<keyof Draft, string>>>({});
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
@@ -153,6 +163,7 @@ function EventForm({event, onDone}: {event: AdminEvent | null; onDone: () => voi
   });
 
   const submit = () => {
+    if(uploading||save.isPending)return;
     const e: Partial<Record<keyof Draft, string>> = {};
     const distance = toNumber(d.distance);
     const fee      = toNumber(d.fee);
@@ -168,6 +179,7 @@ function EventForm({event, onDone}: {event: AdminEvent | null; onDone: () => voi
     setErrs(e);
     if (Object.keys(e).length) { toast(uiText("Талбаруудаа шалгана уу"), "error"); return; }
     save.mutate({
+      endsAt:d.endsAt,experience:{...d.experience,distances:d.experience.distances.map(v=>v.trim()).filter(Boolean),paces:d.experience.paces.map(v=>v.trim()).filter(Boolean),questions:d.experience.questions.map(v=>v.trim()).filter(Boolean)},
       ...(event ? {id: event.id} : {}),
       title       : d.title.trim(),
       kind        : d.kind,
@@ -189,7 +201,7 @@ function EventForm({event, onDone}: {event: AdminEvent | null; onDone: () => voi
   const feeNow = toNumber(d.fee);
   return (
     <Sheet title={event ? uiText("«{0}» засах", event.title) : uiText("Шинэ арга хэмжээ")}
-      onSubmit={submit} onCancel={onDone} busy={save.isPending}>
+      onSubmit={submit} onCancel={onDone} busy={save.isPending||!!uploading}>
       <Field as="label" label={uiText("Нэр")} error={errs.title} wide>
         <input className="input" value={d.title} onChange={(x) => set("title", x.target.value)} />
       </Field>
@@ -211,6 +223,8 @@ function EventForm({event, onDone}: {event: AdminEvent | null; onDone: () => voi
       <Field label={uiText("Огноо, цаг (Улаанбаатар)")} wide>
         <DateTimeField value={d.startsAt} onChange={(v) => set("startsAt", v)} />
       </Field>
+      <Field label={uiText("Дуусах цаг")} wide><Switch label={uiText("Дуусах цаг")} on={!!d.endsAt} onChange={on=>set("endsAt",on?new Date(Date.parse(d.startsAt)+3600000).toISOString():null)} yes={uiText("Тодорхой")} no={uiText("Тодорхойгүй")}/>{d.endsAt&&<DateTimeField value={d.endsAt} onChange={v=>set("endsAt",v)}/>}</Field>
+      <EventSettings value={d.experience} onChange={v=>set("experience",v)}/>
       <Field label={uiText("RSVP бүртгэл хаах")} error={errs.rsvpClosesAt} wide>
         <Switch on={d.rsvpClosesAt !== null} onChange={on => set("rsvpClosesAt", on ? d.startsAt : null)}
           yes={uiText("Сонгосон цагт")} no={uiText("Эхлэх үед")} label={uiText("Бүртгэл хаах цаг сонгох")} />
@@ -246,9 +260,8 @@ function EventForm({event, onDone}: {event: AdminEvent | null; onDone: () => voi
           ))}
         </div>
       </Field>
-      <Field as="label" label={uiText("Зургийн хаяг (заавал биш)")} error={errs.coverUrl}>
-        <input className="input" value={d.coverUrl} placeholder={uiText("https://… эсвэл /img/2-hero.png")}
-          onChange={(x) => set("coverUrl", x.target.value)} />
+      <Field label={uiText("Урилгын зураг")} error={errs.coverUrl} wide>
+        <ImagePicker purpose="event" label={uiText("Урилгын зураг")} value={d.coverUrl.startsWith("/media/")?{assetId:d.coverUrl.slice(7),imageUrl:d.coverUrl}:{imageUrl:d.coverUrl}} onChange={v=>set("coverUrl",v.imageUrl??"")}/>
       </Field>
       <Field label={uiText("Нийтлэх эсэх")}>
         <Switch on={d.published} onChange={(v) => set("published", v)} yes={uiText("Нийтэлсэн")} no={uiText("Ноорог")} label={uiText("Нийтлэх эсэх")} />

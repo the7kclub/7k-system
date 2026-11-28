@@ -8,6 +8,7 @@ import {migrate}               from "./migrate";
 // served as such; everything else (the page shell, server functions) goes
 // to TanStack Start. Behind nginx it listens on UNIX_SOCKET, else on PORT.
 await migrate();
+const stopReminders=(await import("../src/server/event-notifications")).startEventReminders((await import("../src/server/db")).db());
 const entry = await import(
   pathToFileURL(path.resolve("dist/server/server.js")).href);
 const root  = path.resolve("dist/client");
@@ -69,6 +70,7 @@ if (socket) {
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
+    stopReminders();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(1), 5000).unref();
   });
