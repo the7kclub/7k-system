@@ -38,7 +38,7 @@ function SectionLink({section, children, onClick, className}: {
 }
 
 const PRIMARY_TABS: SoftTab[] = [
-  {id:"/events",to:"/events",get label(){return uiText("Гүйлтүүд");},icon:"sun"},
+  {id:"/events",to:"/events",get label(){return uiText("Арга хэмжээ");},icon:"sun"},
   {id:"/calendar",to:"/calendar",get label(){return uiText("Хуанли");},icon:"calendar"},
   {id:"/community",to:"/community",get label(){return uiText("Клуб");},icon:"rings"},
   {id:"/shop",href:SHOP_URL,get label(){return uiText("Дэлгүүр");},icon:"shop"},
