@@ -285,6 +285,7 @@ function Invite({ev}: {ev: EventDetail}) {
             </>
           )}
 
+          {!past&&!ev.cancelledAt&&ev.kind!=="social"&&<p className="ev-note"><Link className="link" to="/first-run">{uiText("Анх удаа гүйх гэж байна уу?")} →</Link></p>}
           {status==="pending"&&!ev.cancelledAt&&<section className="ev-block" role="status"><h2>{uiText("Зөвшөөрөл хүлээж байна")}</h2><p className="muted">{uiText("Зохион байгуулагч хүсэлтийг хянана.")}</p>{!past&&<button className="btn btn-quiet" disabled={busy} onClick={()=>setAsking({to:"cancel"})}>{uiText("Бүртгэл цуцлах")}</button>}</section>}
           {my?.status&&<section className="ev-block"><p>{my.details?.distance} {my.details?.pace} {my.details?.plusOnes?uiText("Нэмэлт хүн: {0}",my.details.plusOnes):""}</p><EventNotificationPreference event={ev}/><Link className="link" to="/events">{uiText("Эвентийн мэдэгдэл")}</Link></section>}
           {ev.checkinOpen && status==="going" && !my?.checkedIn && <CheckIn ev={ev} />}

@@ -13,6 +13,7 @@ import { Route as ShopRouteImport } from './routes/shop'
 import { Route as RacesRouteImport } from './routes/races'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as FirstRunRouteImport } from './routes/first-run'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -48,6 +49,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirstRunRoute = FirstRunRouteImport.update({
+  id: '/first-run',
+  path: '/first-run',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommunityRoute = CommunityRouteImport.update({
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/calendar': typeof CalendarRoute
   '/community': typeof CommunityRoute
+  '/first-run': typeof FirstRunRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/races': typeof RacesRouteWithChildren
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/calendar': typeof CalendarRoute
   '/community': typeof CommunityRoute
+  '/first-run': typeof FirstRunRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/shop': typeof ShopRoute
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/calendar': typeof CalendarRoute
   '/community': typeof CommunityRoute
+  '/first-run': typeof FirstRunRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/races': typeof RacesRouteWithChildren
@@ -204,6 +213,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/calendar'
     | '/community'
+    | '/first-run'
     | '/login'
     | '/profile'
     | '/races'
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/calendar'
     | '/community'
+    | '/first-run'
     | '/login'
     | '/profile'
     | '/shop'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/calendar'
     | '/community'
+    | '/first-run'
     | '/login'
     | '/profile'
     | '/races'
@@ -270,6 +282,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   CalendarRoute: typeof CalendarRoute
   CommunityRoute: typeof CommunityRoute
+  FirstRunRoute: typeof FirstRunRoute
   LoginRoute: typeof LoginRoute
   ProfileRoute: typeof ProfileRoute
   RacesRoute: typeof RacesRouteWithChildren
@@ -311,6 +324,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/first-run': {
+      id: '/first-run'
+      path: '/first-run'
+      fullPath: '/first-run'
+      preLoaderRoute: typeof FirstRunRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/community': {
@@ -451,6 +471,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   CalendarRoute: CalendarRoute,
   CommunityRoute: CommunityRoute,
+  FirstRunRoute: FirstRunRoute,
   LoginRoute: LoginRoute,
   ProfileRoute: ProfileRoute,
   RacesRoute: RacesRouteWithChildren,
