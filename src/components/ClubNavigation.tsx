@@ -1,3 +1,4 @@
+import {CornerBrand} from "./CornerBrand";
 import {BRAND_ASSETS} from "../lib/brand";
 import {ClubSocialLinks} from "./ClubSocialLinks";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
@@ -78,7 +79,7 @@ export function ClubNavigation() {
   }, [open]);
   return <>
     <a className="club-skip" href="#club-content">{uiText("Агуулга руу очих")}</a>
-    <Link className="club-corner-brand" to="/" aria-label={uiText("7K — нүүр хуудас")}><img src={BRAND_ASSETS.club} width={1000} height={300} alt=""/></Link>
+    <CornerBrand/>
     <div className="club-nav-controls">
       <Link ref={toggle} className="soft-tabs-account club-menu-trigger" to={user?"/profile":"/login"}
         search={user?undefined:{next:pathname}} role={open?undefined:"button"}

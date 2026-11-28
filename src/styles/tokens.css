@@ -1,6 +1,13 @@
 /* 7K — design tokens. Every page styles only through these. See DESIGN.md. */
 :root {
   --club-corner-logo-w: 128px;
+  --club-logo-neon-pad: var(--s5);
+  --club-logo-neon-period: 2s;
+  --club-logo-neon-fill: var(--stream-beam);
+  --club-logo-neon-rim: var(--brand-teal);
+  --club-logo-neon-inner: var(--brand-violet);
+  --club-logo-neon-glow: var(--brand-violet);
+  --club-logo-neon-haze: color-mix(in srgb, var(--brand-violet) 55%, var(--cal-bg));
   --ev-stack-tilt: 4deg;
   --event-inbox-h: 400px;
   --member-card-min: 280px;
