@@ -10,8 +10,7 @@
 body:has(.home) .club-finish { padding-bottom: calc(var(--s10) + env(safe-area-inset-bottom, 0px)); }
 .club-finish a { text-decoration: none; }
 .club-finish a:hover { text-decoration: underline; }
-.club-finish-top, .club-finish-base { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--s4); font: 400 var(--t-label)/1.5 var(--font-mono); }
-.club-finish-top { padding-bottom: var(--s6); border-bottom: var(--hairline) solid var(--frost-line); }
+.club-finish-base { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--s4); font: 400 var(--t-label)/1.5 var(--font-mono); }
 .club-finish-main { display: flex; align-items: center; justify-content: space-between; gap: var(--s8); padding: var(--s8) 0; }
 .club-finish-mark { display: block; width: var(--club-footer-mark); max-width: 45%; transform: rotate(var(--club-bib-angle)); }
 .club-finish-words { margin-right: var(--s8); }
@@ -85,16 +84,17 @@ body:has(.home) .club-finish { padding-bottom: calc(var(--s10) + env(safe-area-i
 @media(max-width:760px){.club-corner-brand{top:var(--s3)}}
 
 /* The SVG stays white at rest; its alpha drives the pointer-origin neon ripple. */
-.club-corner-brand { isolation:isolate; }
-.club-corner-brand img { position:relative; z-index:1; }
-.club-logo-neon { position:absolute; z-index:0; pointer-events:none; width:calc(100% + var(--club-logo-neon-pad) * 2); height:calc(var(--club-corner-logo-w) * .3 + var(--club-logo-neon-pad) * 2); max-width:none; left:calc(-1 * var(--club-logo-neon-pad)); top:50%; transform:translateY(-50%); opacity:0; transition:opacity var(--motion-control); }
-.club-corner-brand[data-active="true"][data-renderer="webgl"] .club-logo-neon { opacity:1; }
-.club-corner-brand[data-active="true"][data-renderer="fallback"] img { animation:club-logo-neon-fallback var(--club-logo-neon-period) ease-in-out infinite; }
+.club-neon-brand { isolation:isolate; }
+.club-finish-mark.club-neon-brand { position:relative; --club-logo-neon-pad:var(--club-footer-neon-pad); }
+.club-neon-brand img { position:relative; z-index:1; }
+.club-logo-neon { position:absolute; z-index:0; pointer-events:none; width:calc(100% + var(--club-logo-neon-pad) * 2); height:calc(100% + var(--club-logo-neon-pad) * 2); max-width:none; left:calc(-1 * var(--club-logo-neon-pad)); top:calc(-1 * var(--club-logo-neon-pad)); opacity:0; transition:opacity var(--motion-control); }
+.club-neon-brand[data-active="true"][data-renderer="webgl"] .club-logo-neon { opacity:1; }
+.club-neon-brand[data-active="true"][data-renderer="fallback"] img { animation:club-logo-neon-fallback var(--club-logo-neon-period) ease-in-out infinite; }
 @keyframes club-logo-neon-fallback {
   0%,100% { filter:drop-shadow(0 0 var(--hairline) var(--club-logo-neon-rim)) drop-shadow(0 0 var(--s1) var(--club-logo-neon-haze)); }
   50% { filter:drop-shadow(0 0 var(--hairline) var(--club-logo-neon-rim)) drop-shadow(0 0 var(--s2) var(--club-logo-neon-glow)) drop-shadow(0 0 var(--s3) var(--club-logo-neon-haze)); }
 }
 @media(prefers-reduced-motion:reduce) {
   .club-logo-neon { display:none; }
-  .club-corner-brand[data-active="true"] img { filter:drop-shadow(0 0 var(--s1) var(--club-logo-neon-rim)) drop-shadow(0 0 var(--s2) var(--club-logo-neon-glow)); }
+  .club-neon-brand[data-active="true"] img { filter:drop-shadow(0 0 var(--s1) var(--club-logo-neon-rim)) drop-shadow(0 0 var(--s2) var(--club-logo-neon-glow)); }
 }

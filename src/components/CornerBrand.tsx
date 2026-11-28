@@ -45,7 +45,7 @@ void main(){
  gl_FragColor=vec4(col*a,a);
 }`;
 
-export function CornerBrand() {
+export function CornerBrand({footer = false}: {footer?: boolean}) {
   useLanguage();
   const linkRef = useRef<HTMLAnchorElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -105,15 +105,16 @@ export function CornerBrand() {
 
     const rebuild = () => {
       if (!gl || !program || !image.complete || !image.naturalWidth) return false;
-      const bounds = canvas.getBoundingClientRect(), ink = image.getBoundingClientRect();
+      const canvasStyle = getComputedStyle(canvas), imageStyle = getComputedStyle(image);
+      const inkWidth = parseFloat(imageStyle.width), inkHeight = parseFloat(imageStyle.height);
       dpr = Math.min(2, devicePixelRatio || 1);
-      width = canvas.width = Math.max(1, Math.round(bounds.width * dpr));
-      height = canvas.height = Math.max(1, Math.round(bounds.height * dpr));
-      unitHeight = Math.max(1, ink.height * dpr);
+      width = canvas.width = Math.max(1, Math.round(parseFloat(canvasStyle.width) * dpr));
+      height = canvas.height = Math.max(1, Math.round(parseFloat(canvasStyle.height) * dpr));
+      unitHeight = Math.max(1, inkHeight * dpr);
       const mask = document.createElement("canvas"); mask.width = width; mask.height = height;
       const ctx = mask.getContext("2d", {willReadFrequently: true});
       if (!ctx) return false;
-      const x = (ink.left - bounds.left) * dpr, y = (ink.top - bounds.top) * dpr;
+      const x = (image.offsetLeft - canvas.offsetLeft) * dpr, y = (image.offsetTop - canvas.offsetTop) * dpr;
       // Precompute the supplied effect's eight blur levels from the SVG's alpha,
       // packed into two RGBA textures. No font replacement or path modification.
       for (let half = 0; half < 2; half++) {
@@ -121,7 +122,7 @@ export function CornerBrand() {
         for (let channel = 0; channel < 4; channel++) {
           ctx.clearRect(0, 0, width, height);
           ctx.filter = `blur(${LEVELS[half * 4 + channel] * unitHeight / 88}px)`;
-          ctx.drawImage(image, x, y, ink.width * dpr, ink.height * dpr);
+          ctx.drawImage(image, x, y, inkWidth * dpr, inkHeight * dpr);
           const pixels = ctx.getImageData(0, 0, width, height).data;
           for (let i = 0; i < pixels.length; i += 4) packed[i + channel] = pixels[i + 3];
         }
@@ -173,8 +174,12 @@ export function CornerBrand() {
       if (active()) start(); else { stop(); time = 0; kick.age = 99; }
     };
     const point = (e: PointerEvent) => {
-      const bounds = canvas.getBoundingClientRect();
-      origin.tx = (e.clientX - bounds.left) * dpr; origin.ty = (e.clientY - bounds.top) * dpr;
+      const bounds = link.getBoundingClientRect();
+      const transform = getComputedStyle(link).transform;
+      const matrix = transform === "none" ? new DOMMatrix() : new DOMMatrix(transform);
+      const local = matrix.inverse().transformPoint(new DOMPoint(e.clientX - bounds.left - bounds.width / 2, e.clientY - bounds.top - bounds.height / 2));
+      origin.tx = (local.x + link.clientWidth / 2 - canvas.offsetLeft) * dpr;
+      origin.ty = (local.y + link.clientHeight / 2 - canvas.offsetTop) * dpr;
     };
     const enter = (e: PointerEvent) => { if (e.pointerType === "touch") return; hovered = true; point(e); update(); };
     const move = (e: PointerEvent) => { if (hovered) point(e); };
@@ -207,8 +212,8 @@ export function CornerBrand() {
     };
   }, []);
 
-  return <Link ref={linkRef} className="club-corner-brand" to="/" aria-label={translate("7K — нүүр хуудас")} data-active="false" data-renderer="fallback">
-    <img ref={imageRef} src={BRAND_ASSETS.club} width={1000} height={300} alt=""/>
+  return <Link ref={linkRef} className={`club-neon-brand ${footer ? "club-finish-mark" : "club-corner-brand"}`} to="/" aria-label={translate("7k клүб — нүүр хуудас")} data-active="false" data-renderer="fallback">
+    <img ref={imageRef} className={footer ? "club-mark" : undefined} src={footer ? BRAND_ASSETS.symbol : BRAND_ASSETS.club} width={1000} height={footer ? 1000 : 300} alt=""/>
     <canvas ref={canvasRef} className="club-logo-neon" aria-hidden="true"/>
   </Link>;
 }

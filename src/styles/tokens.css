@@ -2,6 +2,7 @@
 :root {
   --club-corner-logo-w: 128px;
   --club-logo-neon-pad: var(--s5);
+  --club-footer-neon-pad: var(--s7);
   --club-logo-neon-period: 2s;
   --club-logo-neon-fill: var(--stream-beam);
   --club-logo-neon-rim: var(--brand-teal);

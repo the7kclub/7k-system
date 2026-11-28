@@ -108,18 +108,16 @@ export function ClubNavigation() {
 
 export function ClubFooter() {
   useSiteLanguage();
-  const profile = useLocation({select: location => location.pathname === "/profile"});
   return (
     <footer className="club-finish">
-      {!profile && <div className="club-finish-top"><span className="club-eyebrow">{uiText("Энд бариа байхгүй.")}</span><a href="#club-content">{uiText("Дахиад эхэл ↗")}</a></div>}
       <div className="club-finish-main">
-        <Link to="/" className="club-finish-mark" aria-label={uiText("7K — нүүр хуудас")}><ClubMark /></Link>
-        <div className="club-finish-words"><p>{uiText("Дараагийн бямба.")}<br /><i>{uiText("Дахиад хамтдаа.")}</i></p><ClubSocialLinks/><a href={SHOP_URL}>{uiText("7K хувцас ↗")}</a></div>
+        <CornerBrand footer/>
+        <div className="club-finish-words"><p>{uiText("Дараагийн ням.")}<br /><i>{uiText("Дахиад хамтдаа.")}</i></p><ClubSocialLinks/><a href={SHOP_URL}>{uiText("7k клүб хувцас ↗")}</a></div>
       </div>
       <nav className="club-finish-links" aria-label={uiText("Хуудасны төгсгөлийн холбоосууд")}>
         {SECTIONS.map((s, i) => <SectionLink key={s.to} section={s}><span>{String(i + 1).padStart(2, "0")}</span>{s.label}</SectionLink>)}
       </nav>
-      <div className="club-finish-base"><LanguageSwitch/><span>{uiText("Улаанбаатар · Бямба бүр 09:00")}</span><a href="https://the7k.club/" target="_blank" rel="noopener">the7k.club ↗</a><span>© {new Date().getFullYear()} 7K</span></div>
+      <div className="club-finish-base"><LanguageSwitch/><span>{uiText("Улаанбаатар · Ням гараг бүр 10:00")}</span><a href="https://the7k.club/" target="_blank" rel="noopener">the7k.club ↗</a><span>© {new Date().getFullYear()} {uiText("7k клүб")}</span></div>
     </footer>
   );
 }
