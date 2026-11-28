@@ -1,3 +1,4 @@
+import {useState} from "react";
 import {initials} from "../lib/format";
 
 /* A bubbly initials avatar. Its tone follows the name, so a person keeps
@@ -9,14 +10,17 @@ function tone(name: string): number {
   return Math.abs(h) % 4;
 }
 
-export function Avatar({name, size = "m", className = ""}: {
+export function Avatar({name, src, size = "m", className = ""}: {
+  src?      : string | null;
   name      : string;
   size?     : "s" | "m" | "l";
   className?: string;
 }) {
+  const [failed, setFailed] = useState<string | null>(null);
   return (
     <span className={`ev-avatar ev-avatar--${size} ${className}`} data-tone={tone(name)} aria-hidden="true">
       {initials(name) || "7K"}
+      {src && failed !== src && <img src={src} alt="" loading="lazy" onError={() => setFailed(src)}/>}
     </span>
   );
 }

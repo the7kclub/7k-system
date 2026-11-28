@@ -15,6 +15,7 @@ import {
 } from "../server/events";
 import {Confirm, DemoChip, toast, toastError} from "../components/ui";
 import {RaceDialog} from "../components/races/RaceDialog";
+import {Avatar} from "../components/Avatar";
 import {eventPhase} from "../lib/event-state";
 import {useEventClock} from "../lib/useEventClock";
 import {burst}                               from "../components/Confetti";
@@ -40,7 +41,7 @@ const KIND_LABEL: Record<EventItem["kind"], string> = {
   get race(){return uiText("Уралдаан");},
   get social(){return uiText("Уулзалт");},
 };
-const GUEST_PREVIEW_COUNT = 4;
+const GUEST_PREVIEW_COUNT = 7;
 
 /** «1-д», «3-т» — the place in a line. */
 function nth(n: number): string {
@@ -518,7 +519,7 @@ function Guests({ev, past}: {ev: EventDetail; past: boolean}) {
         <div className="ev-guest-stack">
           {preview.map(guest => (
             <MemberLink key={guest.clubId} clubId={guest.clubId} ariaLabel={uiText("{0} · Профайл үзэх", guest.name)}>
-              <MemberAvatar name={guest.name} src={guest.avatarUrl}/>
+              <Avatar name={guest.name} src={guest.avatarUrl}/>
             </MemberLink>
           ))}
           <button type="button" className="ev-guest-stack-more"

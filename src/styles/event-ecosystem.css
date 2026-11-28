@@ -18,6 +18,11 @@
 /* The invite shows profile links first; the + control opens the full roster. */
 .ev-guest-stack{display:flex;align-items:center;margin-top:var(--s4)}
 .ev-guest-stack>a,.ev-guest-stack>button{position:relative;display:inline-flex;flex:none;border-radius:var(--radius-pill);outline:calc(var(--hairline) * 2) solid var(--bg)}
+.ev-guest-stack>a{flex:0 1 var(--s7);min-width:0}
+.ev-guest-stack .ev-avatar{width:100%;height:auto;aspect-ratio:1;position:relative;overflow:hidden}
+.ev-guest-stack .ev-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ev-guest-stack>a:nth-child(odd){transform:rotate(calc(var(--ev-stack-tilt) * -1))}
+.ev-guest-stack>a:nth-child(even){transform:rotate(var(--ev-stack-tilt)) translateY(calc(var(--hairline) * -2))}
 .ev-guest-stack>*+*{margin-left:calc(var(--s3) * -1)}
 .ev-guest-stack>a:hover,.ev-guest-stack>a:focus-visible,.ev-guest-stack>button:hover,.ev-guest-stack>button:focus-visible{z-index:1}
 .ev-guest-stack>a:focus-visible,.ev-guest-stack>button:focus-visible{outline-color:var(--ink)}
