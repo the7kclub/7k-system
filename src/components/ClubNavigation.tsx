@@ -1,3 +1,4 @@
+import {BRAND_ASSETS} from "../lib/brand";
 import {ClubSocialLinks} from "./ClubSocialLinks";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {useEffect, useRef, useState, type ReactNode} from "react";
@@ -16,15 +17,9 @@ const SECTIONS = [
   {to: "/profile", get label(){return uiText("Профайл");}, get note(){return uiText("Таны гүйлтийн түүх");}},
 ] as const;
 
-/** A forward-leaning 7K, cut like the markings at a starting line. */
+/** The club's official compact symbol, shared by the footer and sign-in page. */
 export function ClubMark({className = ""}: {className?: string}) {
-  useSiteLanguage();
-  return (
-    <svg className={`club-mark ${className}`} viewBox="0 0 128 76" fill="currentColor" aria-hidden="true">
-      <path d="M8 7h49L35 62H18l17-40H2zM66 7h16l-9 23L103 7h22L87 36l18 26H85L70 41l-8 21H46z" />
-      <path d="M14 70h20l-2 5H12zM43 70h20l-2 5H41zM72 70h20l-2 5H70z" />
-    </svg>
-  );
+  return <img className={`club-mark ${className}`} src={BRAND_ASSETS.symbol} width={1000} height={1000} alt="" aria-hidden="true"/>;
 }
 
 function SectionLink({section, children, onClick, className}: {
