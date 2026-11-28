@@ -1,3 +1,4 @@
+import {ClubSocialLinks} from "../components/ClubSocialLinks";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {createFileRoute} from "@tanstack/react-router";
 import {z} from "zod";
@@ -27,7 +28,7 @@ function Home() {
         <ServiceCard title={uiText("Профайл")} to="/profile" variant="slate" graphic={<ServiceGraphic kind="profile" />} />
         {staff&&<ServiceCard title={uiText("Удирдлага")} to="/admin" variant="gray" graphic={<ServiceGraphic kind="admin" />} />}
       </nav>
-      <footer className="home-base"><LanguageSwitch/><span>© {new Date().getFullYear()} 7K</span><a href="https://www.the7k.club/">the7k.club ↗</a></footer>
+      <footer className="home-base"><LanguageSwitch/><ClubSocialLinks/><span>© {new Date().getFullYear()} 7K</span><a href="https://www.the7k.club/">the7k.club ↗</a></footer>
     </main>
   );
 }

@@ -1114,5 +1114,9 @@ export const messages:Record<string,string> = {
   "Бүртгэл татах (.csv)": "Export roster (.csv)",
   "Урилга зөвхөн зохион байгуулагчид харагдана. Удирдлагаас нийтэлсний дараа бүртгэл нээгдэнэ.": "Only hosts can see this draft. Publish it from management to open registration.",
   "Арга хэмжээг цуцлах": "Cancel event",
-  "Хэн ирэх вэ?": "Who is coming?"
+  "Хэн ирэх вэ?": "Who is coming?",
+  "Инстаграм": "Instagram",
+  "Фэйсбүүк": "Facebook",
+  "Страва": "Strava",
+  "Клубын сошиал хаягууд": "Club social accounts"
 };

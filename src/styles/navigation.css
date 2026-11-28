@@ -72,3 +72,10 @@ body:has(.home) .club-finish { padding-bottom: calc(var(--s10) + env(safe-area-i
 .club-menu-lobe--second { background:var(--brand-violet); }
 .club-menu-trigger[data-open="true"] .club-menu-lobe--first { opacity:.2; transform:translate(calc(-1 * var(--s4)),calc(-1 * var(--s1))) scale(1); }
 .club-menu-trigger[data-open="true"] .club-menu-lobe--second { opacity:.2; transform:translate(var(--s4),var(--s1)) scale(1); }
+
+/* Social links share the footer's monochrome surfaces. */
+.club-socials{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2)}
+.club-socials .club-social-link{position:relative;display:inline-flex;align-items:center;justify-content:center;width:var(--control-h);height:var(--control-h);border:var(--hairline) solid var(--cal-line);border-radius:var(--radius-pill);background:var(--cal-glass);color:var(--ink);text-decoration:none}
+.club-social-link>svg{width:var(--cal-control-icon);height:var(--cal-control-icon)}
+.club-social-tooltip{position:absolute;bottom:calc(100% + var(--s2));left:50%;transform:translateX(-50%);padding:var(--s2) var(--s3);border:var(--hairline) solid var(--cal-line);border-radius:var(--radius);background:var(--cal-surface);color:var(--ink);font:400 var(--t-small)/1.4 var(--font-body);white-space:nowrap;pointer-events:none;opacity:0;z-index:1}
+.club-social-link:hover .club-social-tooltip,.club-social-link:focus-visible .club-social-tooltip{opacity:1}

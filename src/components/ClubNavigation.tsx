@@ -1,3 +1,4 @@
+import {ClubSocialLinks} from "./ClubSocialLinks";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {useEffect, useRef, useState, type ReactNode} from "react";
 import {Link, useLocation} from "@tanstack/react-router";
@@ -116,7 +117,7 @@ export function ClubFooter() {
       {!profile && <div className="club-finish-top"><span className="club-eyebrow">{uiText("Энд бариа байхгүй.")}</span><a href="#club-content">{uiText("Дахиад эхэл ↗")}</a></div>}
       <div className="club-finish-main">
         <Link to="/" className="club-finish-mark" aria-label={uiText("7K — нүүр хуудас")}><ClubMark /></Link>
-        <div className="club-finish-words"><p>{uiText("Дараагийн бямба.")}<br /><i>{uiText("Дахиад хамтдаа.")}</i></p><a href="https://www.instagram.com/the.7k.club/" target="_blank" rel="noopener">{uiText("Инстаграм ↗")}</a><a href={SHOP_URL}>{uiText("7K хувцас ↗")}</a></div>
+        <div className="club-finish-words"><p>{uiText("Дараагийн бямба.")}<br /><i>{uiText("Дахиад хамтдаа.")}</i></p><ClubSocialLinks/><a href={SHOP_URL}>{uiText("7K хувцас ↗")}</a></div>
       </div>
       <nav className="club-finish-links" aria-label={uiText("Хуудасны төгсгөлийн холбоосууд")}>
         {SECTIONS.map((s, i) => <SectionLink key={s.to} section={s}><span>{String(i + 1).padStart(2, "0")}</span>{s.label}</SectionLink>)}

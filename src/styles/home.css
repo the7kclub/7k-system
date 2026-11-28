@@ -22,7 +22,7 @@
 .home-card-art { position: absolute; z-index: 0; right: calc(-1 * var(--s4)); bottom: calc(-1 * var(--s4)); width: var(--home-card-art); opacity: .35; transform: rotate(-8deg); pointer-events: none; transition: transform var(--home-card-motion) var(--ease), opacity var(--home-card-motion); }
 .home-card-art > svg { width: 100%; height: auto; }
 .home-service:focus-visible { outline: var(--s1) solid var(--ink); outline-offset: var(--s1); }
-.home-base { display: flex; justify-content: space-between; gap: var(--s5); padding-top: var(--s6); margin-top: auto; color: var(--ink-muted); font: 400 var(--t-label)/1.5 var(--font-mono); }
+.home-base { display: flex; flex-wrap:wrap; align-items:center; justify-content: space-between; gap: var(--s5); padding-top: var(--s6); margin-top: auto; color: var(--ink-muted); font: 400 var(--t-label)/1.5 var(--font-mono); }
 .home-base a { text-decoration: none; }
 .home-base a:hover { color: var(--ink); }
 @media (hover:hover) and (pointer:fine) {
