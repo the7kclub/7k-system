@@ -110,9 +110,10 @@ export function ClubNavigation() {
 
 export function ClubFooter() {
   useSiteLanguage();
+  const profile = useLocation({select: location => location.pathname === "/profile"});
   return (
     <footer className="club-finish">
-      <div className="club-finish-top"><span className="club-eyebrow">{uiText("Энд бариа байхгүй.")}</span><a href="#club-content">{uiText("Дахиад эхэл ↗")}</a></div>
+      {!profile && <div className="club-finish-top"><span className="club-eyebrow">{uiText("Энд бариа байхгүй.")}</span><a href="#club-content">{uiText("Дахиад эхэл ↗")}</a></div>}
       <div className="club-finish-main">
         <Link to="/" className="club-finish-mark" aria-label={uiText("7K — нүүр хуудас")}><ClubMark /></Link>
         <div className="club-finish-words"><p>{uiText("Дараагийн бямба.")}<br /><i>{uiText("Дахиад хамтдаа.")}</i></p><a href="https://www.instagram.com/the.7k.club/" target="_blank" rel="noopener">{uiText("Инстаграм ↗")}</a><a href={SHOP_URL}>{uiText("7K хувцас ↗")}</a></div>
