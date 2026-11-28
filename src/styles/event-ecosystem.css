@@ -14,3 +14,11 @@
 .event-info-section p,.event-inbox-list span{white-space:pre-wrap;overflow-wrap:anywhere}
 .ev-msg .ev-actions{gap:var(--s4);margin-top:var(--s2)}
 .ev-choices [hidden]{display:none}
+
+/* The invite shows profile links first; the + control opens the full roster. */
+.ev-guest-stack{display:flex;align-items:center;margin-top:var(--s4)}
+.ev-guest-stack>a,.ev-guest-stack>button{position:relative;display:inline-flex;flex:none;border-radius:var(--radius-pill);outline:calc(var(--hairline) * 2) solid var(--bg)}
+.ev-guest-stack>*+*{margin-left:calc(var(--s3) * -1)}
+.ev-guest-stack>a:hover,.ev-guest-stack>a:focus-visible,.ev-guest-stack>button:hover,.ev-guest-stack>button:focus-visible{z-index:1}
+.ev-guest-stack>a:focus-visible,.ev-guest-stack>button:focus-visible{outline-color:var(--ink)}
+.ev-guest-stack-more{border:0;padding:0;cursor:pointer;width:var(--control-h);height:var(--control-h);align-items:center;justify-content:center;background:var(--ink);color:var(--bg);font:400 var(--t-label)/1 var(--font-mono);text-decoration:none}

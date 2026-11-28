@@ -14,7 +14,7 @@ import {
   cancelRsvp, checkIn, getEvent, rsvp, toggleReaction,
 } from "../server/events";
 import {Confirm, DemoChip, toast, toastError} from "../components/ui";
-import {AvatarStack}                 from "../components/Avatar";
+import {RaceDialog} from "../components/races/RaceDialog";
 import {eventPhase} from "../lib/event-state";
 import {useEventClock} from "../lib/useEventClock";
 import {burst}                               from "../components/Confetti";
@@ -40,7 +40,7 @@ const KIND_LABEL: Record<EventItem["kind"], string> = {
   get race(){return uiText("Уралдаан");},
   get social(){return uiText("Уулзалт");},
 };
-const GUESTS_SHOWN = 12;
+const GUEST_PREVIEW_COUNT = 4;
 
 /** «1-д», «3-т» — the place in a line. */
 function nth(n: number): string {
@@ -495,59 +495,60 @@ function CheckIn({ev}: {ev: EventDetail}) {
 function Guests({ev, past}: {ev: EventDetail; past: boolean}) {
   useSiteLanguage();
   const {guests: all} = Route.useSearch();
+  const navigate = Route.useNavigate();
   const groups: {title: string; rows: EventGuest[]}[] = [
-    {title: past ? uiText("Ирнэ гэж бүртгүүлсэн") : uiText("Ирнэ"), rows: ev.guests.filter((g) => g.status === "going")},
-    {title: uiText("Магадгүй"), rows: ev.guests.filter((g) => g.status === "maybe")},
-    {title: uiText("Хүлээлгийн жагсаалт"), rows: ev.guests.filter((g) => g.status === "waitlist")},
-  ].filter((g) => g.rows.length > 0);
-  const going = ev.guests.filter(g => g.status === "going");
-  const cut   = !all && groups.some((g) => g.rows.length > GUESTS_SHOWN);
-  const total = ev.guests.length;
+    {title: past ? uiText("Ирнэ гэж бүртгүүлсэн") : uiText("Ирнэ"), rows: ev.guests.filter(g => g.status === "going")},
+    {title: uiText("Магадгүй"), rows: ev.guests.filter(g => g.status === "maybe")},
+    {title: uiText("Хүлээлгийн жагсаалт"), rows: ev.guests.filter(g => g.status === "waitlist")},
+  ].filter(g => g.rows.length > 0);
+  const preview = ev.guests.filter(g => g.status === "going").slice(0, GUEST_PREVIEW_COUNT);
+  const remaining = ev.guests.length - preview.length;
+  const close = () => void navigate({search: previous => ({...previous, guests: undefined}), replace: true, resetScroll: false});
 
-  if(ev.guestListVisible===false)return <section className="ev-block"><p className="muted">{uiText("Оролцогчдын жагсаалт хязгаарлагдсан.")}</p></section>;
+  if (ev.guestListVisible === false) return <section className="ev-block"><p className="muted">{uiText("Оролцогчдын жагсаалт хязгаарлагдсан.")}</p></section>;
   return (
     <section className="ev-block" id="ev-guests" aria-labelledby="ev-guests-h">
       <div className="ev-block-head">
-        <h2 id="ev-guests-h">{past ? uiText("Бүртгүүлсэн хүмүүс") : <>{uiText("Хэн ")}<i className="serif">{uiText("ирэх")}</i> {uiText(" вэ?")}</>}</h2>
+        <h2 id="ev-guests-h">{past ? uiText("Бүртгүүлсэн хүмүүс") : uiText("Хэн ирэх вэ?")}</h2>
         {ev.isDemo && <DemoChip />}
       </div>
-      {ev.countsVisible!==false&&<p className="ev-counts">
-        {going.length > 0 && <AvatarStack names={going.map((g) => g.name)} total={ev.goingCount} />}
-        <span>
-          {ev.goingCount} {past ? uiText("хүн бүртгүүлсэн") : uiText("хүн ирнэ")}
-          {ev.maybeCount > 0 && uiText(" · {0} магадгүй", ev.maybeCount)}
-          {ev.waitlistCount > 0 && uiText(" · {0} хүлээж байна", ev.waitlistCount)}
-        </span>
-      </p>}
-      {total === 0 ? (
+      {ev.guests.length === 0 ? (
         <p className="empty">{uiText("Бүртгүүлсэн хүн одоогоор алга.")}</p>
       ) : (
-        <>
-          {groups.map((g) => (
-            <div key={g.title} className="ev-group">
-              <p className="label">{g.title} · {g.rows.length}</p>
+        <div className="ev-guest-stack">
+          {preview.map(guest => (
+            <MemberLink key={guest.clubId} clubId={guest.clubId} ariaLabel={uiText("{0} · Профайл үзэх", guest.name)}>
+              <MemberAvatar name={guest.name} src={guest.avatarUrl}/>
+            </MemberLink>
+          ))}
+          <button type="button" className="ev-guest-stack-more"
+            onClick={() => void navigate({search: previous => ({...previous, guests: "all"}), resetScroll: false})}
+            aria-label={uiText("Оролцогчдын жагсаалт")} aria-haspopup="dialog" aria-expanded={!!all}>
+            +{ev.countsVisible !== false && remaining > 0 ? remaining : ""}
+          </button>
+        </div>
+      )}
+      {all && ev.guests.length > 0 && (
+        <RaceDialog label={uiText("Оролцогчдын жагсаалт")} onClose={close}>
+          {groups.map(group => (
+            <div key={group.title} className="ev-group">
+              <p className="label">{group.title}{ev.countsVisible !== false ? ` · ${group.rows.length}` : ""}</p>
               <ul className="ev-guests">
-                {(all ? g.rows : g.rows.slice(0, GUESTS_SHOWN)).map((r, i) => (
-                  <li key={`${r.clubId}-${i}`} className="ev-guest">
-                    <MemberLink clubId={r.clubId} ariaLabel={uiText("{0} · Профайл үзэх",r.name)}><MemberAvatar name={r.name} src={r.avatarUrl}/></MemberLink>
+                {group.rows.map(guest => (
+                  <li key={guest.clubId} className="ev-guest">
+                    <MemberLink clubId={guest.clubId} ariaLabel={uiText("{0} · Профайл үзэх", guest.name)}>
+                      <MemberAvatar name={guest.name} src={guest.avatarUrl}/>
+                    </MemberLink>
                     <span className="ev-guest-who">
-                      <MemberLink className="ev-guest-name member-link" clubId={r.clubId}>{r.name}</MemberLink>
-                      <span className="ev-guest-id">{r.clubId}{r.checkedIn && uiText(" · ирсэн")} {r.distance} {r.pace} {r.plusOnes?`+${r.plusOnes}`:""}</span>
+                      <MemberLink className="ev-guest-name member-link" clubId={guest.clubId}>{guest.name}</MemberLink>
+                      <span className="ev-guest-id">{guest.clubId}{guest.checkedIn && uiText(" · ирсэн")} {guest.distance} {guest.pace} {guest.plusOnes ? `+${guest.plusOnes}` : ""}</span>
                     </span>
                   </li>
                 ))}
               </ul>
             </div>
           ))}
-          {cut && (
-            <Link className="link ev-more" to="/events/$eventId" params={{eventId: String(ev.id)}}
-              search={{guests: "all"}} resetScroll={false} replace>{uiText("Бүгдийг харах (")}{total})</Link>
-          )}
-          {all && total > GUESTS_SHOWN && (
-            <Link className="link ev-more" to="/events/$eventId" params={{eventId: String(ev.id)}}
-              search={{}} resetScroll={false} replace>{uiText("Цөөнийг харуулах")}</Link>
-          )}
-        </>
+        </RaceDialog>
       )}
     </section>
   );
