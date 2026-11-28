@@ -2,7 +2,7 @@
 :root {
   --club-corner-logo-w: 128px;
   --club-logo-neon-pad: var(--s5);
-  --club-footer-neon-pad: var(--s7);
+  --club-footer-neon-pad: calc(var(--club-footer-mark) * .6);
   --club-logo-neon-period: 2s;
   --club-logo-neon-fill: var(--stream-beam);
   --club-logo-neon-rim: var(--brand-teal);
@@ -103,7 +103,7 @@
   --club-row-h: 80px;
   --club-scene-h: 540px;
   --club-scene-mark: 176px;
-  --club-footer-mark: 80px;
+  --club-footer-mark: 192px;
   --club-route-type: 40px;
   --club-note-type: 10px;
   --club-dot: 8px;
@@ -227,7 +227,7 @@
     --pad: 20px; --nav-h: var(--s8); --tab-h: 0px;
     --club-bib-w: 80px; --club-bib-pad: 8px; --club-control-h: 56px;
     --club-row-h: 68px; --club-scene-h: 96px; --club-scene-mark: 80px;
-    --club-route-type: 28px; --club-footer-mark: 64px;
+    --club-route-type: 28px; --club-footer-mark: 144px;
     --warp-stage-h: 420px; --warp-fallback-w: 232px; --warp-fallback-type: 72px;
     --cal-title: 48px; --cal-month-size: 64px; --cal-month-col: 80px;
     --cal-date-col: 56px; --stream-h: 280px; --stream-field-min: 270px;

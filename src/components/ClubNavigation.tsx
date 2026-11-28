@@ -2,40 +2,16 @@ import {CornerBrand} from "./CornerBrand";
 import {BRAND_ASSETS} from "../lib/brand";
 import {ClubSocialLinks} from "./ClubSocialLinks";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
-import {useEffect, useRef, useState, type ReactNode} from "react";
+import {useEffect, useRef, useState} from "react";
 import {Link, useLocation} from "@tanstack/react-router";
 import {useAuth} from "../lib/auth";
 import {SoftTabs, SoftTabIcon, type SoftTab} from "./SoftTabs";
 import {LanguageSwitch} from "../lib/i18n";
 import {SHOP_URL} from "../lib/links";
 
-const SECTIONS = [
-  {to: "/", get label(){return uiText("Нүүр");}, get note(){return uiText("Эндээс эхэлнэ");}},
-  {to: "/events", get label(){return uiText("Эвентүүд");}, get note(){return uiText("Дараагийн гараа");}},
-  {to: "/calendar", get label(){return uiText("Календарь");}, get note(){return uiText("Урагшаа төлөвлө");}},
-  {to: "/community", get label(){return uiText("Хамт олон");}, get note(){return uiText("Хамтдаа илүү хол");}},
-  {to: "/shop", get label(){return uiText("Дэлгүүр");}, get note(){return uiText("Замд өмсөх хувцас");}},
-  {to: "/profile", get label(){return uiText("Профайл");}, get note(){return uiText("Таны гүйлтийн түүх");}},
-] as const;
-
 /** The club's official compact symbol, shared by the footer and sign-in page. */
 export function ClubMark({className = ""}: {className?: string}) {
   return <img className={`club-mark ${className}`} src={BRAND_ASSETS.symbol} width={1000} height={1000} alt="" aria-hidden="true"/>;
-}
-
-function SectionLink({section, children, onClick, className}: {
-  section: typeof SECTIONS[number]; children?: ReactNode; onClick?: () => void; className?: string;
-}) {
-  useSiteLanguage();
-  if (section.to === "/shop") {
-    return <a href={SHOP_URL} className={className} onClick={onClick}>{children ?? section.label}</a>;
-  }
-  return (
-    <Link to={section.to} className={className} onClick={onClick}
-      activeOptions={{exact: section.to === "/"}} activeProps={{"aria-current": "page"}}>
-      {children ?? section.label}
-    </Link>
-  );
 }
 
 const PRIMARY_TABS: SoftTab[] = [
@@ -114,9 +90,6 @@ export function ClubFooter() {
         <CornerBrand footer/>
         <div className="club-finish-words"><p>{uiText("Дараагийн ням.")}<br /><i>{uiText("Дахиад хамтдаа.")}</i></p><ClubSocialLinks/><a href={SHOP_URL}>{uiText("7k клүб хувцас ↗")}</a></div>
       </div>
-      <nav className="club-finish-links" aria-label={uiText("Хуудасны төгсгөлийн холбоосууд")}>
-        {SECTIONS.map((s, i) => <SectionLink key={s.to} section={s}><span>{String(i + 1).padStart(2, "0")}</span>{s.label}</SectionLink>)}
-      </nav>
       <div className="club-finish-base"><LanguageSwitch/><span>{uiText("Улаанбаатар · Ням гараг бүр 10:00")}</span><a href="https://the7k.club/" target="_blank" rel="noopener">the7k.club ↗</a><span>© {new Date().getFullYear()} {uiText("7k клүб")}</span></div>
     </footer>
   );

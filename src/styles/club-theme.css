@@ -37,7 +37,6 @@
 .club-finish-main { padding-block:var(--s6); }
 .club-finish-words p { font-size:var(--t-h3); }
 .club-finish-words p i { font-family:var(--font-display); font-style:normal; }
-.club-finish-links { grid-template-columns:repeat(6,minmax(0,1fr)); }
 .club-finish-mark { transform:none; }
 .cal-planner-tools { display:flex; align-items:center; flex-wrap:wrap; gap:var(--s3) var(--s5); padding-bottom:var(--s5); }
 .cal-planner-tools .rc-language { margin-left:auto; }
@@ -46,9 +45,8 @@
 .cal-go .rc-button { padding-inline:var(--s3); }
 .cal .rc-comparison { margin-block:var(--s6); }
 @media(max-width:760px) {
- .club-finish-main { display:flex; gap:var(--s5); }
+ .club-finish-main { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--s5); }
  .club-finish-words { margin-top:0; }
- .club-finish-links { grid-template-columns:repeat(3,minmax(0,1fr)); }
  .cal-planner-tools { gap:var(--s3); }
  .cal-planner-tools .rc-text-link { font-size:var(--t-label); }
  .cal-go { grid-column:1/-1; }

@@ -12,17 +12,13 @@ body:has(.home) .club-finish { padding-bottom: calc(var(--s10) + env(safe-area-i
 .club-finish a:hover { text-decoration: underline; }
 .club-finish-base { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--s4); font: 400 var(--t-label)/1.5 var(--font-mono); }
 .club-finish-main { display: flex; align-items: center; justify-content: space-between; gap: var(--s8); padding: var(--s8) 0; }
-.club-finish-mark { display: block; width: var(--club-footer-mark); max-width: 45%; transform: rotate(var(--club-bib-angle)); }
+.club-finish-mark { display: block; flex:none; width: var(--club-footer-mark); max-width: 45%; transform: rotate(var(--club-bib-angle)); }
 .club-finish-words { margin-right: var(--s8); }
 .club-finish-words p { font: 200 var(--t-h2)/1.15 var(--font-display); margin-bottom: var(--s5); }
 .club-finish-words p i { font-family: var(--font-serif); font-weight: 300; }
 .club-finish-words > a { display: inline-block; margin-right: var(--s5); padding: var(--s2) 0; font-size: var(--t-small); }
-.club-finish-links { display: grid; grid-template-columns: repeat(6, 1fr); border-top: var(--hairline) solid var(--frost-line); border-bottom: var(--hairline) solid var(--frost-line); }
-.club-finish-links a { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s5) 0; font-size: var(--t-small); }
-.club-finish-links a span { color: var(--frost-muted); font: 400 var(--t-label)/1 var(--font-mono); }
 .club-finish-base { padding-top: var(--s6); color: var(--frost-muted); }
 
-.club-finish-links { grid-template-columns:repeat(7,minmax(0,1fr)); }
 @media(max-width:1000px) { .club-finish-words { margin-right:0; } }
 @media(max-width:760px) {
  .club-soft-header { top:calc(var(--s3) + var(--soft-cap-h) + var(--s2)); right:var(--pad); width:calc(100vw - var(--pad) * 2); max-width:calc(100vw - var(--pad) * 2); flex-wrap:nowrap; gap:var(--s2); border-radius:var(--radius-pill); }
@@ -30,8 +26,6 @@ body:has(.home) .club-finish { padding-bottom: calc(var(--s10) + env(safe-area-i
  .club-finish-main { display:block; padding:var(--s7) 0 var(--s6); }
  .club-finish-mark { max-width:75%; }
  .club-finish-words { margin-top:var(--s7); }
- .club-finish-links { grid-template-columns:repeat(3,minmax(0,1fr)); }
- .club-finish-links a { padding:var(--s4) 0; }
  .club-finish-base { font-size:var(--club-note-type); }
 }
 
