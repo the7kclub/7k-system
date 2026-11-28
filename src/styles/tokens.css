@@ -1,5 +1,16 @@
 /* 7K — design tokens. Every page styles only through these. See DESIGN.md. */
 :root {
+  --tip-orb-size: 280px;
+  --tip-orb-compact: 208px;
+  --tip-orb-period: 14s;
+  --tip-orb-surface: radial-gradient(circle at 35% 25%, var(--brand-teal), var(--cal-bg) 75%);
+  --tip-orb-halo: radial-gradient(circle, color-mix(in srgb, var(--brand-violet) 40%, transparent), color-mix(in srgb, var(--brand-teal) 20%, transparent) 45%, transparent 70%);
+  --tip-orb-flow: conic-gradient(from 35deg, var(--cal-bg), var(--brand-teal), var(--stream-beam), var(--brand-violet), var(--cal-bg), var(--brand-teal), var(--cal-bg));
+  --tip-orb-light: radial-gradient(ellipse at 30% 18%, color-mix(in srgb, var(--stream-beam) 65%, transparent), transparent 38%), radial-gradient(ellipse at 70% 75%, color-mix(in srgb, var(--brand-violet) 80%, transparent), transparent 55%);
+  --tip-orb-core: radial-gradient(ellipse at 40% 50%, var(--cal-bg) 15%, var(--brand-teal) 55%, transparent 72%);
+  --tip-orb-shadow: inset 0 0 var(--s6) var(--cal-bg), inset 0 0 var(--s2) var(--brand-teal);
+  --tip-orb-active-shadow: 0 0 var(--s7) color-mix(in srgb, var(--brand-violet) 20%, transparent);
+
   --club-corner-logo-w: 128px;
   --club-logo-neon-pad: var(--s5);
   --club-footer-neon-reach: .28;
@@ -224,6 +235,7 @@
 }
 @media (max-width: 760px) {
   :root {
+    --tip-orb-size: 176px;
     --t-display: 40px; --t-figure: 36px; --t-h1: 28px; --t-h2: 24px; --t-h3: 22px; --t-lead: 18px; --t-price: 28px;
     --nav-rest-radius: 40% / 50%;
     --pad: 20px; --nav-h: var(--s8); --tab-h: 0px;

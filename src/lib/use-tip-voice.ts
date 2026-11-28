@@ -9,11 +9,13 @@ export function useTipVoice(lang: Language, tips: RunTip[]) {
   const [voices,setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [ready,setReady] = useState(false);
   const [error,setError] = useState(false);
+  // Speech boundary events are available without microphone access or an audio capture.
+  const pulse = useRef({at:0,strength:0});
   const run = useRef(0), audio = useRef<HTMLAudioElement | null>(null);
   const utterance = useRef<SpeechSynthesisUtterance | null>(null);
   const voice = voices.find(v=>v.lang.toLowerCase().split(/[-_]/)[0]===lang);
   const stop = () => {
-    run.current++;
+    run.current++;pulse.current={at:0,strength:0};
     if(typeof speechSynthesis!=='undefined' && utterance.current) speechSynthesis.cancel();
     utterance.current=null;
     if(audio.current){audio.current.pause();audio.current.removeAttribute('src');audio.current.load();audio.current=null;}
@@ -49,6 +51,7 @@ export function useTipVoice(lang: Language, tips: RunTip[]) {
         const sentence=recording.cues?.reduce((last,time,i)=>player.currentTime>=time?i:last,-1)??-1;
         setPlayback({id:tip.id,sentence,status:player.paused?'paused':'playing'});
       };
+      player.onplaying=()=>{if(run.current===epoch)pulse.current={at:performance.now(),strength:.7};};
       player.onended=()=>{if(run.current===epoch)stop();};
       player.onerror=()=>{if(run.current===epoch){stop();setError(true);}};
       setPlayback({id:tip.id,sentence:recording.cues?0:-1,status:'playing'});
@@ -61,7 +64,8 @@ export function useTipVoice(lang: Language, tips: RunTip[]) {
       if(index>=sentences.length){utterance.current=null;setPlayback(IDLE);return;}
       const next=new SpeechSynthesisUtterance(sentences[index]);utterance.current=next;
       next.voice=voice;next.lang=voice.lang;next.rate=.92;
-      next.onstart=()=>{if(run.current===epoch)setPlayback({id:tip.id,sentence:index,status:'playing'});};
+      next.onstart=()=>{if(run.current===epoch){pulse.current={at:performance.now(),strength:.85};setPlayback({id:tip.id,sentence:index,status:'playing'});}};
+      next.onboundary=()=>{if(run.current===epoch)pulse.current={at:performance.now(),strength:.5+Math.min(next.text.length,100)/200};};
       next.onend=()=>speak(index+1);
       next.onerror=()=>{if(run.current===epoch){stop();setError(true);}};
       setPlayback({id:tip.id,sentence:index,status:'playing'});speechSynthesis.speak(next);
@@ -69,5 +73,5 @@ export function useTipVoice(lang: Language, tips: RunTip[]) {
     // cancel() preserves the engine's paused state in several browsers.
     speechSynthesis.resume();speak(0);
   };
-  return {playback,listen,stop,error,ready,canListen:(tip:RunTip)=>!!tip.audio?.[lang]||!!voice,hasAudio:tips.some(tip=>!!tip.audio?.[lang])||!!voice};
+  return {playback,pulse,listen,stop,error,ready,canListen:(tip:RunTip)=>!!tip.audio?.[lang]||!!voice,hasAudio:tips.some(tip=>!!tip.audio?.[lang])||!!voice};
 }

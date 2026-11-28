@@ -3,7 +3,7 @@ import {RaceDialog} from './races/RaceDialog';
 import {BRAND_ASSETS} from '../lib/brand';
 import {useLanguage} from '../lib/i18n';
 import {tipShareLinks, tipShareUrl} from '../lib/tip-sharing';
-import type {RunTip} from '../content/first-run';
+import {TIP_CATEGORIES,type RunTip} from '../content/first-run';
 
 export function TipShareDialog({tip, number, onClose}:{tip:RunTip;number:number;onClose:()=>void}) {
   const {lang,t}=useLanguage();
@@ -33,7 +33,7 @@ export function TipShareDialog({tip, number, onClose}:{tip:RunTip;number:number;
   return <RaceDialog label={t('Зөвлөгөө хуваалцах')} onClose={onClose}>
     <div className="tip-share-preview">
       <div className="tip-share-mark"><img src={BRAND_ASSETS.symbol} alt=""/><span>{String(number).padStart(2,'0')}</span></div>
-      <div><p className="label">{t('Анхны гүйлт')}</p><h3>{copy.title}</h3><p className="muted">{t('7k клүб')}</p></div>
+      <div><p className="label">{t(TIP_CATEGORIES.find(c=>c.id===tip.category)!.label)}</p><h3>{copy.title}</h3><p className="muted">{t('7k клүб')}</p></div>
     </div>
     <div className="tip-share-actions">
       <button type="button" onClick={()=>void copyLink()}><span aria-hidden="true">↗</span>{t('Холбоос хуулах')}</button>
