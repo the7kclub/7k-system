@@ -90,7 +90,7 @@ export function ClubFooter() {
         <CornerBrand footer/>
         <div className="club-finish-words"><p>{uiText("Дараагийн ням.")}<br /><i>{uiText("Дахиад хамтдаа.")}</i></p><ClubSocialLinks/><a href={SHOP_URL}>{uiText("7k клүб хувцас ↗")}</a></div>
       </div>
-      <div className="club-finish-base"><LanguageSwitch/><span>{uiText("Улаанбаатар · Ням гараг бүр 10:00")}</span><a href="https://the7k.club/" target="_blank" rel="noopener">the7k.club ↗</a><span>© {new Date().getFullYear()} {uiText("7k клүб")}</span></div>
+      <div className="club-finish-base"><LanguageSwitch/><span>{uiText("Улаанбаатар · Ням гараг бүр 10:00")}</span><span>© {new Date().getFullYear()} {uiText("7k клүб")}</span></div>
     </footer>
   );
 }
