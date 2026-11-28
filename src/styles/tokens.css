@@ -1,5 +1,6 @@
 /* 7K — design tokens. Every page styles only through these. See DESIGN.md. */
 :root {
+  --club-corner-logo-w: 128px;
   --ev-stack-tilt: 4deg;
   --event-inbox-h: 400px;
   --member-card-min: 280px;

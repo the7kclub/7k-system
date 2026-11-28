@@ -79,3 +79,7 @@ body:has(.home) .club-finish { padding-bottom: calc(var(--s10) + env(safe-area-i
 .club-social-link>svg{width:var(--cal-control-icon);height:var(--cal-control-icon)}
 .club-social-tooltip{position:absolute;bottom:calc(100% + var(--s2));left:50%;transform:translateX(-50%);padding:var(--s2) var(--s3);border:var(--hairline) solid var(--cal-line);border-radius:var(--radius);background:var(--cal-surface);color:var(--ink);font:400 var(--t-small)/1.4 var(--font-body);white-space:nowrap;pointer-events:none;opacity:0;z-index:1}
 .club-social-link:hover .club-social-tooltip,.club-social-link:focus-visible .club-social-tooltip{opacity:1}
+
+.club-corner-brand{position:fixed;z-index:var(--club-corner-z);top:var(--s4);left:var(--pad);display:flex;align-items:center;width:var(--club-corner-logo-w);min-height:var(--soft-cap-h);border-radius:var(--radius-chip)}
+.club-corner-brand img{display:block;width:100%;height:auto}
+@media(max-width:760px){.club-corner-brand{top:var(--s3)}}
