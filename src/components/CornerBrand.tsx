@@ -12,7 +12,7 @@ varying vec2 vUv;
 uniform sampler2D uA,uB;
 uniform vec2 uRes,uOrigin;
 uniform vec4 uKick;
-uniform float uTime,uHeight,uPeriod;
+uniform float uTime,uHeight,uPeriod,uLocal,uRadius;
 uniform vec3 uFill,uRim,uInner,uGlow,uHaze;
 float between(float s,float lo,float hi,float a,float b){return mix(a,b,clamp((s-lo)/(hi-lo),0.,1.));}
 float coverage(float s){
@@ -28,7 +28,7 @@ float coverage(float s){
 void main(){
  vec2 px=vec2(vUv.x,1.-vUv.y)*uRes;
  vec2 d=(px-uOrigin)/uHeight;
- float dist=length(vec2(d.x,d.y*1.7));
+ float dist=length(vec2(d.x,d.y*1.7))*uHeight/mix(uHeight,uRadius,uLocal);
  float w=.5+.5*cos(6.2831853*(uTime/uPeriod-.3435-.157*dist));
  float kd=length((px-uKick.xy)/uHeight);
  float ring=uKick.w*exp(-pow((kd-uKick.z)*1.6,2.));
@@ -42,6 +42,9 @@ void main(){
  else col=mix(uInner,uFill,pow((b-.71)/.29,1.4));
  float neon=mix(.5,1.,smoothstep(0.,.3,w));
  col=mix(uFill,col,neon);a=mix(b,a,neon);
+ // The square symbol needs a local pool of light; the wide wordmark keeps its ripple.
+ float local=1.-smoothstep(uRadius*.45,uRadius*1.5,length(px-uOrigin));
+ a*=mix(1.,local,uLocal);
  gl_FragColor=vec4(col*a,a);
 }`;
 
@@ -64,6 +67,7 @@ export function CornerBrand({footer = false}: {footer?: boolean}) {
     let width = 1, height = 1, unitHeight = 1, dpr = 1;
     const origin = {x: 0, y: 0, tx: 0, ty: 0};
     const kick = {x: 0, y: 0, age: 99};
+    let pointer: {x: number; y: number} | null = null;
     let failed = false;
     const active = () => (hovered || focused) && visible && !document.hidden;
     const stop = () => { cancelAnimationFrame(frameId); frameId = 0; last = 0; };
@@ -90,7 +94,7 @@ export function CornerBrand({footer = false}: {footer?: boolean}) {
       buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      for (const name of ["uA", "uB", "uRes", "uOrigin", "uKick", "uTime", "uHeight", "uPeriod", "uFill", "uRim", "uInner", "uGlow", "uHaze"]) uniforms[name] = gl.getUniformLocation(program, name);
+      for (const name of ["uA", "uB", "uRes", "uOrigin", "uKick", "uTime", "uHeight", "uPeriod", "uLocal", "uRadius", "uFill", "uRim", "uInner", "uGlow", "uHaze"]) uniforms[name] = gl.getUniformLocation(program, name);
       for (let i = 0; i < 2; i++) {
         const texture = gl.createTexture();
         if (!texture) { fallback(); return false; }
@@ -138,6 +142,8 @@ export function CornerBrand({footer = false}: {footer?: boolean}) {
       gl.uniform2f(uniforms.uRes, width, height); gl.uniform1f(uniforms.uHeight, unitHeight);
       const styles = getComputedStyle(link);
       const period = styles.getPropertyValue("--club-logo-neon-period").trim();
+      gl.uniform1f(uniforms.uLocal, footer ? 1 : 0);
+      gl.uniform1f(uniforms.uRadius, footer ? parseFloat(styles.getPropertyValue("--club-footer-neon-reach")) * inkWidth * dpr : unitHeight);
       gl.uniform1f(uniforms.uPeriod, Math.max(.1, parseFloat(period) / (period.endsWith("ms") ? 1000 : 1)));
       const swatch = document.createElement("canvas").getContext("2d")!;
       for (const [name, token] of [["uFill", "fill"], ["uRim", "rim"], ["uInner", "inner"], ["uGlow", "glow"], ["uHaze", "haze"]]) {
@@ -146,7 +152,8 @@ export function CornerBrand({footer = false}: {footer?: boolean}) {
         const c = swatch.getImageData(0, 0, 1, 1).data;
         gl.uniform3f(uniforms[name], c[0] / 255, c[1] / 255, c[2] / 255);
       }
-      origin.x = origin.tx = width / 2; origin.y = origin.ty = height / 2;
+      origin.x = origin.tx = hovered && pointer ? pointer.x * dpr : width / 2;
+      origin.y = origin.ty = hovered && pointer ? pointer.y * dpr : height / 2;
       dirty = false;
       return true;
     };
@@ -178,12 +185,19 @@ export function CornerBrand({footer = false}: {footer?: boolean}) {
       const transform = getComputedStyle(link).transform;
       const matrix = transform === "none" ? new DOMMatrix() : new DOMMatrix(transform);
       const local = matrix.inverse().transformPoint(new DOMPoint(e.clientX - bounds.left - bounds.width / 2, e.clientY - bounds.top - bounds.height / 2));
-      origin.tx = (local.x + link.clientWidth / 2 - canvas.offsetLeft) * dpr;
-      origin.ty = (local.y + link.clientHeight / 2 - canvas.offsetTop) * dpr;
+      pointer = {x: local.x + link.clientWidth / 2 - canvas.offsetLeft, y: local.y + link.clientHeight / 2 - canvas.offsetTop};
+      origin.tx = pointer.x * dpr; origin.ty = pointer.y * dpr;
+      if (footer) {
+        link.style.setProperty("--club-logo-pointer-x", `${pointer.x}px`);
+        link.style.setProperty("--club-logo-pointer-y", `${pointer.y}px`);
+      }
     };
-    const enter = (e: PointerEvent) => { if (e.pointerType === "touch") return; hovered = true; point(e); update(); };
+    const enter = (e: PointerEvent) => { if (e.pointerType === "touch") return; hovered = true; point(e); origin.x = origin.tx; origin.y = origin.ty; update(); };
     const move = (e: PointerEvent) => { if (hovered) point(e); };
-    const leave = () => { hovered = false; origin.tx = width / 2; origin.ty = height / 2; update(); };
+    const leave = () => {
+      hovered = false; pointer = null; origin.tx = width / 2; origin.ty = height / 2;
+      link.style.removeProperty("--club-logo-pointer-x"); link.style.removeProperty("--club-logo-pointer-y"); update();
+    };
     const down = (e: PointerEvent) => { if (e.pointerType === "touch") return; point(e); kick.x = origin.tx; kick.y = origin.ty; kick.age = 0; };
     const focus = () => { focused = link.matches(":focus-visible"); update(); };
     const blur = () => { focused = false; update(); };
@@ -210,10 +224,11 @@ export function CornerBrand({footer = false}: {footer?: boolean}) {
       document.removeEventListener("visibilitychange", visibility); motion.removeEventListener("change", reduced);
       if (gl) { for (const texture of textures) gl.deleteTexture(texture); if (buffer) gl.deleteBuffer(buffer); if (program) gl.deleteProgram(program); }
     };
-  }, []);
+  }, [footer]);
 
   return <Link ref={linkRef} className={`club-neon-brand ${footer ? "club-finish-mark" : "club-corner-brand"}`} to="/" aria-label={translate("7k клүб — нүүр хуудас")} data-active="false" data-renderer="fallback">
     <img ref={imageRef} className={footer ? "club-mark" : undefined} src={footer ? BRAND_ASSETS.symbol : BRAND_ASSETS.club} width={1000} height={footer ? 1000 : 300} alt=""/>
+    {footer && <span className="club-logo-local-fallback" aria-hidden="true"><img src={BRAND_ASSETS.symbol} width={1000} height={1000} alt=""/></span>}
     <canvas ref={canvasRef} className="club-logo-neon" aria-hidden="true"/>
   </Link>;
 }

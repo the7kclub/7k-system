@@ -2,6 +2,8 @@
 :root {
   --club-corner-logo-w: 128px;
   --club-logo-neon-pad: var(--s5);
+  --club-footer-neon-reach: .28;
+  --club-footer-neon-radius: calc(var(--club-footer-mark) * var(--club-footer-neon-reach));
   --club-footer-neon-pad: calc(var(--club-footer-mark) * .6);
   --club-logo-neon-period: 2s;
   --club-logo-neon-fill: var(--stream-beam);

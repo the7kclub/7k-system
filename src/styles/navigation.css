@@ -92,3 +92,14 @@ body:has(.home) .club-finish { padding-bottom: calc(var(--s10) + env(safe-area-i
   .club-logo-neon { display:none; }
   .club-neon-brand[data-active="true"] img { filter:drop-shadow(0 0 var(--s1) var(--club-logo-neon-rim)) drop-shadow(0 0 var(--s2) var(--club-logo-neon-glow)); }
 }
+
+/* Keep the fallback local too, including the first frame before WebGL is ready. */
+.club-logo-local-fallback { display:none; position:absolute; z-index:0; pointer-events:none; left:calc(-1 * var(--club-logo-neon-pad)); top:calc(-1 * var(--club-logo-neon-pad)); width:calc(100% + var(--club-logo-neon-pad) * 2); height:calc(100% + var(--club-logo-neon-pad) * 2); padding:var(--club-logo-neon-pad); mask-image:radial-gradient(circle var(--club-footer-neon-radius) at var(--club-logo-pointer-x,50%) var(--club-logo-pointer-y,50%),black 45%,transparent 150%); }
+.club-finish-mark[data-active="true"][data-renderer="fallback"] > img { animation:none; filter:none; }
+.club-finish-mark[data-active="true"][data-renderer="fallback"] .club-logo-local-fallback { display:block; }
+.club-logo-local-fallback img { width:100%; height:auto; animation:club-logo-neon-fallback var(--club-logo-neon-period) ease-in-out infinite; }
+@media(prefers-reduced-motion:reduce) {
+  .club-finish-mark[data-active="true"] > img { filter:none; }
+  .club-finish-mark[data-active="true"] .club-logo-local-fallback { display:block; }
+  .club-logo-local-fallback img { filter:drop-shadow(0 0 var(--s1) var(--club-logo-neon-rim)) drop-shadow(0 0 var(--s2) var(--club-logo-neon-glow)); }
+}
