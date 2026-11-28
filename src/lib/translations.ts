@@ -585,6 +585,8 @@ export const messages:Record<string,string> = {
   "Жагсаалтад": "On the list",
   "Жагсаалтыг ачаалж чадсангүй.": "Could not load the list.",
   "Жагсаалтын {0}": "Position {0}",
+  "Жагсаалт": "List",
+  "Тор": "Grid",
   "Жилийн жагсаалт": "Year list",
   "Жилийн календарь ↗": "Year calendar ↗",
   "Жишээ гүйгчийн хуудас устгагдсан байна": "The sample runner profile has been removed",
