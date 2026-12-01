@@ -49,7 +49,7 @@ function FirstRun(){
   const nextCategory=TIP_CATEGORIES[categoryIndex+1];
   const previousTip=tips[index-1]??(categoryIndex>0?FIRST_RUN_TIPS.filter(tip=>tip.category===TIP_CATEGORIES[categoryIndex-1].id).at(-1):undefined);
   const nextTip=tips[index+1]??(nextCategory?FIRST_RUN_TIPS.find(tip=>tip.category===nextCategory.id):undefined);
-  const listenLabel=playing?t('Түр зогсоох'):active?t('Үргэлжлүүлэх'):t('Сонсох');
+  const listenLabel=playing?t('Түр зогсоох'):active?t('Үргэлжлүүлэх'):voice.loading?t('Дууг бэлдэж байна…'):voice.isSample(tip)?t('Англи дуут жишээ'):t('Сонсох');
   return <main className="page first-run">
     <header className="first-run-header"><div><h1>{t('Гүйлтийн зөвлөгөө')}</h1></div><Link className="link" to="/events" search={{view:'upcoming'}}>{t('Хамт гүйх →')}</Link></header>
     <nav className="tip-categories" aria-label={t('Зөвлөгөөний ангилал')}>
@@ -69,13 +69,14 @@ function FirstRun(){
           <TipVoiceOrb playing={playing} pulse={voice.pulse}/>
           <p className="tip-voice-status" aria-live="polite">{playing?t('Уншиж байна'):active?t('Түр зогссон'):''}</p>
           <div className="tip-audio-controls">
-            <button type="button" className="btn btn-quiet" disabled={!voice.canListen(tip)} aria-describedby={voice.ready&&!voice.hasAudio?'tip-voice-note':undefined} aria-label={`${listenLabel} · ${copy.title}`} onClick={()=>voice.listen(tip)}><span aria-hidden="true">{playing?'Ⅱ':'▷'}</span>{listenLabel}</button>
+            <button type="button" className="btn btn-quiet" disabled={voice.loading||!voice.canListen(tip)} aria-describedby={voice.ready&&!voice.canListen(tip)?'tip-voice-note':undefined} aria-label={`${listenLabel} · ${copy.title}`} onClick={()=>voice.listen(tip)}><span aria-hidden="true">{playing?'Ⅱ':'▷'}</span>{listenLabel}</button>
             {active&&<button type="button" className="btn btn-quiet" onClick={voice.stop}>{t('Зогсоох')}</button>}
           </div>
         </div>
         <div className="tip-script" key={tip.id} tabIndex={0} role="region" aria-labelledby="tip-title">
+          {voice.isSample(tip)&&lang==='mn'&&<p className="tip-sample-note muted">{t('Энэ дуут жишээ зөвлөгөөг англиар уншина.')}</p>}
           <div className="run-tip-copy">{copy.sentences.map((sentence,i)=><p key={i} data-speaking={active&&voice.playback.sentence===i||undefined}>{sentence}</p>)}</div>
-          {voice.ready&&!voice.hasAudio&&<p className="tip-voice-note muted" id="tip-voice-note">{t('Таны төхөөрөмж энэ хэлээр унших хоолой дэмжихгүй байна. Зөвлөгөөг уншиж үргэлжлүүлээрэй.')}</p>}
+          {voice.ready&&!voice.canListen(tip)&&<p className="tip-voice-note muted" id="tip-voice-note">{t('Таны төхөөрөмж энэ хэлээр унших хоолой дэмжихгүй байна. Зөвлөгөөг уншиж үргэлжлүүлээрэй.')}</p>}
           {voice.error&&<p className="tip-voice-note" role="status">{t('Дууг тоглуулж чадсангүй. Дахин оролдоно уу.')}</p>}
         </div>
       </div>

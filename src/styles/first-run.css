@@ -26,6 +26,7 @@
 .tip-audio-controls .btn { padding-inline:var(--s5); }
 .tip-voice-note { font-size:var(--t-small); line-height:1.6; text-align:left; margin-top:var(--s5); padding-top:var(--s4); border-top:var(--hairline) solid var(--line); }
 .tip-script { width:min(100%,var(--tip-reading-measure)); min-width:0; text-align:left; animation:tip-arrive var(--motion-control) var(--ease); }
+.tip-sample-note { font-size:var(--t-small); margin-bottom:var(--s4); }
 .run-tip-copy { display:grid; gap:var(--s5); color:var(--tip-copy-ink); font-size:var(--tip-copy-size); line-height:var(--tip-copy-leading); }
 .run-tip-copy p { padding-left:var(--s4); border-left:var(--hairline) solid transparent; text-wrap:pretty; transition:color var(--motion-quick),border-color var(--motion-quick); }
 .run-tip-copy p[data-speaking] { color:var(--ink); border-color:var(--brand-teal); }

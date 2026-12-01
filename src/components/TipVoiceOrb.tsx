@@ -1,6 +1,6 @@
 import {useEffect,useRef,type RefObject} from 'react';
 
-/** A visual response to narration events; browser speech does not expose a waveform. */
+/** Responds to speech events or analysed sample audio, without a microphone. */
 export function TipVoiceOrb({playing,pulse}:{playing:boolean;pulse:RefObject<{at:number;strength:number}>}){
   const ref=useRef<HTMLDivElement>(null);
   useEffect(()=>{

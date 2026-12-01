@@ -1,5 +1,8 @@
 // Interface copy only. Member names and published content are kept as entered.
 export const messages:Record<string,string> = {
+  "Англи дуут жишээ": "English audio sample",
+  "Дууг бэлдэж байна…": "Preparing audio…",
+  "Энэ дуут жишээ зөвлөгөөг англиар уншина.": "This audio sample reads the tip in English.",
   "Гүйлтийн зөвлөгөө": "Running tips",
   "Алхам алхмаар": "Step by step",
   "Хамт гүйх →": "Run together →",
