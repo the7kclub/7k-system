@@ -1,7 +1,6 @@
 /* community page — tokens only. Classes prefixed com-. */
 .com-tabs { margin-top: var(--s6); }
 .com-section { padding: 0 0 var(--s9); }
-.com-demo { margin-bottom: var(--s5); }
 .com-empty-do { margin-top: var(--s3); }
 .com-tabs { max-width:100%; overflow-x:auto; }
 .com-tabs a { flex-shrink:0; }

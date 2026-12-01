@@ -7,7 +7,7 @@ import {deleteMedal,saveMedal,saveMemberDetails} from "../server/members";
 import type {Medal,MemberProfile} from "../server/member-types";
 import type {AttendanceRow} from "../server/types";
 import {MemberAvatar,ImagePicker,type ImageValue} from "./MemberBasics";
-import {Confirm,DemoChip,toast,toastError} from "./ui";
+import {Confirm,toast,toastError} from "./ui";
 import {RaceDialog} from "./races/RaceDialog";
 import {AnimatedSegments} from "./AnimatedSegments";
 import {DateField} from "./races/DateField";
@@ -18,7 +18,7 @@ export function MemberProfileView({profile:p,section,onSection}:{profile:MemberP
   const remove=useMutation({mutationFn:(id:number)=>deleteMedal({data:{id}}),onSuccess:async()=>{setRemoving(null);await refresh();toast(t("Медаль устгалаа."));},onError:toastError});
   const nav=[{id:"events",label:t("Оролцсон эвент")},{id:"shared",label:t("Хамт оролцсон")},{id:"badges",label:t("Амжилтын тэмдэг")},{id:"medals",label:t("Медалиуд")}];
   return <div className="member-profile">
-    <header className="member-profile-head"><MemberAvatar name={p.name} src={p.avatarUrl} large/><div className="member-profile-identity"><p className="label">{p.clubId}{p.isDemo&&<DemoChip/>}</p><h1>{p.name}</h1><p className="muted">{t("Гишүүн болсон")} · {fullDay(p.joinedAt)}</p><div className="member-socials">{p.instagramUrl&&<a className="rc-text-link" href={p.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram ↗</a>}{p.stravaUrl&&<a className="rc-text-link" href={p.stravaUrl} target="_blank" rel="noopener noreferrer">Strava ↗</a>}</div></div>
+    <header className="member-profile-head"><MemberAvatar name={p.name} src={p.avatarUrl} large/><div className="member-profile-identity"><p className="label">{p.clubId}</p><h1>{p.name}</h1><p className="muted">{t("Гишүүн болсон")} · {fullDay(p.joinedAt)}</p><div className="member-socials">{p.instagramUrl&&<a className="rc-text-link" href={p.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram ↗</a>}{p.stravaUrl&&<a className="rc-text-link" href={p.stravaUrl} target="_blank" rel="noopener noreferrer">Strava ↗</a>}</div></div>
       {p.isOwn&&<div className="member-head-actions"><button className="btn btn-quiet" onClick={()=>setEditing(true)}>{t("Профайл засах")}</button><Link className="rc-text-link" to="/profile">{t("Миний самбар")}</Link></div>}
     </header>
     <nav className="member-stat-links" aria-label={t("Гүйлтийн үзүүлэлт")}><button onClick={()=>onSection("events")}><strong>{p.stats.attendanceCount}</strong>{t("Нийт ирц")}</button><button onClick={()=>onSection("events")}><strong>{p.stats.totalKm}</strong>{t("Нийт зай")} · {t("км")}</button><button onClick={()=>onSection("badges")}><strong>{p.achievements.filter(b=>b.earnedAt).length}</strong>{t("Амжилтын тэмдэг")}</button></nav>

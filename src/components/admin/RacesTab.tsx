@@ -4,7 +4,7 @@ import {Link} from "@tanstack/react-router";
 import {useMutation, useQuery} from "@tanstack/react-query";
 import {adminEvents, adminRaces, deleteRace, saveRace} from "../../server/admin";
 import type {RaceInput, RaceItem} from "../../server/types";
-import {Confirm, DemoChip, Select, toast, toastError} from "../ui";
+import {Confirm, Select, toast, toastError} from "../ui";
 import {dayMonth, fullDay, monthTitle, parts, shortDay} from "../../lib/format";
 import {DateSelects} from "./DateTimeField";
 import {Field, Sheet, Switch, useRefresh, type TabProps} from "./common";
@@ -68,7 +68,7 @@ export default function RacesTab({search, go}: TabProps) {
                 <span data-label={uiText("Нэр")} className="adm-strong">
                   <span>{r.title}</span>
                   {r.is7k && <span className="adm-pill adm-pill--on">7K</span>}
-                  {r.isDemo && <DemoChip />}
+
                 </span>
                 <span data-label={uiText("Газар")} className="muted">{r.place || "—"}</span>
                 <span data-label={uiText("Зай")}>{r.distances || "—"}</span>

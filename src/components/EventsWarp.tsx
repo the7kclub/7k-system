@@ -2,7 +2,6 @@ import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {useMemo, useState} from "react";
 import {Link, useNavigate, useSearch} from "@tanstack/react-router";
 import {WarpCarousel, useReducedMotion, type WarpCard} from "./WarpCarousel";
-import {DemoChip} from "./ui";
 import {dayMonth, fee, fullDay, time, weekday} from "../lib/format";
 import type {EventItem} from "../server/types";
 
@@ -29,7 +28,7 @@ export function EventsWarp({events: allEvents, pending, failed}: {events: EventI
   const cards = useMemo<WarpCard[]>(()=>events.map(e=>({
     title:`${weekday(e.startsAt)} · ${time(e.startsAt)}\n${dayMonth(e.startsAt)}`,
     value:String(e.distanceKm),unit:uiText("км"),
-    footer:`${e.isDemo?uiText("Жишээ өгөгдөл · "):""}${KIND[e.kind]}`,
+    footer:KIND[e.kind],
     mesh:PALETTE[e.theme],numeral:["--ink","--warp-numeral"],
     accent:"--warp-numeral",glow:PALETTE[e.theme][2],
     detail:e.theme==="ember"?"wave":e.theme==="snow"?"cross":"ring",
@@ -69,7 +68,7 @@ export function EventsWarp({events: allEvents, pending, failed}: {events: EventI
               </button>}
             </div>
             <article className="home-warp-selected" aria-label={uiText("Сонгосон эвент")}>
-              <div><p className="label">{KIND[selected.kind]} {selected.isDemo&&<DemoChip />}</p><h3>{selected.title}</h3><p>{fullDay(selected.startsAt)} · {time(selected.startsAt)}<br />{selected.place} · {fee(selected.feeMnt)}</p></div>
+              <div><p className="label">{KIND[selected.kind]} </p><h3>{selected.title}</h3><p>{fullDay(selected.startsAt)} · {time(selected.startsAt)}<br />{selected.place} · {fee(selected.feeMnt)}</p></div>
               <Link className="link home-warp-invite" to="/events/$eventId" params={{eventId:String(selected.id)}}>{uiText("Урилга нээх ↗")}</Link>
             </article>
           </div>

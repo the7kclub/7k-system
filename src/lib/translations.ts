@@ -557,7 +557,7 @@ export const messages:Record<string,string> = {
   ". Суудал тань хүлээлгийн жагсаалтын дараагийн гүйгчид шилжинэ.": ". Your spot will go to the next runner on the waitlist.",
   ". Цуцалсан захиалгыг буцааж сэргээхгүй. Гүйгчид": ". A cancelled order cannot be restored. Notify the runner at",
   ". Энэ эвентийн бүртгэл хаагдсан.": ". Registration for this event is closed.",
-  "«Жишээ өгөгдөл» гэж тэмдэглэсэн бүгд устана: жишээ гүйгчид болон тэдний бүртгэл, ирц, сэтгэгдэл; жишээ гүйлт, уралдаан, сорил, бараа. Жинхэнэ гүйгчид, тэдний захиалга хэвээр үлдэнэ. Устгасныг буцааж сэргээхгүй, жишээ өгөгдөл дахин нэмэгдэхгүй.": "Everything marked “Demo data” will be deleted: demo runners and their RSVPs, attendance and comments; demo runs, races, challenges and products. Real runners and orders will remain. This cannot be undone, and demo data will not be added again.",
+  "Жишээ бүртгэлүүд устана: жишээ гүйгчид болон тэдний бүртгэл, ирц, сэтгэгдэл; жишээ гүйлт, уралдаан, сорил, бараа. Жинхэнэ гүйгчид, тэдний захиалга хэвээр үлдэнэ. Устгасныг буцааж сэргээхгүй, жишээ өгөгдөл дахин нэмэгдэхгүй.": "The demo records will be deleted: demo runners and their RSVPs, attendance and comments; demo runs, races, challenges and products. Real runners and orders will remain. This cannot be undone, and demo data will not be added again.",
   "» гэсэн хүн олдсонгүй.": "” was not found.",
   "» нэртэй гүйгч жагсаалтад алга.": "” is not on the runner list.",
   "» төлөвтэй захиалга алга.": "” orders found.",

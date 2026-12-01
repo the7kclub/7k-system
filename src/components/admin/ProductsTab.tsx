@@ -3,7 +3,7 @@ import {useState} from "react";
 import {useMutation, useQuery} from "@tanstack/react-query";
 import {adminProducts, saveProduct} from "../../server/admin";
 import type {AdminProduct, ProductInput} from "../../server/types";
-import {DemoChip, toast, toastError} from "../ui";
+import {toast, toastError} from "../ui";
 import {mnt} from "../../lib/format";
 import {Field, Sheet, Switch, isUrl, toNumber, useRefresh, type TabProps} from "./common";
 
@@ -42,7 +42,7 @@ export default function ProductsTab({search, go}: TabProps) {
             {list.data.map((p) => (
               <div className="adm-row" role="listitem" key={p.id}>
                 <span className="adm-thumb">{p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" /> : null}</span>
-                <span data-label={uiText("Нэр")} className="adm-strong"><span>{p.name}</span>{p.isDemo && <DemoChip />}</span>
+                <span data-label={uiText("Нэр")} className="adm-strong"><span>{p.name}</span></span>
                 <span data-label={uiText("Үнэ")} className="adm-num price">{mnt(p.priceMnt)}</span>
                 <span data-label={uiText("Хэмжээ")}>{p.sizes.length ? p.sizes.join(", ") : <span className="muted">{uiText("Нэг хэмжээ")}</span>}</span>
                 <span data-label={uiText("Нөөц")}><span className={`adm-pill${p.inStock ? " adm-pill--on" : ""}`}>{p.inStock ? uiText("Бэлэн байгаа") : uiText("Дууссан")}</span></span>

@@ -13,7 +13,7 @@ import {Link, createFileRoute}               from "@tanstack/react-router";
 import {
   cancelRsvp, checkIn, getEvent, rsvp, toggleReaction,
 } from "../server/events";
-import {Confirm, DemoChip, toast, toastError} from "../components/ui";
+import {Confirm, toast, toastError} from "../components/ui";
 import {RaceDialog} from "../components/races/RaceDialog";
 import {Avatar} from "../components/Avatar";
 import {eventPhase} from "../lib/event-state";
@@ -347,7 +347,7 @@ function Poster({ev}: {ev: EventDetail}) {
         <div><dt className="label">{uiText("Хураамж")}</dt><dd>{ev.feeMnt > 0 ? <span className="price">{mnt(ev.feeMnt)}</span> : uiText("үнэгүй")}</dd></div>
         <div className="ev-facts-wide" hidden={ev.countsVisible===false}>
           <dt className="label">{uiText("Суудал")}</dt>
-          <dd>{seats}{ev.isDemo && <> <DemoChip /></>}</dd>
+          <dd>{seats}</dd>
         </div>
       </dl>
       {ev.endsAt&&<p className="muted">{uiText("Дуусах цаг")}: {fullDay(ev.endsAt)} · {time(ev.endsAt)}</p>}<p className="muted">{uiText("Улаанбаатарын цаг · UTC+8")}</p>
@@ -512,7 +512,7 @@ function Guests({ev, past}: {ev: EventDetail; past: boolean}) {
     <section className="ev-block" id="ev-guests" aria-labelledby="ev-guests-h">
       <div className="ev-block-head">
         <h2 id="ev-guests-h">{past ? uiText("Бүртгүүлсэн хүмүүс") : uiText("Хэн ирэх вэ?")}</h2>
-        {ev.isDemo && <DemoChip />}
+
       </div>
       {ev.guests.length === 0 ? (
         <p className="empty">{uiText("Бүртгүүлсэн хүн одоогоор алга.")}</p>

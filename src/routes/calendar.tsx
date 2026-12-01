@@ -7,7 +7,7 @@ import {Link, createFileRoute, useLocation}              from "@tanstack/react-r
 import {listRaces}                          from "../server/calendar";
 import {listPublicEvents}                         from "../server/events";
 import type {EventItem, RaceItem}           from "../server/types";
-import {DemoChip, Select, toastError}               from "../components/ui";
+import {Select, toastError}               from "../components/ui";
 import {fee, parts, time, weekday}          from "../lib/format";
 import {calendarSources} from "../lib/calendar-events";
 import {MonthCalendar, type CalendarMark} from "../components/MonthCalendar";
@@ -114,7 +114,6 @@ function CalendarPage() {
   const months = Array.from({length: 12}, (_, i) => i + 1);
   const byMonth = months.map((m) => ({m, rows: rows.filter((r) => r.m === m)}));
   const empty   = byMonth.filter((x) => x.rows.length === 0).map((x) => x.m);
-  const isDemo  = rows.some(row => row.kind === "race" ? row.race.isDemo : row.event.isDemo);
   const eventRaces: RaceItem[] = runs.filter(e => e.kind === "race" && (!search.saved || !!linkedRace(e.id)&&saved.includes(linkedRace(e.id)!.id))).map(e => {
     const p = parts(e.startsAt);
     return {id: e.id, title: e.title, date: `${p.y}-${pad(p.m)}-${pad(p.d)}`, dateApprox: false,
@@ -145,7 +144,7 @@ function CalendarPage() {
 
   return (
     <main className="page cal">
-      <header className="wrap cal-compact-heading"><h1>{uiText("Календарь")}{isDemo&&<DemoChip/>}</h1><div className="cal-heading-actions">
+      <header className="wrap cal-compact-heading"><h1>{uiText("Календарь")}</h1><div className="cal-heading-actions">
         <button className="rc-icon cal-icon-control" type="button" aria-label={uiText("Хайх")} data-tooltip={uiText("Хайх")} aria-expanded={search.find==="1"} aria-controls="calendar-search" data-active={search.find==="1"} onClick={()=>void navigate({search:prev=>({...prev,find:prev.find?undefined:"1"}),resetScroll:false})}><CalendarIcon name="search"/></button>
         <CalendarPopover label={uiText("Бусад")} icon={<CalendarIcon name="more"/>} iconOnly>{close=><div className="cal-menu-actions">
           <button type="button" disabled={loading||failed||!rows.some(r=>r.kind==="run"||!r.race.dateApprox)} onClick={()=>{downloadCombinedIcs(rows.flatMap(r=>r.kind==="race"&&!r.race.dateApprox&&r.race.details?[r.race.details]:[]),rows.flatMap(r=>r.kind==="run"?[r.event]:[]),lang);close();}}>{uiText("Хуанли татах ↓")}</button>
@@ -234,7 +233,7 @@ function NextRace({race}: {race: RaceItem}) {
       <div className="wrap cal-next-grid">
         <div className="cal-next-when">
           <p className="label">{uiText("Дараагийн 7K уралдаан")}</p>
-          {race.isDemo && <DemoChip />}
+
           <p className="cal-next-date">
             {race.dateApprox ? <>{p.m}{uiText("-р сар")}</> : <>{p.m}/{p.d}</>}
           </p>
@@ -277,7 +276,7 @@ function RaceRow({race,actions}: {race: RaceItem;actions?:ReactNode}) {
         <h3>
           {race.details?raceName(race.details,lang):race.title}
           {race.is7k && <span className="cal-mark"><i aria-hidden="true" />7K</span>}
-          {race.isDemo && <DemoChip />}
+
         </h3>
         <p className="cal-facts">
           {[race.details?raceLocation(race.details,lang):race.place, race.distances].filter(Boolean).join(" · ")}
@@ -311,7 +310,7 @@ function RunRow({event,actions}: {event: EventItem;actions?:ReactNode}) {
         <h3>
           {event.title}
           <span className="cal-mark cal-mark--quiet"><i aria-hidden="true" />7K</span>
-          {event.isDemo && <DemoChip />}
+
         </h3>
         <p className="cal-facts">
           <time dateTime={event.startsAt}>{time(event.startsAt)}</time> · {event.place} · {fmtKm(event.distanceKm)} {uiText(" км · ")}{fee(event.feeMnt)}

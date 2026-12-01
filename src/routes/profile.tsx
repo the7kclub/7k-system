@@ -7,7 +7,7 @@ import {myProfile, updateName} from "../server/profile";
 import {myOrders} from "../server/shop";
 import {cancelRsvp} from "../server/events";
 import type {Achievement, EventItem, OrderStatus, Profile, Role, WeekDot} from "../server/types";
-import {Confirm, DemoChip, Select, toast, toastError} from "../components/ui";
+import {Confirm, Select, toast, toastError} from "../components/ui";
 import {AnimatedSegments} from "../components/AnimatedSegments";
 import {useAuth} from "../lib/auth";
 import {useEventClock} from "../lib/useEventClock";
@@ -63,7 +63,7 @@ function ProfileView({profile:p}:{profile:Profile}){
   const copyId=async()=>{try{await navigator.clipboard.writeText(p.clubId);toast(uiText("7K ID хуулагдлаа"));}catch{toast(uiText("Хуулж чадсангүй. 7K ID-гаа сонгож хуулна уу."),"error");}};
   return <div className="wrap pro-dashboard">
     <header className="pro-dashboard-head">
-      <p className="label">{uiText("Миний профайл")}{p.isDemo&&<DemoChip/>}</p>
+      <p className="label">{uiText("Миний профайл")}</p>
       <div className="pro-identity"><MemberAvatar name={p.name} src={p.avatarUrl} large/><div className="pro-identity-text"><h1>{p.name}</h1><div className="pro-identity-meta"><button className="pro-id-copy" onClick={()=>void copyId()} aria-label={uiText("7K ID хуулах")}>{p.clubId}<span aria-hidden="true">⧉</span></button><span>{ROLE[p.role]}</span><span>{uiText("{0} оноос гишүүн",parts(p.joinedAt).y)}</span></div></div><div className="pro-header-actions"><Link className="rc-button" to="/members/$clubId" params={{clubId:p.clubId}}>{uiText("Гишүүний профайл")}</Link><Link className="rc-button" to="/calendar">{uiText("Хуанли")}</Link><Link className="rc-button" to="/profile" search={{tab:"account"}} resetScroll={false}>{uiText("Тохиргоо")}</Link></div></div>
     </header>
     <dl className="pro-stat-cards" aria-label={uiText("Гүйлтийн үзүүлэлт")}>
@@ -75,9 +75,9 @@ function ProfileView({profile:p}:{profile:Profile}){
       {tabs.map(item=><Link key={item.id} to="/profile" search={{tab:item.id==="overview"?undefined:item.id,history:item.id==="activity"?search.history:undefined,year:item.id==="activity"?search.year:undefined}} activeOptions={{exact:true,explicitUndefined:true}} aria-current={tab===item.id?"page":undefined} resetScroll={false}>{item.label}</Link>)}
     </AnimatedSegments>
     <div key={tab} className="pro-tab-panel" id={`profile-${tab}`}>
-      {tab==="overview"&&<div className="pro-overview"><div className="pro-main"><Upcoming list={p.upcoming} own/><Weeks profile={p}/></div><aside className="pro-aside"><section className="pro-sec pro-shortcuts"><h2>{uiText("Хурдан үйлдэл")}</h2><Link to="/events" search={{view:"upcoming"}}>{uiText("Гүйлтэд бүртгүүлэх")}<span aria-hidden="true">↗</span></Link><Link to="/calendar">{uiText("Гараагаа төлөвлөх")}<span aria-hidden="true">↗</span></Link><Link to="/profile" search={{tab:"account"}} resetScroll={false}>{uiText("Бүртгэлээ удирдах")}<span aria-hidden="true">↗</span></Link>{p.role!=="user"&&<Link to="/admin">{uiText("Удирдлага")}<span aria-hidden="true">↗</span></Link>}</section><Stamps list={p.achievements} demo={p.isDemo} limit={3}/></aside></div>}
+      {tab==="overview"&&<div className="pro-overview"><div className="pro-main"><Upcoming list={p.upcoming} own/><Weeks profile={p}/></div><aside className="pro-aside"><section className="pro-sec pro-shortcuts"><h2>{uiText("Хурдан үйлдэл")}</h2><Link to="/events" search={{view:"upcoming"}}>{uiText("Гүйлтэд бүртгүүлэх")}<span aria-hidden="true">↗</span></Link><Link to="/calendar">{uiText("Гараагаа төлөвлөх")}<span aria-hidden="true">↗</span></Link><Link to="/profile" search={{tab:"account"}} resetScroll={false}>{uiText("Бүртгэлээ удирдах")}<span aria-hidden="true">↗</span></Link>{p.role!=="user"&&<Link to="/admin">{uiText("Удирдлага")}<span aria-hidden="true">↗</span></Link>}</section><Stamps list={p.achievements} limit={3}/></aside></div>}
       {tab==="activity"&&<div className="pro-activity"><History profile={p}/><Weeks profile={p}/></div>}
-      {tab==="achievements"&&<><Stamps list={p.achievements} demo={p.isDemo}/><Link className="btn btn-quiet" to="/members/$clubId" params={{clubId:p.clubId}} search={{section:"medals"}}>{uiText("Медалиуд")}</Link></>}
+      {tab==="achievements"&&<><Stamps list={p.achievements}/><Link className="btn btn-quiet" to="/members/$clubId" params={{clubId:p.clubId}} search={{section:"medals"}}>{uiText("Медалиуд")}</Link></>}
       {tab==="orders"&&<Orders/>}
       {tab==="account"&&<Account profile={p}/>}
     </div>
@@ -108,11 +108,11 @@ function Weeks({profile:p}:{profile:Profile}){
   </section>;
 }
 
-function Stamps({list,demo,limit}:{list:Achievement[];demo:boolean;limit?:number}){
+function Stamps({list,limit}:{list:Achievement[];limit?:number}){
   useSiteLanguage();
   const earned=list.filter(a=>a.earnedAt).length;
   const shown=limit?[...list].sort((a,b)=>Number(!!b.earnedAt)-Number(!!a.earnedAt)).slice(0,limit):list;
-  return <section className="pro-sec"><div className="pro-sec-head"><h2>{uiText("Амжилт")}</h2>{demo&&<DemoChip/>}</div>
+  return <section className="pro-sec"><div className="pro-sec-head"><h2>{uiText("Амжилт")}</h2></div>
     <p className="pro-achievement-summary">{uiText("{0} амжилтаас {1}-д хүрсэн",list.length,earned)}</p>
     {!list.length?<p className="empty">{uiText("Амжилт удахгүй нэмэгдэнэ.")}</p>:<ul className="pro-stamps">{shown.map(a=><li key={a.key} className={`pro-stamp${a.earnedAt?" is-earned":""}`}><span className="pro-stamp-icon" aria-hidden="true">{STAMP[a.key]??"✦"}</span><div><h3>{uiText(a.title)}</h3><p>{uiText(a.description)}</p><span className="pro-stamp-state">{a.earnedAt?`${uiText("Хүрсэн")} · ${dateOf(a.earnedAt)}`:uiText("Дараагийн зорилго")}</span></div></li>)}</ul>}
     {limit&&<Link className="rc-text-link pro-more" to="/profile" search={{tab:"achievements"}} resetScroll={false}>{uiText("Бүх амжилтыг харах")}</Link>}

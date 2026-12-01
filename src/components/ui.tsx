@@ -1,12 +1,6 @@
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {useEffect, useRef, useState, type ReactNode} from "react";
 
-/** «Жишээ өгөгдөл» — on every block that shows sample rows. */
-export function DemoChip({className = ""}: {className?: string}) {
-  useSiteLanguage();
-  return <span className={`demo ${className}`}>{uiText("Жишээ өгөгдөл")}</span>;
-}
-
 // ── Select (never the browser's own) ─────────────────────────────────
 export interface Option<T extends string | number> {value: T; label: string}
 

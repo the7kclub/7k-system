@@ -3,7 +3,7 @@ import {useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {adminUsers, clearDemo, setUserRole} from "../../server/admin";
 import type {AdminUser, Role} from "../../server/types";
-import {Confirm, DemoChip, Select, toast, toastError} from "../ui";
+import {Confirm, Select, toast, toastError} from "../ui";
 import {useDebounced, useRefresh, type TabProps} from "./common";
 
 const ROLE: Record<Role, string> = {
@@ -62,7 +62,7 @@ export default function UsersTab({search, go, isAdmin, meId}: TabProps) {
             </div>
             {list.data.map((u) => (
               <div className="adm-row" role="listitem" key={u.id}>
-                <span data-label={uiText("Нэр")} className="adm-strong"><span>{u.name}</span>{u.isDemo && <DemoChip />}</span>
+                <span data-label={uiText("Нэр")} className="adm-strong"><span>{u.name}</span></span>
                 <span data-label="7K ID" className="adm-mono">{u.clubId}</span>
                 <span data-label={uiText("И-мэйл")} className="muted adm-ellipsis">{u.email}</span>
                 <span data-label={uiText("Эрх")} className="adm-role">
@@ -98,7 +98,7 @@ export default function UsersTab({search, go, isAdmin, meId}: TabProps) {
 
       {clearing && (
         <Confirm title={uiText("Жишээ өгөгдлийг устгах уу?")}
-          body={<>{uiText("«Жишээ өгөгдөл» гэж тэмдэглэсэн бүгд устана: жишээ гүйгчид болон тэдний бүртгэл, ирц, сэтгэгдэл; жишээ гүйлт, уралдаан, сорил, бараа. Жинхэнэ гүйгчид, тэдний захиалга хэвээр үлдэнэ. Устгасныг буцааж сэргээхгүй, жишээ өгөгдөл дахин нэмэгдэхгүй.")}</>}
+          body={<>{uiText("Жишээ бүртгэлүүд устана: жишээ гүйгчид болон тэдний бүртгэл, ирц, сэтгэгдэл; жишээ гүйлт, уралдаан, сорил, бараа. Жинхэнэ гүйгчид, тэдний захиалга хэвээр үлдэнэ. Устгасныг буцааж сэргээхгүй, жишээ өгөгдөл дахин нэмэгдэхгүй.")}</>}
           yes={wipe.isPending ? uiText("Устгаж байна…") : uiText("Бүгдийг устгах")}
           onYes={() => !wipe.isPending && wipe.mutate()}
           onNo={() => setClearing(false)} />

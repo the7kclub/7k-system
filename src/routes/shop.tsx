@@ -5,7 +5,7 @@ import {createFileRoute, Link} from "@tanstack/react-router";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {listProducts, myOrders, placeOrder} from "../server/shop";
 import type {Order, Product} from "../server/types";
-import {DemoChip, toast, toastError} from "../components/ui";
+import {toast, toastError} from "../components/ui";
 import {useAuth, useLoginGate} from "../lib/auth";
 import {useCart} from "../lib/cart";
 import {dayMonth, mapLink, mnt} from "../lib/format";
@@ -42,7 +42,6 @@ function ShopPage() {
   });
 
   const list   = products.data ?? [];
-  const isDemo = list.some((p) => p.isDemo);
   const open   = search.item != null ? list.find((p) => p.id === search.item) : undefined;
   const cartLabel = cart.count > 0 ? uiText("Сагс · {0} · {1}", cart.count, mnt(cart.total)) : uiText("Сагс");
 
@@ -61,7 +60,7 @@ function ShopPage() {
       <section className="wrap shop-list" aria-label={uiText("Бараа")}>
         <div className="shop-grid-head">
           <p className="label">{uiText("Бүх бараа")}{list.length ? ` · ${list.length}` : ""}</p>
-          {isDemo && <DemoChip />}
+
         </div>
         {products.isPending ? (
           <p className="skeleton">{uiText("Ачааллаж байна…")}</p>
@@ -184,7 +183,7 @@ function ItemView({product: p}: {product: Product}) {
           : <span className="label">{uiText("Зураг удахгүй")}</span>}
       </figure>
       <div className="shop-item-text">
-        {p.isDemo && <DemoChip />}
+
         <h2>{p.name}</h2>
         <p className="shop-price price">{mnt(p.priceMnt)}</p>
         {p.description && <p className="shop-desc">{p.description}</p>}

@@ -9,7 +9,7 @@ import {Link} from "@tanstack/react-router";
 import {useMutation, useQuery} from "@tanstack/react-query";
 import {adminEvents, deleteEvent, saveEvent} from "../../server/admin";
 import type {AdminEvent, EventInput, EventKind, EventTheme} from "../../server/types";
-import {Confirm, DemoChip, Select, toast, toastError} from "../ui";
+import {Confirm, Select, toast, toastError} from "../ui";
 import {fullDay, mnt, parts, time} from "../../lib/format";
 import DateTimeField, {toIso} from "./DateTimeField";
 import {Field, Sheet, Switch, isUrl, toNumber, useRefresh, type TabProps} from "./common";
@@ -79,7 +79,7 @@ export default function EventsTab({search, go}: TabProps) {
                 </span>
                 <span data-label={uiText("Нэр")} className="adm-strong">
                   <span>{e.sticker} {e.title}</span>
-                  {e.isDemo && <DemoChip />}
+
                 </span>
                 <span data-label={uiText("Газар")} className="muted">{e.place}</span>
                 <span data-label={uiText("Ирнэ")} className="adm-num">

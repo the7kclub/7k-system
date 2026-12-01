@@ -5,7 +5,7 @@ import {z} from "zod";
 import {useQuery} from "@tanstack/react-query";
 import {Link, createFileRoute} from "@tanstack/react-router";
 import {listPublicEvents} from "../server/events";
-import {DemoChip, Select} from "../components/ui";
+import {Select} from "../components/ui";
 import {useAuth} from "../lib/auth";
 import {eventPhase} from "../lib/event-state";
 import {useEventClock} from "../lib/useEventClock";
@@ -70,7 +70,7 @@ function EventCard({e, now}: {e: EventItem; now: number}) {
       <h2>{e.title}</h2><p className="muted">{e.place}</p><p className="ev-archive-meta">{KIND_LABEL[e.kind]} · {e.distanceKm} {uiText(" км · ")}{fee(e.feeMnt)}</p>
       <div className="ev-archive-foot"><span>{e.countsVisible===false?"":phase === "past" ? uiText("{0} хүн бүртгүүлсэн", e.goingCount) : uiText("{0} хүн ирнэ", e.goingCount)}</span><span aria-hidden="true">↗</span></div>
       {e.my?.status&&<p className="label">{{going:uiText("Та бүртгүүлсэн"),pending:uiText("Зөвшөөрөл хүлээж байна"),waitlist:uiText("Хүлээлгийн жагсаалт"),maybe:uiText("Магадгүй"),declined:uiText("Ирэхгүй")}[e.my.status]}</p>}
-      {e.isDemo && <DemoChip />}
+
     </div>
   </Link>;
 }

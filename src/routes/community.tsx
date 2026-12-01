@@ -6,7 +6,7 @@ import {useMutation, useQuery, useQueryClient}   from "@tanstack/react-query";
 import {Link, createFileRoute}                   from "@tanstack/react-router";
 import {joinChallenge, leaderboard, leaveChallenge, listChallenges} from "../server/community";
 import type {Challenge, LeaderRow}               from "../server/types";
-import {Confirm, DemoChip, toast, toastError}    from "../components/ui";
+import {Confirm, toast, toastError}    from "../components/ui";
 import {useAuth, useLoginGate}                   from "../lib/auth";
 import {initials, parts}                         from "../lib/format";
 import {ClubAbout} from "../components/ClubAbout";
@@ -70,7 +70,7 @@ function Challenges() {
   return (
     <section className="com-section" aria-label={uiText("Сорилтууд")}>
       <div className="wrap">
-        {list.some((c) => c.isDemo) && <p className="com-demo"><DemoChip /></p>}
+
         {query.isPending ? (
           <p className="skeleton">{uiText("Ачааллаж байна…")}</p>
         ) : list.length === 0 ? (
@@ -204,7 +204,7 @@ function Leaders({period}: {period: "month" | "all"}) {
             <Link to="/community" search={{tab: "leaders", period: "all"}}
               aria-current={period === "all" ? "page" : undefined}>{uiText("Бүх цаг үе")}</Link>
           </AnimatedSegments>
-          {rows.some((r) => r.isDemo) && <DemoChip />}
+
         </div>
         {query.isPending ? (
           <p className="skeleton">{uiText("Ачааллаж байна…")}</p>
