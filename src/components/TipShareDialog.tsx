@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {TipShareIcon} from './TipShareIcon';
 import {RaceDialog} from './races/RaceDialog';
 import {BRAND_ASSETS} from '../lib/brand';
 import {useLanguage} from '../lib/i18n';
@@ -36,14 +37,14 @@ export function TipShareDialog({tip, number, onClose}:{tip:RunTip;number:number;
       <div><p className="label">{t(TIP_CATEGORIES.find(c=>c.id===tip.category)!.label)}</p><h3>{copy.title}</h3><p className="muted">{t('7k клүб')}</p></div>
     </div>
     <div className="tip-share-actions">
-      <button type="button" onClick={()=>void copyLink()}><span aria-hidden="true">↗</span>{t('Холбоос хуулах')}</button>
-      <a href={links.email}><span aria-hidden="true">✉</span>{t('Имэйл')}</a>
-      <a href={links.sms}><span aria-hidden="true">↗</span>SMS</a>
-      <a href={links.whatsapp} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span>WhatsApp</a>
-      <a href={links.facebook} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">f</span>Facebook</a>
-      <button type="button" onClick={()=>void messenger()}><span aria-hidden="true">↗</span><span>Messenger<small>{t('Хуулаад нээх')}</small></span></button>
-      <a href={links.x} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">𝕏</span>X / Twitter</a>
-      {typeof navigator.share==='function'&&<button type="button" disabled={busy} onClick={()=>void nativeShare()}><span aria-hidden="true">↗</span>{t('Бусад апп')}</button>}
+      <button type="button" onClick={()=>void copyLink()}><TipShareIcon kind="copy"/>{t('Холбоос хуулах')}</button>
+      <a href={links.email}><TipShareIcon kind="email"/>{t('Имэйл')}</a>
+      <a href={links.sms}><TipShareIcon kind="sms"/>SMS</a>
+      <a href={links.whatsapp} target="_blank" rel="noopener noreferrer"><TipShareIcon kind="whatsapp"/>WhatsApp</a>
+      <a href={links.facebook} target="_blank" rel="noopener noreferrer"><TipShareIcon kind="facebook"/>Facebook</a>
+      <button type="button" onClick={()=>void messenger()}><TipShareIcon kind="messenger"/><span>Messenger<small>{t('Хуулаад нээх')}</small></span></button>
+      <a href={links.x} target="_blank" rel="noopener noreferrer"><TipShareIcon kind="x"/>X / Twitter</a>
+      {typeof navigator.share==='function'&&<button type="button" disabled={busy} onClick={()=>void nativeShare()}><TipShareIcon kind="more"/>{t('Бусад апп')}</button>}
     </div>
     <label className="tip-share-link"><span>{t('Зөвлөгөөний холбоос')}</span><input readOnly value={url} onFocus={e=>e.currentTarget.select()}/></label>
     <p className="tip-share-notice" role="status">{notice}</p>

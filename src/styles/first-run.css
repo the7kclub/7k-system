@@ -56,7 +56,7 @@
 .tip-share-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); }
 .tip-share-actions>a,.tip-share-actions>button { display:flex; align-items:center; gap:var(--s3); min-height:var(--control-h); padding:var(--s3); border:var(--hairline) solid var(--line); border-radius:var(--radius); background:var(--cal-glass); color:var(--ink); font:400 var(--t-small)/1.3 var(--font-body); text-align:left; text-decoration:none; cursor:pointer; }
 .tip-share-actions>a:hover,.tip-share-actions>button:hover { border-color:var(--ink-muted); }
-.tip-share-actions [aria-hidden] { display:grid; place-items:center; flex-shrink:0; width:var(--s5); font-size:var(--t-lead); }
+.tip-share-actions .tip-share-icon { flex-shrink:0; width:var(--s5); height:var(--s5); }
 .tip-share-actions small { display:block; font-size:var(--t-label); color:var(--ink-muted); margin-top:var(--s1); }
 .tip-share-link { display:grid; gap:var(--s2); margin-top:var(--s5); color:var(--ink-muted); font-size:var(--t-small); }
 .tip-share-link input { min-width:0; width:100%; min-height:var(--control-h); padding:var(--s3); border:var(--hairline) solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--ink); font:400 var(--t-small)/1.4 var(--font-body); }
