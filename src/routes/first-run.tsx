@@ -51,7 +51,7 @@ function FirstRun(){
   const nextTip=tips[index+1]??(nextCategory?FIRST_RUN_TIPS.find(tip=>tip.category===nextCategory.id):undefined);
   const listenLabel=playing?t('Түр зогсоох'):active?t('Үргэлжлүүлэх'):t('Сонсох');
   return <main className="page first-run">
-    <header className="first-run-header"><div><p className="label">7k · {t('Алхам алхмаар')}</p><h1>{t('Гүйлтийн зөвлөгөө')}</h1></div><Link className="link" to="/events" search={{view:'upcoming'}}>{t('Хамт гүйх →')}</Link></header>
+    <header className="first-run-header"><div><h1>{t('Гүйлтийн зөвлөгөө')}</h1></div><Link className="link" to="/events" search={{view:'upcoming'}}>{t('Хамт гүйх →')}</Link></header>
     <nav className="tip-categories" aria-label={t('Зөвлөгөөний ангилал')}>
       {TIP_CATEGORIES.map(c=>{
         const group=FIRST_RUN_TIPS.filter(tip=>tip.category===c.id),selected=c.id===category.id;
@@ -63,21 +63,20 @@ function FirstRun(){
     </nav>
     <article className="tip-stage" aria-labelledby="tip-title">
       <div className="tip-stage-top"><p className="tip-position" aria-live="polite" aria-atomic="true">{t('Зөвлөгөө {0} / {1}',String(index+1).padStart(2,'0'),String(tips.length).padStart(2,'0'))}</p><button type="button" className="tip-share-trigger" aria-label={`${t('Хуваалцах')} · ${copy.title}`} onClick={openShare}><ShareIcon/>{t('Хуваалцах')}</button></div>
+      <h2 className="tip-heading" id="tip-title" ref={heading} tabIndex={-1}>{copy.title}</h2>
       <div className="tip-stage-body" ref={body}>
         <div className="tip-narrator">
           <TipVoiceOrb playing={playing} pulse={voice.pulse}/>
-          <p className="tip-voice-status" aria-live="polite">{playing?t('Уншиж байна'):active?t('Түр зогссон'):t('Өөрийн хэмнэлээр')}</p>
+          <p className="tip-voice-status" aria-live="polite">{playing?t('Уншиж байна'):active?t('Түр зогссон'):''}</p>
           <div className="tip-audio-controls">
             <button type="button" className="btn btn-quiet" disabled={!voice.canListen(tip)} aria-describedby={voice.ready&&!voice.hasAudio?'tip-voice-note':undefined} aria-label={`${listenLabel} · ${copy.title}`} onClick={()=>voice.listen(tip)}><span aria-hidden="true">{playing?'Ⅱ':'▷'}</span>{listenLabel}</button>
-            <button type="button" className="btn btn-quiet" disabled={!active} onClick={voice.stop}>{t('Зогсоох')}</button>
+            {active&&<button type="button" className="btn btn-quiet" onClick={voice.stop}>{t('Зогсоох')}</button>}
           </div>
-          {voice.ready&&!voice.hasAudio&&<p className="tip-voice-note muted" id="tip-voice-note">{t('Таны төхөөрөмж энэ хэлээр унших хоолой дэмжихгүй байна. Зөвлөгөөг уншиж үргэлжлүүлээрэй.')}</p>}
-          {voice.error&&<p className="tip-voice-note" role="status">{t('Дууг тоглуулж чадсангүй. Дахин оролдоно уу.')}</p>}
         </div>
         <div className="tip-script" key={tip.id} tabIndex={0} role="region" aria-labelledby="tip-title">
-          <p className="label">{copy.eyebrow}</p>
-          <h2 id="tip-title" ref={heading} tabIndex={-1}>{copy.title}</h2>
           <div className="run-tip-copy">{copy.sentences.map((sentence,i)=><p key={i} data-speaking={active&&voice.playback.sentence===i||undefined}>{sentence}</p>)}</div>
+          {voice.ready&&!voice.hasAudio&&<p className="tip-voice-note muted" id="tip-voice-note">{t('Таны төхөөрөмж энэ хэлээр унших хоолой дэмжихгүй байна. Зөвлөгөөг уншиж үргэлжлүүлээрэй.')}</p>}
+          {voice.error&&<p className="tip-voice-note" role="status">{t('Дууг тоглуулж чадсангүй. Дахин оролдоно уу.')}</p>}
         </div>
       </div>
       <footer className="tip-step-footer">

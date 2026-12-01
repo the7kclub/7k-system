@@ -1,7 +1,11 @@
 /* 7K — design tokens. Every page styles only through these. See DESIGN.md. */
 :root {
-  --tip-orb-size: 280px;
-  --tip-orb-compact: 208px;
+  --tip-reading-measure: 64ch;
+  --tip-copy-size: 18px;
+  --tip-copy-leading: 1.7;
+  --tip-copy-ink: color-mix(in srgb, var(--ink) 92%, var(--bg));
+  --tip-orb-size: 208px;
+  --tip-orb-compact: 176px;
   --tip-orb-period: 14s;
   --tip-orb-surface: radial-gradient(circle at 35% 25%, var(--brand-teal), var(--cal-bg) 75%);
   --tip-orb-halo: radial-gradient(circle, color-mix(in srgb, var(--brand-violet) 40%, transparent), color-mix(in srgb, var(--brand-teal) 20%, transparent) 45%, transparent 70%);
