@@ -56,7 +56,7 @@ function FirstRun(){
       {TIP_CATEGORIES.map(c=>{
         const group=FIRST_RUN_TIPS.filter(tip=>tip.category===c.id),selected=c.id===category.id;
         return <button type="button" key={c.id} className="tip-category" aria-current={selected?'step':undefined} onClick={()=>selectTip(group[0].id)}>
-          <span className="tip-category-name">{t(c.label)}<small>{selected?`${index+1} / ${group.length}`:t('{0} зөвлөгөө',group.length)}</small></span>
+          <span className="tip-category-name"><span>{t(c.label)}</span><small>{selected?`${index+1} / ${group.length}`:group.length}</small></span>
           <span className="tip-category-bars" aria-hidden="true">{group.map((item,i)=><span key={item.id} data-passed={selected&&i<index||undefined} data-current={selected&&i===index||undefined}/>)}</span>
         </button>;
       })}
