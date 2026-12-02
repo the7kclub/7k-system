@@ -1,4 +1,4 @@
-import type {ButtonHTMLAttributes,ReactNode} from "react";
+import type {ButtonHTMLAttributes,ReactNode,Ref} from "react";
 
 export type ProfileIcon="trash"|"edit"|"play"|"pause"|"calendar"|"settings"|"member"|"dashboard"|"previous"|"next";
 const paths:Record<ProfileIcon,ReactNode>={
@@ -16,6 +16,6 @@ const paths:Record<ProfileIcon,ReactNode>={
 export function ProfileActionContent({icon,label}:{icon:ProfileIcon;label:string}){
   return <><svg className="pro-action-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[icon]}</svg><span className="pro-action-hint" aria-hidden="true">{label}</span></>;
 }
-export function ProfileAction({icon,label,align="end",className="",...props}:Omit<ButtonHTMLAttributes<HTMLButtonElement>,"children">&{icon:ProfileIcon;label:string;align?:"start"|"end"|"center"}){
+export function ProfileAction({icon,label,align="end",className="",...props}:Omit<ButtonHTMLAttributes<HTMLButtonElement>,"children">&{icon:ProfileIcon;label:string;ref?:Ref<HTMLButtonElement>;align?:"start"|"end"|"center"}){
   return <button type="button" {...props} className={`pro-icon-action ${className}`} data-hint-align={align} aria-label={label}><ProfileActionContent icon={icon} label={label}/></button>;
 }

@@ -19,7 +19,7 @@ export function MemberProfileView({profile:p,section,onSection,activeMedal,onMed
   const nav=[{id:"medals",label:t("Медалиуд")},{id:"events",label:t("Оролцсон эвент")},{id:"shared",label:t("Хамт оролцсон")},{id:"badges",label:t("Амжилтын тэмдэг")}];
   const stats=<nav className="member-stat-links" aria-label={t("Гүйлтийн үзүүлэлт")}><button onClick={()=>onSection("events")}><strong>{p.stats.attendanceCount}</strong>{t("Нийт ирц")}</button><button onClick={()=>onSection("events")}><strong>{p.stats.totalKm}</strong>{t("Нийт зай")} · {t("км")}</button><button onClick={()=>onSection("badges")}><strong>{p.achievements.filter(b=>b.earnedAt).length}</strong>{t("Амжилтын тэмдэг")}</button></nav>;
   return <div className="member-profile">
-    <header className="member-profile-head"><MemberAvatar name={p.name} src={p.avatarUrl} large/><div className="member-profile-identity"><p className="label">{p.clubId}</p><h1>{p.name}</h1><p className="muted">{t("Гишүүн болсон")} · {fullDay(p.joinedAt)}</p><div className="member-socials">{p.instagramUrl&&<a className="rc-text-link" href={p.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram ↗</a>}{p.stravaUrl&&<a className="rc-text-link" href={p.stravaUrl} target="_blank" rel="noopener noreferrer">Strava ↗</a>}</div></div>
+    <header className="member-profile-head">{section!=="medals"&&<MemberAvatar name={p.name} src={p.avatarUrl} large/>}<div className="member-profile-identity"><p className="label">{p.clubId}</p><h1>{p.name}</h1><p className="muted">{t("Гишүүн болсон")} · {fullDay(p.joinedAt)}</p><div className="member-socials">{p.instagramUrl&&<a className="rc-text-link" href={p.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram ↗</a>}{p.stravaUrl&&<a className="rc-text-link" href={p.stravaUrl} target="_blank" rel="noopener noreferrer">Strava ↗</a>}</div></div>
       {p.isOwn&&<div className="member-head-actions"><Link className="btn btn-quiet" to="/profile/create">{t("Пост / Стори")}</Link><ProfileAction icon="edit" label={t("Профайл засах")} onClick={()=>setEditing(true)}/><Link className="pro-icon-action" aria-label={t("Миний самбар")} to="/profile"><ProfileActionContent icon="dashboard" label={t("Миний самбар")}/></Link></div>}
     </header>
     {section!=="medals"&&stats}
@@ -27,7 +27,7 @@ export function MemberProfileView({profile:p,section,onSection,activeMedal,onMed
     <section className="member-content" aria-label={nav.find(n=>n.id===section)?.label}>
       {(section==="events"||section==="shared")&&<MemberEvents rows={section==="shared"?p.sharedEvents:p.history} shared={section==="shared"}/>}
       {section==="badges"&&<><p className="muted">{t("Клубын ирцээс олгосон амжилтууд.")}</p><ul className="member-badges">{p.achievements.map(b=><li key={b.key} data-earned={!!b.earnedAt}><span className="member-badge-mark" aria-hidden="true">{b.earnedAt?"✓":"○"}</span><div><h2>{t(b.title)}</h2><p>{t(b.description)}</p><small>{b.earnedAt?`${t("Хүрсэн")} · ${fullDay(b.earnedAt)}`:t("Дараагийн зорилго")}</small></div></li>)}</ul></>}
-      {section==="medals"&&<MedalShowcase medals={p.medals} own={p.isOwn} activeId={activeMedal} onSelect={onMedal}/>}
+      {section==="medals"&&<MedalShowcase name={p.name} avatarUrl={p.avatarUrl} medals={p.medals} own={p.isOwn} activeId={activeMedal} onSelect={onMedal}/>}
     </section>
     {section==="medals"&&stats}
     {editing&&<EditMember profile={p} onClose={()=>setEditing(false)} onSaved={refresh}/>}
