@@ -134,6 +134,7 @@
 /* Small, familiar profile actions keep their name on hover and keyboard focus. */
 .pro-icon-action { position:relative; display:inline-grid; place-items:center; flex:none; width:var(--control-h); min-width:var(--control-h); height:var(--control-h); padding:0; border:var(--hairline) solid var(--cal-line); border-radius:var(--radius-pill); background:var(--cal-glass); color:var(--ink); cursor:pointer; text-decoration:none; }
 .pro-icon-action:hover { border-color:var(--cal-muted); background:var(--cal-surface); }
+.pro-icon-action[aria-current="page"] { background:var(--ink); color:var(--cal-bg); border-color:var(--ink); }
 .pro-icon-action:focus-visible { outline:var(--hairline) solid var(--ink); outline-offset:var(--s1); }
 .pro-icon-action .pro-action-glyph { width:var(--pro-action-icon); height:var(--pro-action-icon); color:currentColor; pointer-events:none; }
 .pro-action-hint { position:absolute; z-index:var(--club-corner-z); bottom:calc(100% + var(--s2)); right:0; width:max-content; max-width:min(var(--pro-action-hint-w),calc(100vw - var(--s6))); padding:var(--s2) var(--s3); border:var(--hairline) solid var(--cal-line); border-radius:var(--radius); background:var(--cal-surface); color:var(--ink); font:400 var(--t-label)/1.4 var(--font-body); text-align:center; white-space:normal; pointer-events:none; opacity:0; visibility:hidden; }
