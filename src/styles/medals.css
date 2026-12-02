@@ -18,14 +18,12 @@
 .medal-orbit-thumb[aria-pressed="true"] { border-color:var(--ink); box-shadow:0 0 0 var(--hairline) var(--ink); background:var(--cal-glass); }
 .medal-orbit-thumb:focus-visible { outline:var(--hairline) solid var(--ink); outline-offset:var(--s1); }
 .medal-orbit-controls { display:flex; align-items:center; gap:var(--s5); }
-.medal-orbit-controls .btn { padding:0; width:var(--control-h); min-height:var(--control-h); font-size:var(--t-lead); }
 .medal-orbit-counter { font:400 var(--t-small)/1 var(--font-mono); color:var(--cal-muted); }
 .medal-orbit-progress { display:flex; justify-content:center; max-width:100%; margin-top:var(--s2); }
 .medal-orbit-progress button { display:grid; place-items:center; min-width:var(--medal-orbit-dot-target); height:var(--control-h); padding:0; border:0; background:transparent; cursor:pointer; }
 .medal-orbit-progress span { width:var(--medal-orbit-dot); height:var(--medal-orbit-dot); border-radius:50%; background:var(--cal-muted); }
 .medal-orbit-progress [aria-pressed="true"] span { background:var(--ink); box-shadow:0 0 0 var(--hairline) var(--ink); }
-.medal-orbit-actions { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 var(--s5); }
-.medal-orbit-actions .link { min-height:var(--control-h); font-size:var(--t-small); }
+.medal-orbit-actions { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:var(--s2); }
 .medal-showcase-empty { display:grid; justify-items:center; text-align:center; gap:var(--s3); padding:var(--s7) var(--s4); }
 .medal-showcase-empty svg { width:var(--s8); height:var(--s8); color:var(--cal-muted); margin-bottom:var(--s3); }
 .medal-load-status { padding-block:var(--s5); color:var(--cal-muted); }

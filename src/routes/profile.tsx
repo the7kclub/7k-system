@@ -10,6 +10,7 @@ import {myOrders} from "../server/shop";
 import {cancelRsvp} from "../server/events";
 import type {Achievement, EventItem, OrderStatus, Profile, Role, WeekDot} from "../server/types";
 import {Confirm, Select, toast, toastError} from "../components/ui";
+import {ProfileActionContent} from "../components/ProfileAction";
 import {AnimatedSegments} from "../components/AnimatedSegments";
 import {useAuth} from "../lib/auth";
 import {useEventClock} from "../lib/useEventClock";
@@ -67,7 +68,7 @@ function ProfileView({profile:p}:{profile:Profile}){
   return <div className="wrap pro-dashboard">
     <header className="pro-dashboard-head">
       <p className="label">{uiText("Миний профайл")}</p>
-      <div className="pro-identity"><MemberAvatar name={p.name} src={p.avatarUrl} large/><div className="pro-identity-text"><h1>{p.name}</h1><div className="pro-identity-meta"><button className="pro-id-copy" onClick={()=>void copyId()} aria-label={uiText("7K ID хуулах")}>{p.clubId}<span aria-hidden="true">⧉</span></button><span>{ROLE[p.role]}</span><span>{uiText("{0} оноос гишүүн",parts(p.joinedAt).y)}</span></div></div><div className="pro-header-actions"><Link className="rc-button" to="/profile/create">{uiText("Пост / Стори")}</Link><Link className="rc-button" to="/members/$clubId" params={{clubId:p.clubId}}>{uiText("Гишүүний профайл")}</Link><Link className="rc-button" to="/calendar">{uiText("Хуанли")}</Link><Link className="rc-button" to="/profile" search={{tab:"account"}} resetScroll={false}>{uiText("Тохиргоо")}</Link></div></div>
+      <div className="pro-identity"><MemberAvatar name={p.name} src={p.avatarUrl} large/><div className="pro-identity-text"><h1>{p.name}</h1><div className="pro-identity-meta"><button className="pro-id-copy" onClick={()=>void copyId()} aria-label={uiText("7K ID хуулах")}>{p.clubId}<span aria-hidden="true">⧉</span></button><span>{ROLE[p.role]}</span><span>{uiText("{0} оноос гишүүн",parts(p.joinedAt).y)}</span></div></div><div className="pro-header-actions"><Link className="rc-button" to="/profile/create">{uiText("Пост / Стори")}</Link><Link className="pro-icon-action" aria-label={uiText("Гишүүний профайл")} to="/members/$clubId" params={{clubId:p.clubId}}><ProfileActionContent icon="member" label={uiText("Гишүүний профайл")}/></Link><Link className="pro-icon-action" aria-label={uiText("Хуанли")} to="/calendar"><ProfileActionContent icon="calendar" label={uiText("Хуанли")}/></Link><Link className="pro-icon-action" aria-label={uiText("Тохиргоо")} to="/profile" search={{tab:"account"}} resetScroll={false}><ProfileActionContent icon="settings" label={uiText("Тохиргоо")}/></Link></div></div>
     </header>
     {tab==="overview"&&<ProfileMedals clubId={p.clubId}/>}
     <dl className="pro-stat-cards" aria-label={uiText("Гүйлтийн үзүүлэлт")}>

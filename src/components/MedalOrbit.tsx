@@ -1,6 +1,7 @@
 import {useEffect,useId,useRef,useState} from "react";
 import {AnimatePresence,motion,useReducedMotion} from "framer-motion";
 import {useLanguage,translate as t} from "../lib/i18n";
+import {ProfileAction} from "./ProfileAction";
 import type {Medal} from "../server/member-types";
 
 function MedalImage({medal}:{medal:Medal}){
@@ -53,15 +54,15 @@ export function MedalOrbit({medals,activeId,onSelect,onEdit,onDelete,suspended=f
       })}
     </div>
     <div className="medal-orbit-controls">
-      {medals.length>1&&<button type="button" className="btn btn-quiet" onClick={()=>navigate(-1)} aria-label={t("Өмнөх медаль")}>←</button>}
+      {medals.length>1&&<ProfileAction icon="previous" label={t("Өмнөх медаль")} align="start" onClick={()=>navigate(-1)}/>}
       <p className="medal-orbit-counter">{index+1} / {medals.length}</p>
-      {medals.length>1&&<button type="button" className="btn btn-quiet" onClick={()=>navigate(1)} aria-label={t("Дараагийн медаль")}>→</button>}
+      {medals.length>1&&<ProfileAction icon="next" label={t("Дараагийн медаль")} onClick={()=>navigate(1)}/>}
     </div>
     {medals.length>1&&<div className="medal-orbit-progress" aria-label={t("Медаль сонгох")}>{visible.map(m=><button type="button" key={m.id} aria-label={t("Медаль сонгох: {0}",m.raceName||m.title)} aria-pressed={m.id===selected.id} onClick={()=>onSelect(m.id)}><span/></button>)}</div>}
     <div className="medal-orbit-actions">
-      {onEdit&&<button type="button" className="link" onClick={()=>onEdit(selected)}>{t("Засах")}</button>}
-      {onDelete&&<button type="button" className="link" onClick={()=>onDelete(selected)}>{t("Устгах")}</button>}
-      {medals.length>1&&!reduced&&<button type="button" className="link" aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?t("Автоматаар солих"):t("Автомат солилтыг зогсоох")}</button>}
+      {onEdit&&<ProfileAction icon="edit" label={t("Медаль засах")} align="start" onClick={()=>onEdit(selected)}/>}
+      {onDelete&&<ProfileAction icon="trash" label={t("Медалийг устгах")} onClick={()=>onDelete(selected)}/>}
+      {medals.length>1&&!reduced&&<ProfileAction align="center" icon={paused?"play":"pause"} label={paused?t("Автоматаар солих"):t("Автомат солилтыг зогсоох")} aria-pressed={paused} onClick={()=>setPaused(!paused)}/>}
     </div>
   </div>;
 }

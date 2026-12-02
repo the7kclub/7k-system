@@ -2,6 +2,7 @@ import {useEffect,useId,useImperativeHandle,useRef,useState,type Ref} from "reac
 import {useLanguage,translate as t} from "../lib/i18n";
 import {circularMedalFile,cropArea,type MedalCrop} from "../lib/medal-crop";
 import type {ImageValue} from "./MemberBasics";
+import {ProfileAction} from "./ProfileAction";
 import {toastError} from "./ui";
 
 export interface MedalPhotoHandle {getFile:()=>Promise<File|null>;clearPending:()=>void}
@@ -41,7 +42,7 @@ export function MedalPhotoPicker({ref,value,onChange,onStatus,available,disabled
       <label className="medal-crop-zoom"><span>{t("Зураг томруулах")}</span><input type="range" min="1" max="4" step="0.01" value={crop.zoom} disabled={disabled} onChange={e=>{const zoom=Number(e.target.value),a=cropArea(source.image.naturalWidth,source.image.naturalHeight,{...crop,zoom});setCrop({x:a.x,y:a.y,zoom});}}/></label>
       <p className="muted" id={help}>{t("Зургаа чирж эсвэл гарын сумаар дугуй хүрээнд тааруулна. 1:1")}</p>
     </>:value.imageUrl&&<img className="medal-photo-preview" src={value.imageUrl} alt={t("Медалийн зураг")}/>}
-    <div className="medal-photo-actions"><button type="button" className="btn btn-quiet" disabled={loading||disabled} onClick={()=>input.current?.click()}>{loading?t("Зураг ачаалж байна…"):t(source||value.imageUrl?"Зураг солих":"Зураг сонгох")}</button>{(source||value.imageUrl)&&<button type="button" className="link" disabled={loading||disabled} onClick={()=>{request.current++;setSource(null);onChange({});}}>{t("Зургийг арилгах")}</button>}</div>
+    <div className="medal-photo-actions"><button type="button" className="btn btn-quiet" disabled={loading||disabled} onClick={()=>input.current?.click()}>{loading?t("Зураг ачаалж байна…"):t(source||value.imageUrl?"Зураг солих":"Зураг сонгох")}</button>{(source||value.imageUrl)&&<ProfileAction icon="trash" label={t("Зургийг арилгах")} disabled={loading||disabled} onClick={()=>{request.current++;setSource(null);onChange({});}}/>}</div>
     {available===false&&<p className="muted" role="status">{t("Файлаас зураг хадгалах боломж одоогоор идэвхгүй байна.")}</p>}
   </div>;
 }

@@ -1,5 +1,6 @@
 // Interface copy only. Member names and published content are kept as entered.
 export const messages:Record<string,string> = {
+  "Медалийг устгах": "Delete medal",
   "Файлаас зураг хадгалах боломж одоогоор идэвхгүй байна.": "Saving uploaded photos is currently unavailable.",
   "Зураг ачаалж байна…": "Loading photo…",
   "Зургаа чирж эсвэл гарын сумаар дугуй хүрээнд тааруулна. 1:1": "Drag or use the arrow keys to frame your photo in the circle. 1:1",

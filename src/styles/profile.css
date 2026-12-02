@@ -130,3 +130,17 @@
 
 .pro-tab-panel { animation:pro-panel-in var(--motion-quick) var(--ease); }
 @keyframes pro-panel-in { from { opacity:0; transform:translateY(var(--s1)); } to { opacity:1; transform:none; } }
+
+/* Small, familiar profile actions keep their name on hover and keyboard focus. */
+.pro-icon-action { position:relative; display:inline-grid; place-items:center; flex:none; width:var(--control-h); min-width:var(--control-h); height:var(--control-h); padding:0; border:var(--hairline) solid var(--cal-line); border-radius:var(--radius-pill); background:var(--cal-glass); color:var(--ink); cursor:pointer; text-decoration:none; }
+.pro-icon-action:hover { border-color:var(--cal-muted); background:var(--cal-surface); }
+.pro-icon-action:focus-visible { outline:var(--hairline) solid var(--ink); outline-offset:var(--s1); }
+.pro-icon-action .pro-action-glyph { width:var(--pro-action-icon); height:var(--pro-action-icon); color:currentColor; pointer-events:none; }
+.pro-action-hint { position:absolute; z-index:var(--club-corner-z); bottom:calc(100% + var(--s2)); right:0; width:max-content; max-width:min(var(--pro-action-hint-w),calc(100vw - var(--s6))); padding:var(--s2) var(--s3); border:var(--hairline) solid var(--cal-line); border-radius:var(--radius); background:var(--cal-surface); color:var(--ink); font:400 var(--t-label)/1.4 var(--font-body); text-align:center; white-space:normal; pointer-events:none; opacity:0; visibility:hidden; }
+.pro-icon-action[data-hint-align="start"] .pro-action-hint { right:auto; left:0; }
+.pro-icon-action[data-hint-align="center"] .pro-action-hint { right:auto; left:50%; transform:translateX(-50%); }
+.pro-icon-action:hover .pro-action-hint,.pro-icon-action:focus-visible .pro-action-hint { opacity:1; visibility:visible; }
+@media(max-width:760px) {
+ .pro-header-actions { gap:var(--s1); }
+ .pro-header-actions > .rc-button { padding-inline:var(--s3); }
+}
