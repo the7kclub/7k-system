@@ -119,6 +119,18 @@
   --shadow-float: 0 14px 44px rgba(0, 0, 0, .42);
   --motion-quick: .16s;
   --motion-control: .3s;
+  /* Medal orbit: full-size and compact circular showcases. */
+  --medal-orbit-size: 560px;
+  --medal-orbit-thumb: 80px;
+  --medal-orbit-card: 220px;
+  --medal-orbit-image: 96px;
+  --medal-orbit-compact-size: 360px;
+  --medal-orbit-compact-thumb: 56px;
+  --medal-orbit-compact-card: 160px;
+  --medal-orbit-mobile-size: 280px;
+  --medal-orbit-mobile-card: 136px;
+  --medal-orbit-dot: 6px;
+  --medal-orbit-dot-target: 44px;
   --pro-aside-w: 320px;
   --pro-avatar-size: 64px;
   --pro-stat-size: 36px;

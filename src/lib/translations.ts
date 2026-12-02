@@ -1,5 +1,16 @@
 // Interface copy only. Member names and published content are kept as entered.
 export const messages:Record<string,string> = {
+  "Тойрог үзүүлэн": "Carousel",
+  "Медаль сонгох: {0}": "Select medal: {0}",
+  "Медаль сонгох": "Select medal",
+  "Өмнөх медаль": "Previous medal",
+  "Дараагийн медаль": "Next medal",
+  "Автоматаар солих": "Start slideshow",
+  "Автомат солилтыг зогсоох": "Pause slideshow",
+  "Барианд хүрсэн түүх": "Finish line stories",
+  "Эхний медалиа нэмээд барианд хүрсэн түүхээ эхлүүлээрэй.": "Add your first medal to start your finish line story.",
+  "Медалиудыг шинэчилж чадсангүй.": "Could not refresh medals.",
+  "Медалиудыг ачаалж чадсангүй.": "Could not load medals.",
   "Пост / Стори": "Post / Story",
   "Нэвтэрч үргэлжлүүлнэ үү.": "Sign in to continue.",
   "Шүрэн": "Coral",

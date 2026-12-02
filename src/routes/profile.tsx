@@ -4,6 +4,8 @@ import {useEffect, useState, type FormEvent} from "react";
 import {createFileRoute, Link} from "@tanstack/react-router";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {myProfile, updateName} from "../server/profile";
+import {getMember} from "../server/members";
+import {MedalShowcase} from "../components/MedalShowcase";
 import {myOrders} from "../server/shop";
 import {cancelRsvp} from "../server/events";
 import type {Achievement, EventItem, OrderStatus, Profile, Role, WeekDot} from "../server/types";
@@ -19,6 +21,7 @@ import {dayMonth, fullDay, mnt, parts, shortDay, time} from "../lib/format";
 const profileTabs=["overview","activity","achievements","orders","account"] as const;
 export const Route = createFileRoute("/profile")({
   validateSearch:z.object({
+    medal:z.coerce.number().int().positive().optional().catch(undefined),
     tab:z.enum(profileTabs).optional().catch(undefined),
     history:z.literal("all").optional().catch(undefined),
     year:z.coerce.number().int().min(2000).max(2100).optional().catch(undefined),
@@ -66,13 +69,14 @@ function ProfileView({profile:p}:{profile:Profile}){
       <p className="label">{uiText("Миний профайл")}</p>
       <div className="pro-identity"><MemberAvatar name={p.name} src={p.avatarUrl} large/><div className="pro-identity-text"><h1>{p.name}</h1><div className="pro-identity-meta"><button className="pro-id-copy" onClick={()=>void copyId()} aria-label={uiText("7K ID хуулах")}>{p.clubId}<span aria-hidden="true">⧉</span></button><span>{ROLE[p.role]}</span><span>{uiText("{0} оноос гишүүн",parts(p.joinedAt).y)}</span></div></div><div className="pro-header-actions"><Link className="rc-button" to="/profile/create">{uiText("Пост / Стори")}</Link><Link className="rc-button" to="/members/$clubId" params={{clubId:p.clubId}}>{uiText("Гишүүний профайл")}</Link><Link className="rc-button" to="/calendar">{uiText("Хуанли")}</Link><Link className="rc-button" to="/profile" search={{tab:"account"}} resetScroll={false}>{uiText("Тохиргоо")}</Link></div></div>
     </header>
+    {tab==="overview"&&<ProfileMedals clubId={p.clubId}/>}
     <dl className="pro-stat-cards" aria-label={uiText("Гүйлтийн үзүүлэлт")}>
       <div><dt>{uiText("Нийт ирц")}</dt><dd><Link to="/profile" search={{tab:"activity"}} resetScroll={false}>{p.stats.attendanceCount}<span>{uiText("гүйлт")}</span></Link></dd><dd className="pro-stat-note">{uiText("Ирц бүртгүүлсэн гүйлт")}</dd></div>
       <div><dt>{uiText("Нийт зай")}</dt><dd><Link to="/profile" search={{tab:"activity"}} resetScroll={false}>{km(p.stats.totalKm)}<span>{uiText("км")}</span></Link></dd><dd className="pro-stat-note">{uiText("7K ирцээс тооцсон")}</dd></div>
       <div><dt>{uiText("Одоогийн цуваа")}</dt><dd><Link to="/profile" search={{tab:"activity"}} resetScroll={false}>{p.stats.streakWeeks}<span>{uiText("долоо хоног")}</span></Link></dd><dd className="pro-stat-note">{uiText("Хамгийн урт: {0} долоо хоног",p.stats.bestStreakWeeks)}</dd></div>
     </dl>
     <AnimatedSegments className="seg pro-tabs" label={uiText("Профайлын хэсгүүд")}>
-      {tabs.map(item=><Link key={item.id} to="/profile" search={{tab:item.id==="overview"?undefined:item.id,history:item.id==="activity"?search.history:undefined,year:item.id==="activity"?search.year:undefined}} activeOptions={{exact:true,explicitUndefined:true}} aria-current={tab===item.id?"page":undefined} resetScroll={false}>{item.label}</Link>)}
+      {tabs.map(item=><Link key={item.id} to="/profile" search={{medal:search.medal,tab:item.id==="overview"?undefined:item.id,history:item.id==="activity"?search.history:undefined,year:item.id==="activity"?search.year:undefined}} activeOptions={{exact:true,explicitUndefined:true}} aria-current={tab===item.id?"page":undefined} resetScroll={false}>{item.label}</Link>)}
     </AnimatedSegments>
     <div key={tab} className="pro-tab-panel" id={`profile-${tab}`}>
       {tab==="overview"&&<div className="pro-overview"><div className="pro-main"><Upcoming list={p.upcoming} own/><Weeks profile={p}/></div><aside className="pro-aside"><section className="pro-sec pro-shortcuts"><h2>{uiText("Хурдан үйлдэл")}</h2><Link to="/events" search={{view:"upcoming"}}>{uiText("Гүйлтэд бүртгүүлэх")}<span aria-hidden="true">↗</span></Link><Link to="/calendar">{uiText("Гараагаа төлөвлөх")}<span aria-hidden="true">↗</span></Link><Link to="/profile" search={{tab:"account"}} resetScroll={false}>{uiText("Бүртгэлээ удирдах")}<span aria-hidden="true">↗</span></Link>{p.role!=="user"&&<Link to="/admin">{uiText("Удирдлага")}<span aria-hidden="true">↗</span></Link>}</section><Stamps list={p.achievements} limit={3}/></aside></div>}
@@ -82,6 +86,12 @@ function ProfileView({profile:p}:{profile:Profile}){
       {tab==="account"&&<Account profile={p}/>}
     </div>
   </div>;
+}
+
+function ProfileMedals({clubId}:{clubId:string}){
+  useSiteLanguage();const {user}=useAuth(),{medal}=Route.useSearch(),go=Route.useNavigate();
+  const member=useQuery({queryKey:["member",clubId,user?.id],queryFn:()=>getMember({data:{clubId}}),enabled:!!user});
+  return member.data?<><MedalShowcase medals={member.data.medals} own={member.data.isOwn} activeId={medal} onSelect={(id,replace)=>void go({search:prev=>({...prev,medal:id}),replace,resetScroll:false})}/>{member.isError&&<p role="alert" className="medal-load-status">{uiText("Медалиудыг шинэчилж чадсангүй.")} <button className="link" onClick={()=>void member.refetch()}>{uiText("Дахин ачаалах")}</button></p>}</>:<section className="medal-showcase"><h2>{uiText("Медалиуд")}</h2>{member.isPending?<p role="status" className="medal-load-status">{uiText("Ачааллаж байна…")}</p>:<div className="medal-load-status" role="alert"><p>{uiText("Медалиудыг ачаалж чадсангүй.")}</p><button className="btn btn-quiet" onClick={()=>void member.refetch()}>{uiText("Дахин ачаалах")}</button></div>}</section>;
 }
 
 function Account({profile:p}:{profile:Profile}){

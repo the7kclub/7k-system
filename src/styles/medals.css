@@ -1,0 +1,46 @@
+/* Real member medals, with an upright orbit adapted from the supplied carousel. */
+.medal-showcase { margin-bottom:var(--s6); padding-block:var(--s5); border-block:var(--hairline) solid var(--cal-line); --accent:var(--stream-beam); --accent-ink:var(--cal-bg); --accent-hover:var(--cal-muted); }
+.medal-showcase-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--s4); }
+.medal-showcase h2,.member-profile .medal-showcase h2 { font:200 var(--t-h2)/1.25 var(--font-display); margin-top:var(--s2); }
+.medal-orbit { display:flex; flex-direction:column; align-items:center; padding-top:var(--s4); }
+.medal-orbit-label { position:absolute; width:var(--hairline); height:var(--hairline); padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.medal-orbit-stage { width:min(100%,var(--medal-orbit-size)); aspect-ratio:1; position:relative; display:grid; place-items:center; isolation:isolate; }
+.medal-orbit-track { position:absolute; inset:calc(var(--medal-orbit-thumb)/2); border:var(--hairline) solid var(--cal-line); border-radius:50%; pointer-events:none; }
+.medal-orbit-card { width:var(--medal-orbit-card); padding:var(--s4); border:var(--hairline) solid var(--cal-line); border-radius:var(--radius-float); background:var(--cal-surface); box-shadow:var(--shadow-float); display:grid; justify-items:center; gap:var(--s2); text-align:center; grid-area:1 / 1; z-index:1; min-width:0; }
+.medal-orbit-feature { width:var(--medal-orbit-image); height:var(--medal-orbit-image); margin-top:calc(-1*var(--s6)); border:var(--hairline) solid var(--cal-line); border-radius:50%; background:var(--cal-bg); display:grid; place-items:center; overflow:hidden; }
+.medal-orbit img { display:block; width:100%; height:100%; object-fit:contain; }
+.medal-orbit svg { width:70%; height:70%; color:var(--cal-muted); }
+.medal-orbit-card h3 { font:400 var(--t-lead)/1.3 var(--font-display); overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.medal-orbit-race { font-size:var(--t-small); line-height:1.3; color:var(--cal-muted); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.medal-orbit-distance { font:400 var(--t-small)/1.3 var(--font-mono); overflow-wrap:anywhere; max-width:100%; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+.medal-orbit-card time { font-size:var(--t-label); line-height:1.3; color:var(--cal-muted); }
+.medal-orbit-position { position:absolute; inset:0; pointer-events:none; z-index:2; }
+.medal-orbit-radius { position:absolute; width:var(--medal-orbit-thumb); height:var(--medal-orbit-thumb); top:0; left:calc(50% - var(--medal-orbit-thumb)/2); }
+.medal-orbit-thumb { width:100%; height:100%; display:grid; place-items:center; overflow:hidden; border:var(--hairline) solid var(--cal-muted); border-radius:50%; background:var(--cal-surface); color:var(--ink); cursor:pointer; padding:var(--s1); pointer-events:auto; }
+.medal-orbit-thumb[aria-pressed="true"] { border-color:var(--ink); box-shadow:0 0 0 var(--hairline) var(--ink); background:var(--cal-glass); }
+.medal-orbit-thumb:focus-visible { outline:var(--hairline) solid var(--ink); outline-offset:var(--s1); }
+.medal-orbit-controls { display:flex; align-items:center; gap:var(--s5); }
+.medal-orbit-controls .btn { padding:0; width:var(--control-h); min-height:var(--control-h); font-size:var(--t-lead); }
+.medal-orbit-counter { font:400 var(--t-small)/1 var(--font-mono); color:var(--cal-muted); }
+.medal-orbit-progress { display:flex; justify-content:center; max-width:100%; margin-top:var(--s2); }
+.medal-orbit-progress button { display:grid; place-items:center; min-width:var(--medal-orbit-dot-target); height:var(--control-h); padding:0; border:0; background:transparent; cursor:pointer; }
+.medal-orbit-progress span { width:var(--medal-orbit-dot); height:var(--medal-orbit-dot); border-radius:50%; background:var(--cal-muted); }
+.medal-orbit-progress [aria-pressed="true"] span { background:var(--ink); box-shadow:0 0 0 var(--hairline) var(--ink); }
+.medal-orbit-actions { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 var(--s5); }
+.medal-orbit-actions .link { min-height:var(--control-h); font-size:var(--t-small); }
+.medal-showcase-empty { display:grid; justify-items:center; text-align:center; gap:var(--s3); padding:var(--s7) var(--s4); }
+.medal-showcase-empty svg { width:var(--s8); height:var(--s8); color:var(--cal-muted); margin-bottom:var(--s3); }
+.medal-load-status { padding-block:var(--s5); color:var(--cal-muted); }
+.medal-load-status .btn { margin-top:var(--s4); }
+.medal-orbit-stage[data-single="true"] { min-height:var(--medal-orbit-mobile-size); width:min(100%,var(--medal-orbit-compact-size)); }
+.medal-orbit-stage[data-single="true"] .medal-orbit-track { display:none; }
+@media(max-width:600px) {
+ .medal-orbit { --medal-orbit-size:var(--medal-orbit-compact-size); --medal-orbit-thumb:var(--medal-orbit-compact-thumb); --medal-orbit-card:var(--medal-orbit-compact-card); --medal-orbit-image:var(--s8); }
+ .medal-orbit-card { padding:var(--s2); gap:var(--s1); border-radius:var(--radius); }
+ .medal-orbit-card h3 { font-size:var(--t-body); }
+ .medal-orbit-card time { font-size:var(--t-label); }
+}
+@media(max-width:390px) {
+ .medal-orbit { --medal-orbit-size:var(--medal-orbit-mobile-size); --medal-orbit-thumb:var(--control-h); --medal-orbit-card:var(--medal-orbit-mobile-card); --medal-orbit-image:var(--control-h); }
+ .medal-orbit-feature { margin-top:calc(-1*var(--s4)); }
+}
