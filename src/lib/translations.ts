@@ -1,5 +1,13 @@
 // Interface copy only. Member names and published content are kept as entered.
 export const messages:Record<string,string> = {
+  "Файлаас зураг хадгалах боломж одоогоор идэвхгүй байна.": "Saving uploaded photos is currently unavailable.",
+  "Зураг ачаалж байна…": "Loading photo…",
+  "Зургаа чирж эсвэл гарын сумаар дугуй хүрээнд тааруулна. 1:1": "Drag or use the arrow keys to frame your photo in the circle. 1:1",
+  "Зургийн хүрээг тааруулах": "Adjust photo crop",
+  "Зургийг тайрч чадсангүй. Дахин оролдоно уу.": "Could not crop the image. Please try again.",
+  "Медалийн он ирээдүйд байж болохгүй.": "The medal year cannot be in the future.",
+  "Медалийн он": "Medal year",
+  "Уралдааны нэр": "Race name",
   "Тойрог үзүүлэн": "Carousel",
   "Медаль сонгох: {0}": "Select medal: {0}",
   "Медаль сонгох": "Select medal",

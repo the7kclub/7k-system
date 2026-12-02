@@ -21,8 +21,8 @@ export async function members(q:Q,find:string,page:number){
   return {members:await Promise.all(rows.map(u=>card(q,u))),total:count};
 }
 export async function medals(q:Q,userId:number):Promise<Medal[]>{
-  const rows=await q("member_medals as x").leftJoin("club_media as m","m.id","x.media_id").where("x.user_id",userId).orderBy([{column:"x.earned_on",order:"desc",nulls:"last"},{column:"x.id",order:"desc"}]).select("x.*","m.id as asset_id","m.storage_path","m.external_url");
-  return rows.map(r=>({id:r.id,title:r.title,raceName:r.race_name,earnedOn:r.earned_on,distance:r.distance,imageUrl:imageUrl({...r,id:r.asset_id}),assetId:r.asset_id??null}));
+  const rows=await q("member_medals as x").leftJoin("club_media as m","m.id","x.media_id").where("x.user_id",userId).orderBy([{column:"x.earned_year",order:"desc",nulls:"last"},{column:"x.earned_on",order:"desc",nulls:"last"},{column:"x.id",order:"desc"}]).select("x.*","m.id as asset_id","m.storage_path","m.external_url");
+  return rows.map(r=>({id:r.id,title:r.title,raceName:r.race_name,earnedOn:r.earned_on,earnedYear:r.earned_year??(r.earned_on?Number(r.earned_on.slice(0,4)):null),distance:r.distance,imageUrl:imageUrl({...r,id:r.asset_id}),assetId:r.asset_id??null}));
 }
 export async function profile(q:Q,viewer:User,clubId:string):Promise<MemberProfile>{
   const n=Number(clubId.slice(3));const u=await q("users").where({club_no:n}).first("id","name","role","club_no","is_demo","created_at");
@@ -42,9 +42,9 @@ export async function saveDetails(user:User,input:{name?:string;instagramUrl:str
   const instagram=socialUrl(input.instagramUrl,"instagram"),strava=socialUrl(input.stravaUrl,"strava");
   await k.transaction(async q=>{const old=await q("member_details").where({user_id:user.id}).first();const id=await asset(q,user.id,"avatar",input,old?.avatar_media_id);await q("member_details").insert({user_id:user.id,avatar_media_id:id,instagram_url:instagram,strava_url:strava}).onConflict("user_id").merge();if(input.name)await q("users").where({id:user.id}).update({name:input.name});});
 }
-export async function saveMedal(user:User,input:{id?:number;title:string;raceName:string;earnedOn?:string;distance:string}&ImageInput,k:Q=db()){
+export async function saveMedal(user:User,input:{id?:number;title:string;raceName:string;earnedOn?:string;earnedYear?:number;distance:string}&ImageInput,k:Q=db()){
   await k.transaction(async q=>{const old=input.id?await q("member_medals").where({id:input.id,user_id:user.id}).forUpdate().first():null;if(input.id&&!old)throw new Error("Медаль олдсонгүй.");
-    const media=await asset(q,user.id,"medal",input,old?.media_id);const row={title:input.title,race_name:input.raceName,earned_on:input.earnedOn||null,distance:input.distance,media_id:media};
+    const media=await asset(q,user.id,"medal",input,old?.media_id);const row={title:input.title,race_name:input.raceName,earned_on:input.earnedOn||null,earned_year:input.earnedYear??(input.earnedOn?Number(input.earnedOn.slice(0,4)):null),distance:input.distance,media_id:media};
     if(old)await q("member_medals").where({id:old.id,user_id:user.id}).update(row);else await q("member_medals").insert({...row,user_id:user.id});
   });
 }

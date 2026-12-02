@@ -29,7 +29,7 @@ test("member profiles, medal ownership, shared attendance and event albums use o
     await q("attendance").insert([{user_id:a.id,event_id:past},{user_id:b.id,event_id:past},{user_id:a.id,event_id:draft}]);
     await saveDetails(a,{name:"Шинэ нэр",imageUrl:"https://example.com/avatar.jpg",instagramUrl:"https://instagram.com/runner",stravaUrl:"https://strava.com/athletes/123"},q);
     await saveMedal(a,{title:"Анхны медаль",raceName:"Тест уралдаан",distance:"21 км",earnedOn:"2025-01-01",imageUrl:"https://example.com/medal.jpg"},q);
-    const p=await profile(q,b,a.clubId);assert.equal(p.name,"Шинэ нэр");assert.equal(p.isOwn,false);assert.equal(p.history.length,1);assert.equal(p.sharedEvents.length,1);assert.equal(p.stats.attendanceCount,1);assert.equal(p.medals.length,1);assert(!("email" in p));assert(!("upcoming" in p));assert(!("orders" in p));
+    const p=await profile(q,b,a.clubId);assert.equal(p.name,"Шинэ нэр");assert.equal(p.isOwn,false);assert.equal(p.history.length,1);assert.equal(p.sharedEvents.length,1);assert.equal(p.stats.attendanceCount,1);assert.equal(p.medals.length,1);assert.equal(p.medals[0].earnedYear,2025);assert(!("email" in p));assert(!("upcoming" in p));assert(!("orders" in p));
     await assert.rejects(saveMedal(b,{id:p.medals[0].id,title:"Халдсан",raceName:"",distance:""},q),/Медаль олдсонгүй/);
     await assert.rejects(deleteMedal(q,b.id,p.medals[0].id),/Медаль олдсонгүй/);
     await assert.rejects(saveDetails(b,{assetId:p.avatarAssetId!,instagramUrl:"",stravaUrl:""},q),/эрх хүрэхгүй/);
@@ -42,6 +42,12 @@ test("member profiles, medal ownership, shared attendance and event albums use o
     await deletePhoto(q,{...b,role:"organizer"},photo);assert.equal((await album(q,a,past)).photoCount,0);
     assert(!(await albums(q)).some(x=>x.eventId===past));
     assert((await members(q,"Шинэ нэр",1)).members.some(m=>m.clubId===a.clubId));
+    await saveMedal(a,{title:"Онтой медаль",raceName:"Онтой уралдаан",earnedYear:2026,distance:""},q);
+    const annual=(await profile(q,a,a.clubId)).medals;
+    assert.equal(annual[0].earnedYear,2026);assert.equal(annual[0].earnedOn,null);assert.equal(annual[1].earnedYear,2025);
+    await saveMedal(a,{id:annual[0].id,title:"Онтой медаль",raceName:"Онтой уралдаан",earnedYear:2024,distance:""},q);
+    assert.equal((await profile(q,a,a.clubId)).medals[1].earnedYear,2024);
+    await deleteMedal(q,a.id,annual[0].id);
     await deleteMedal(q,a.id,p.medals[0].id);assert.equal((await profile(q,a,a.clubId)).medals.length,0);
     throw rollback;
   });}catch(error){if(error!==rollback)throw error;}

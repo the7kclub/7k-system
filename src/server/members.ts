@@ -12,8 +12,8 @@ export const getMember=createServerFn({method:"GET"}).inputValidator(z.object({c
 export const saveMemberDetails=createServerFn({method:"POST"}).inputValidator(z.object({...image,name:z.string().trim().min(1).max(200).optional(),instagramUrl:z.string().max(500),stravaUrl:z.string().max(500)})).handler(async({data})=>{
   const user=await (await import("./session")).requireUser();await (await import("./member-store")).saveDetails(user,data);
 });
-export const saveMedal=createServerFn({method:"POST"}).inputValidator(z.object({...image,id:z.number().int().positive().optional(),title:z.string().trim().min(1).max(200),raceName:z.string().trim().max(200),earnedOn:z.iso.date().optional(),distance:z.string().trim().max(60)})).handler(async({data})=>{
-  const user=await (await import("./session")).requireUser();if(data.earnedOn&&data.earnedOn>(await import("./club")).ubDay())throw new Error("Медалийн огноо ирээдүйд байж болохгүй.");await (await import("./member-store")).saveMedal(user,data);
+export const saveMedal=createServerFn({method:"POST"}).inputValidator(z.object({...image,id:z.number().int().positive().optional(),title:z.string().trim().min(1).max(200),raceName:z.string().trim().max(200),earnedOn:z.iso.date().optional(),earnedYear:z.number().int().min(1900).max(2100).optional(),distance:z.string().trim().max(60)})).handler(async({data})=>{
+  const user=await (await import("./session")).requireUser();if(data.earnedYear&&data.earnedYear>Number((await import("./club")).ubDay().slice(0,4)))throw new Error("Медалийн он ирээдүйд байж болохгүй.");if(data.earnedOn&&data.earnedOn>(await import("./club")).ubDay())throw new Error("Медалийн огноо ирээдүйд байж болохгүй.");await (await import("./member-store")).saveMedal(user,data);
 });
 export const deleteMedal=createServerFn({method:"POST"}).inputValidator(z.object({id:z.number().int().positive()})).handler(async({data})=>{
   const user=await (await import("./session")).requireUser();await (await import("./member-store")).deleteMedal((await import("./db")).db(),user.id,data.id);

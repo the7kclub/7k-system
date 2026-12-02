@@ -1,15 +1,30 @@
-import {useState,type FormEvent} from "react";
-import {useMutation,useIsMutating} from "@tanstack/react-query";
+import {useRef,useState,type FormEvent} from "react";
+import {useMutation,useQuery} from "@tanstack/react-query";
 import {useLanguage,translate as t} from "../lib/i18n";
-import {saveMedal} from "../server/members";
+import {parts} from "../lib/format";
+import {imageUploadsAvailable,saveMedal,uploadMemberImage} from "../server/members";
 import type {Medal} from "../server/member-types";
-import {ImagePicker,type ImageValue} from "./MemberBasics";
-import {toast,toastError} from "./ui";
+import type {ImageValue} from "./MemberBasics";
+import {Select,toast,toastError} from "./ui";
 import {RaceDialog} from "./races/RaceDialog";
-import {DateField} from "./races/DateField";
+import {MedalPhotoPicker,type MedalPhotoHandle} from "./MedalPhotoPicker";
+
 export function EditMedal({medal,onClose,onSaved}:{medal?:Medal;onClose:()=>void;onSaved:()=>Promise<void>}){
-  useLanguage();const uploading=useIsMutating({mutationKey:["member-image-upload"]});const [title,setTitle]=useState(medal?.title??""),[race,setRace]=useState(medal?.raceName??""),[date,setDate]=useState(medal?.earnedOn??""),[distance,setDistance]=useState(medal?.distance??""),[image,setImage]=useState<ImageValue>({assetId:medal?.assetId??undefined,imageUrl:medal?.imageUrl??undefined});
-  const save=useMutation({mutationFn:()=>saveMedal({data:{...image,id:medal?.id,title,raceName:race,earnedOn:date||undefined,distance}}),onSuccess:async()=>{await onSaved();onClose();toast(t("Медаль хадгалагдлаа."));},onError:toastError});
-  const submit=(e:FormEvent)=>{e.preventDefault();if(!save.isPending&&!uploading)save.mutate();};
-  return <RaceDialog label={medal?t("Медаль засах"):t("Медаль нэмэх")} onClose={()=>{if(!save.isPending&&!uploading)onClose();}}><form className="member-edit-form" onSubmit={submit}><label className="field"><span>{t("Медалийн нэр")}</span><input className="input" required maxLength={200} value={title} onChange={e=>setTitle(e.target.value)}/></label><label className="field"><span>{t("Уралдаан")}</span><input className="input" maxLength={200} value={race} onChange={e=>setRace(e.target.value)}/></label><div className="field"><span>{t("Авсан огноо")}</span><DateField value={date} onChange={setDate} fromYear={1950} optional/></div><label className="field"><span>{t("Зай")}</span><input className="input" maxLength={60} placeholder={"21.1 "+t("км")} value={distance} onChange={e=>setDistance(e.target.value)}/></label><ImagePicker label={t("Медалийн зураг")} purpose="medal" value={image} onChange={setImage}/><button className="btn" disabled={save.isPending||!!uploading||!title.trim()}>{save.isPending?t("Хадгалж байна…"):t("Хадгалах")}</button></form></RaceDialog>;
+  useLanguage();const currentYear=parts(new Date()).y,photo=useRef<MedalPhotoHandle>(null);
+  const [race,setRace]=useState(medal?.raceName||medal?.title||""),[year,setYear]=useState(medal?.earnedYear??(medal?.earnedOn?Number(medal.earnedOn.slice(0,4)):currentYear));
+  const [image,setImage]=useState<ImageValue>({assetId:medal?.assetId??undefined,imageUrl:medal?.imageUrl??undefined}),[photoStatus,setPhotoStatus]=useState({loading:false,hasFile:false});
+  const availability=useQuery({queryKey:["image-uploads"],queryFn:()=>imageUploadsAvailable()});
+  const save=useMutation({mutationFn:async()=>{
+    let next=image;const file=await photo.current?.getFile();
+    if(file){const form=new FormData();form.set("file",file);form.set("purpose","medal");next=await uploadMemberImage({data:form});setImage(next);photo.current?.clearPending();}
+    await saveMedal({data:{...next,id:medal?.id,title:medal?.title??race,raceName:race,earnedYear:year,earnedOn:medal?.earnedOn?.startsWith(String(year))?medal.earnedOn:undefined,distance:medal?.distance??""}});
+  },onSuccess:async()=>{await onSaved();onClose();toast(t("Медаль хадгалагдлаа."));},onError:toastError});
+  const blocked=save.isPending||photoStatus.loading||!race.trim()||photoStatus.hasFile&&!availability.data?.available;
+  const submit=(e:FormEvent)=>{e.preventDefault();if(!blocked)save.mutate();};
+  return <RaceDialog label={medal?t("Медаль засах"):t("Медаль нэмэх")} onClose={()=>{if(!save.isPending&&!photoStatus.loading)onClose();}}><form className="member-edit-form" onSubmit={submit}><fieldset className="medal-edit-fields" disabled={save.isPending}>
+    <label className="field"><span>{t("Уралдааны нэр")}</span><input className="input" required maxLength={200} value={race} disabled={save.isPending} onChange={e=>setRace(e.target.value)}/></label>
+    <div className="field"><span>{t("Он")}</span><Select label={t("Медалийн он")} value={year} options={Array.from({length:currentYear-1900+1},(_,i)=>({value:currentYear-i,label:String(currentYear-i)}))} onChange={setYear}/></div>
+    <MedalPhotoPicker ref={photo} value={image} onChange={setImage} onStatus={setPhotoStatus} available={availability.data?.available} disabled={save.isPending}/>
+    <button className="btn" disabled={blocked}>{save.isPending?t("Хадгалж байна…"):t("Хадгалах")}</button>
+  </fieldset></form></RaceDialog>;
 }

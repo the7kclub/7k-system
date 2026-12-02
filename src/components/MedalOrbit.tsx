@@ -1,7 +1,6 @@
 import {useEffect,useId,useRef,useState} from "react";
 import {AnimatePresence,motion,useReducedMotion} from "framer-motion";
 import {useLanguage,translate as t} from "../lib/i18n";
-import {fullDate} from "../lib/format";
 import type {Medal} from "../server/member-types";
 
 function MedalImage({medal}:{medal:Medal}){
@@ -39,10 +38,8 @@ export function MedalOrbit({medals,activeId,onSelect,onEdit,onDelete,suspended=f
       <AnimatePresence mode="wait" initial={false}>
         <motion.article key={selected.id} className="medal-orbit-card" initial={{opacity:0,scale:.92,y:8}} animate={{opacity:1,scale:1,y:0}} exit={{opacity:0,scale:.92,y:-8}} transition={reduced?{duration:0}:{duration:.18}} aria-live={playing?"off":"polite"} aria-atomic="true">
           <div className="medal-orbit-feature"><MedalImage key={selected.id} medal={selected}/></div>
-          <h3>{selected.title}</h3>
-          {selected.raceName&&<p className="medal-orbit-race">{selected.raceName}</p>}
-          {selected.distance&&<p className="medal-orbit-distance">{selected.distance}</p>}
-          {selected.earnedOn&&<time dateTime={selected.earnedOn} aria-label={fullDate(selected.earnedOn)}>{compact?selected.earnedOn.replaceAll("-","."):fullDate(selected.earnedOn)}</time>}
+          <h3>{selected.raceName||selected.title}</h3>
+          {(selected.earnedYear||selected.earnedOn)&&<time dateTime={String(selected.earnedYear??selected.earnedOn?.slice(0,4))}>{selected.earnedYear??selected.earnedOn?.slice(0,4)}</time>}
         </motion.article>
       </AnimatePresence>
       {medals.length>1&&visible.map((medal,slot)=>{
@@ -51,7 +48,7 @@ export function MedalOrbit({medals,activeId,onSelect,onEdit,onDelete,suspended=f
         // Five items use five of the six compact slots, leaving room at the bottom.
         if(compact&&medals.length===5)angle=((i-index+7)%5-2)*60;
         return <motion.div className="medal-orbit-position" key={medal.id} animate={{rotate:angle}} transition={transition}>
-          <div className="medal-orbit-radius"><motion.button type="button" className="medal-orbit-thumb" aria-label={t("Медаль сонгох: {0}",medal.title)} aria-pressed={i===index} onClick={()=>onSelect(medal.id)} animate={{rotate:-angle}} transition={transition} whileHover={reduced?undefined:{scale:1.1}} whileTap={reduced?undefined:{scale:.96}}><MedalImage medal={medal}/></motion.button></div>
+          <div className="medal-orbit-radius"><motion.button type="button" className="medal-orbit-thumb" aria-label={t("Медаль сонгох: {0}",medal.raceName||medal.title)} aria-pressed={i===index} onClick={()=>onSelect(medal.id)} animate={{rotate:-angle}} transition={transition} whileHover={reduced?undefined:{scale:1.1}} whileTap={reduced?undefined:{scale:.96}}><MedalImage medal={medal}/></motion.button></div>
         </motion.div>;
       })}
     </div>
@@ -60,7 +57,7 @@ export function MedalOrbit({medals,activeId,onSelect,onEdit,onDelete,suspended=f
       <p className="medal-orbit-counter">{index+1} / {medals.length}</p>
       {medals.length>1&&<button type="button" className="btn btn-quiet" onClick={()=>navigate(1)} aria-label={t("Дараагийн медаль")}>→</button>}
     </div>
-    {medals.length>1&&<div className="medal-orbit-progress" aria-label={t("Медаль сонгох")}>{visible.map(m=><button type="button" key={m.id} aria-label={t("Медаль сонгох: {0}",m.title)} aria-pressed={m.id===selected.id} onClick={()=>onSelect(m.id)}><span/></button>)}</div>}
+    {medals.length>1&&<div className="medal-orbit-progress" aria-label={t("Медаль сонгох")}>{visible.map(m=><button type="button" key={m.id} aria-label={t("Медаль сонгох: {0}",m.raceName||m.title)} aria-pressed={m.id===selected.id} onClick={()=>onSelect(m.id)}><span/></button>)}</div>}
     <div className="medal-orbit-actions">
       {onEdit&&<button type="button" className="link" onClick={()=>onEdit(selected)}>{t("Засах")}</button>}
       {onDelete&&<button type="button" className="link" onClick={()=>onDelete(selected)}>{t("Устгах")}</button>}
