@@ -24,6 +24,7 @@ import { Route as RacesWorkspaceRouteImport } from './routes/races.workspace'
 import { Route as RacesOrganizersRouteImport } from './routes/races.organizers'
 import { Route as RacesContributeRouteImport } from './routes/races.contribute'
 import { Route as RacesAdminRouteImport } from './routes/races.admin'
+import { Route as ProfileCreateRouteImport } from './routes/profile_.create'
 import { Route as MembersClubIdRouteImport } from './routes/members.$clubId'
 import { Route as MediaAssetIdRouteImport } from './routes/media.$assetId'
 import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
@@ -106,6 +107,11 @@ const RacesAdminRoute = RacesAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => RacesRoute,
 } as any)
+const ProfileCreateRoute = ProfileCreateRouteImport.update({
+  id: '/profile_/create',
+  path: '/profile/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MembersClubIdRoute = MembersClubIdRouteImport.update({
   id: '/members/$clubId',
   path: '/members/$clubId',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/events/$eventId': typeof EventsEventIdRoute
   '/media/$assetId': typeof MediaAssetIdRoute
   '/members/$clubId': typeof MembersClubIdRoute
+  '/profile/create': typeof ProfileCreateRoute
   '/races/admin': typeof RacesAdminRoute
   '/races/contribute': typeof RacesContributeRoute
   '/races/organizers': typeof RacesOrganizersRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/events/$eventId': typeof EventsEventIdRoute
   '/media/$assetId': typeof MediaAssetIdRoute
   '/members/$clubId': typeof MembersClubIdRoute
+  '/profile/create': typeof ProfileCreateRoute
   '/races/admin': typeof RacesAdminRoute
   '/races/contribute': typeof RacesContributeRoute
   '/races/organizers': typeof RacesOrganizersRoute
@@ -196,6 +204,7 @@ export interface FileRoutesById {
   '/events/$eventId': typeof EventsEventIdRoute
   '/media/$assetId': typeof MediaAssetIdRoute
   '/members/$clubId': typeof MembersClubIdRoute
+  '/profile_/create': typeof ProfileCreateRoute
   '/races/admin': typeof RacesAdminRoute
   '/races/contribute': typeof RacesContributeRoute
   '/races/organizers': typeof RacesOrganizersRoute
@@ -221,6 +230,7 @@ export interface FileRouteTypes {
     | '/events/$eventId'
     | '/media/$assetId'
     | '/members/$clubId'
+    | '/profile/create'
     | '/races/admin'
     | '/races/contribute'
     | '/races/organizers'
@@ -243,6 +253,7 @@ export interface FileRouteTypes {
     | '/events/$eventId'
     | '/media/$assetId'
     | '/members/$clubId'
+    | '/profile/create'
     | '/races/admin'
     | '/races/contribute'
     | '/races/organizers'
@@ -266,6 +277,7 @@ export interface FileRouteTypes {
     | '/events/$eventId'
     | '/media/$assetId'
     | '/members/$clubId'
+    | '/profile_/create'
     | '/races/admin'
     | '/races/contribute'
     | '/races/organizers'
@@ -290,6 +302,7 @@ export interface RootRouteChildren {
   EventsEventIdRoute: typeof EventsEventIdRoute
   MediaAssetIdRoute: typeof MediaAssetIdRoute
   MembersClubIdRoute: typeof MembersClubIdRoute
+  ProfileCreateRoute: typeof ProfileCreateRoute
   EventsIndexRoute: typeof EventsIndexRoute
   AuthAppleCallbackRoute: typeof AuthAppleCallbackRoute
   AuthGoogleCallbackRoute: typeof AuthGoogleCallbackRoute
@@ -403,6 +416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RacesAdminRouteImport
       parentRoute: typeof RacesRoute
     }
+    '/profile_/create': {
+      id: '/profile_/create'
+      path: '/profile/create'
+      fullPath: '/profile/create'
+      preLoaderRoute: typeof ProfileCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/members/$clubId': {
       id: '/members/$clubId'
       path: '/members/$clubId'
@@ -479,6 +499,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsEventIdRoute: EventsEventIdRoute,
   MediaAssetIdRoute: MediaAssetIdRoute,
   MembersClubIdRoute: MembersClubIdRoute,
+  ProfileCreateRoute: ProfileCreateRoute,
   EventsIndexRoute: EventsIndexRoute,
   AuthAppleCallbackRoute: AuthAppleCallbackRoute,
   AuthGoogleCallbackRoute: AuthGoogleCallbackRoute,

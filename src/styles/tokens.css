@@ -1,5 +1,20 @@
 /* 7K — design tokens. Every page styles only through these. See DESIGN.md. */
 :root {
+  --ps-preview-h: 54svh;
+  --ps-stage-w: 450px;
+  --ps-story-w: 360px;
+  --ps-tray-w: 700px;
+  --ps-coral: #e77668;
+  --ps-teal: #62c5a8;
+  --ps-blue: #609ed7;
+  --ps-violet: #ab85d2;
+  --ps-ivory: #f2e9d8;
+  --ps-ink: #253c3c;
+  --ps-white: #ffffff;
+  --ps-black: #171719;
+  --ps-paper: #eee8df;
+  --ps-muted: #8a8076;
+
   --tip-reading-measure: 64ch;
   --tip-copy-size: 18px;
   --tip-copy-leading: 1.7;
