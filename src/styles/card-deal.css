@@ -34,6 +34,9 @@
 .home-deal-next .home-first-run { margin-top:0; }
 .home-deal-bottom { margin-top:auto; padding:var(--s6) var(--pad) var(--s5); }
 .home-deal-bottom .home-base { margin:0; padding-top:0; border:0; background:transparent; box-shadow:none; }
+/* Preserve their space while the opener owns the screen, including data loading. */
+body:has(.home-deal > .card-deal[data-mode="animated"], .home-deal-loading [role="status"])
+  :is(.club-corner-brand,.club-nav-controls,.club-soft-header,.club-skip,.home-base) { visibility:hidden; pointer-events:none; }
 body:has(.home-deal) .club-soft-header,
 body:has(.home-deal) .club-nav-controls { background:transparent; box-shadow:none; backdrop-filter:none; }
 body:has(.home-deal) .club-soft-header .soft-tabs-shell { background:transparent; border-color:transparent; box-shadow:none; }
