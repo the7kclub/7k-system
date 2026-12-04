@@ -1,5 +1,9 @@
 // Interface copy only. Member names and published content are kept as entered.
 export const messages:Record<string,string> = {
+  "Нүүр зураггүй": "No cover photo",
+  "Зураг ачаалж чадсангүй.": "Could not load the photo.",
+  "Бүртгэл хаагдсан": "Registration closed",
+  "Бүртгэл нээлттэй": "Registration open",
   "Дүрс": "Icon",
   "Медаль": "Medal",
   "Баяр": "Celebrate",

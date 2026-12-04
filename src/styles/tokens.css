@@ -208,7 +208,7 @@
   /* Events reuse the calendar's frost, pill controls and soft spectrum. */
   --glass-blur: 24px;
   --ev-panel-radius: 32px;
-  --ev-tile-min: 300px;
+  --ev-tile-min: 320px;
   --ev-art-h: 216px;
   --ev-card-halo: radial-gradient(ellipse at 20% 0%, rgba(155,175,234,.12), transparent 65%);
   --ev-art-gradient: linear-gradient(140deg, #16243a, #292639 65%, #162c32);

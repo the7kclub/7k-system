@@ -1,6 +1,5 @@
 .club-glyph { display:inline-block; width:var(--club-glyph-size); height:var(--club-glyph-size); flex:none; vertical-align:middle; color:inherit; }
 .com-sticker { color:var(--ink); filter:none; }
-.ev-archive-sticker { --club-glyph-size:var(--s7); }
 .ev-sticker { --club-glyph-size:var(--s6); }
 .ev-choice-icon { --club-glyph-size:var(--s6); }
 .ev-reaction-icon { display:inline-flex; --club-glyph-size:var(--s5); }
