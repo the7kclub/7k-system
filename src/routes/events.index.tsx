@@ -10,7 +10,7 @@ import {Select} from "../components/ui";
 import {useAuth} from "../lib/auth";
 import {eventPhase} from "../lib/event-state";
 import {useEventClock} from "../lib/useEventClock";
-import {fee, fullDate, time} from "../lib/format";
+import {fullDate, time} from "../lib/format";
 import type {EventItem} from "../server/types";
 
 const KINDS = ["all", "weekly", "race", "social"] as const;
@@ -63,24 +63,17 @@ function EventCard({e, now}: {e: EventItem; now: number}) {
   useSiteLanguage();
   const [failedCover,setFailedCover]=useState<string|null>(null);
   const phase=eventPhase(e.startsAt,e.rsvpClosesAt,now);
-  const state=e.cancelledAt?"cancelled":phase;
-  const status=e.cancelledAt?uiText("Цуцлагдсан"):phase==="past"?uiText("Өнгөрсөн"):phase==="closed"?uiText("Бүртгэл хаагдсан"):uiText("Бүртгэл нээлттэй");
+  const status=e.cancelledAt?uiText("Цуцлагдсан"):phase==="closed"?uiText("Бүртгэл хаагдсан"):e.my?.status?{going:uiText("Та бүртгүүлсэн"),pending:uiText("Зөвшөөрөл хүлээж байна"),waitlist:uiText("Хүлээлгийн жагсаалт"),maybe:uiText("Магадгүй"),declined:uiText("Ирэхгүй")}[e.my.status]:null;
   const showCover=!!e.coverUrl&&failedCover!==e.coverUrl;
   return <Link className="ev-archive-card" to="/events/$eventId" params={{eventId:String(e.id)}}>
     <div className="ev-archive-art">
       {showCover?<img src={e.coverUrl!} alt="" loading="lazy" decoding="async" onError={()=>setFailedCover(e.coverUrl)}/>:<p className="ev-cover-empty">{e.coverUrl?uiText("Зураг ачаалж чадсангүй."):uiText("Нүүр зураггүй")}</p>}
     </div>
     <div className="ev-archive-body">
-      <div className="ev-archive-topline"><span className="ev-archive-kind">{KIND_LABEL[e.kind]}</span><span className="ev-archive-status" data-state={state}>{status}</span></div>
-      <p className="ev-archive-date"><time dateTime={e.startsAt}>{fullDate(e.startsAt)} · {time(e.startsAt)}</time></p>
       <h2>{e.title}</h2>
+      <p className="ev-archive-date"><time dateTime={e.startsAt}>{fullDate(e.startsAt)} · {time(e.startsAt)}</time></p>
       <p className="ev-archive-place">{e.place}</p>
-      <dl className="ev-archive-facts">
-        {e.distanceKm>0&&<div><dt>{uiText("Зай")}</dt><dd>{e.distanceKm} {uiText("км")}</dd></div>}
-        <div><dt>{uiText("Хураамж")}</dt><dd>{fee(e.feeMnt)}</dd></div>
-      </dl>
-      {e.my?.status&&<p className="ev-archive-mine">{{going:uiText("Та бүртгүүлсэн"),pending:uiText("Зөвшөөрөл хүлээж байна"),waitlist:uiText("Хүлээлгийн жагсаалт"),maybe:uiText("Магадгүй"),declined:uiText("Ирэхгүй")}[e.my.status]}</p>}
-      <div className="ev-archive-foot">{e.countsVisible!==false&&<span className="ev-archive-count">{phase==="past"?uiText("{0} хүн бүртгүүлсэн",e.goingCount):uiText("{0} хүн ирнэ",e.goingCount)}</span>}<span className="ev-archive-open">{uiText("Дэлгэрэнгүй")}</span></div>
+      {status&&<span className="ev-archive-status" data-state={e.cancelledAt?"cancelled":phase==="closed"?"closed":"mine"}>{status}</span>}
     </div>
   </Link>;
 }
