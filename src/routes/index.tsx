@@ -33,7 +33,8 @@ function Home() {
         :<CardDeal cards={homeDealCards(q.data,lang,staff)} columns={q.data.columns} aspect={q.data.aspect} radius={q.data.radius} length={q.data.length} curl={q.data.curl} motion={q.data.motion&&showIntro} tint={`var(--brand-${q.data.tint})`}>
           <h1>{q.data.title[lang]}</h1><p>{q.data.subtitle[lang]}</p>
         </CardDeal>}
-      <div className="home-deal-bottom"><Link className="home-first-run" to="/first-run">{uiText("Анх удаа гүйх гэж байна уу?")} <span aria-hidden="true">→</span></Link>
+      <div className="home-deal-next"><Link className="home-first-run" to="/first-run">{uiText("Анх удаа гүйх гэж байна уу?")} <span aria-hidden="true">→</span></Link></div>
+      <div className="home-deal-bottom">
         <footer className="home-base"><LanguageSwitch/><ClubSocialLinks/><span>© {new Date().getFullYear()} {uiText("7k клүб")}</span></footer>
       </div>
     </main>

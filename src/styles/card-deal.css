@@ -27,9 +27,20 @@
 .home-deal-art svg { display:block; width:100%; height:auto; }
 .home-deal-arrow { position:absolute; bottom:12%; right:7%; font-size:clamp(var(--t-body),6cqw,var(--t-h3)); }
 .deal-link:hover .home-deal-copy h2 { text-decoration:underline; text-underline-offset:var(--s1); }
-.home-deal { display:flex; flex-direction:column; min-height:100svh; }
-.home-deal-bottom { margin-top:auto; padding:0 var(--pad) var(--s5); }
-.home-deal-bottom .home-base { margin-top:var(--s5); }
+.home-deal { display:flex; flex-direction:column; min-height:100svh; overflow:clip; }
+.home-deal > .card-deal { padding-bottom:var(--s4); }
+.home-deal > .card-deal[data-mode="animated"] { overflow:visible; }
+.home-deal-next { padding-inline:var(--pad); }
+.home-deal-next .home-first-run { margin-top:0; }
+.home-deal-bottom { margin-top:auto; padding:var(--s6) var(--pad) var(--s5); }
+.home-deal-bottom .home-base { margin:0; padding-top:0; border:0; background:transparent; box-shadow:none; }
+body:has(.home-deal) .club-soft-header,
+body:has(.home-deal) .club-nav-controls { background:transparent; box-shadow:none; backdrop-filter:none; }
+body:has(.home-deal) .club-soft-header .soft-tabs-shell { background:transparent; border-color:transparent; box-shadow:none; }
+body:has(.home-deal) .club-menu-surface { background:transparent; backdrop-filter:none; box-shadow:none; }
+@media(min-width:1000px) {
+  .home-deal > .card-deal > .deal-skip { top:var(--s4); bottom:auto; right:calc(var(--pad) + var(--soft-cap-w) + var(--s3)); background:transparent; }
+}
 .home-deal-loading { min-height:70svh; padding:calc(var(--nav-h) + var(--s7)) var(--pad); }
 .home-deal-loading .btn { margin-top:var(--s5); }
 .card-deal[data-mode="static"] .deal-panel { perspective:none!important; }

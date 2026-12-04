@@ -32,4 +32,4 @@ export function LanguageProvider({children}:{children:ReactNode}){
   useEffect(()=>{const sync=(event:StorageEvent)=>{if(event.key==='7k.language'){language=readLanguage();listeners.forEach(fn=>fn());}};window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);},[]);
   return children;
 }
-export function LanguageSwitch(){const {lang,setLang}=useLanguage();return <AnimatedSegments className="rc-language" label={lang==='mn'?'Хэл':'Language'}><button type="button" lang="mn" aria-label="Монгол" aria-pressed={lang==='mn'} onClick={()=>setLang('mn')}>МОН</button><button type="button" lang="en" aria-label="English" aria-pressed={lang==='en'} onClick={()=>setLang('en')}>ENG</button></AnimatedSegments>;}
+export function LanguageSwitch(){const {lang,setLang}=useLanguage();return <AnimatedSegments className="rc-language club-language-switch" label={lang==='mn'?'Хэл':'Language'}><button type="button" lang="mn" aria-label="Монгол" aria-pressed={lang==='mn'} onClick={()=>setLang('mn')}>МОН</button><button type="button" lang="en" aria-label="English" aria-pressed={lang==='en'} onClick={()=>setLang('en')}>ENG</button></AnimatedSegments>;}
