@@ -1,0 +1,13 @@
+.club-glyph { display:inline-block; width:var(--club-glyph-size); height:var(--club-glyph-size); flex:none; vertical-align:middle; color:inherit; }
+.com-sticker { color:var(--ink); filter:none; }
+.ev-archive-sticker { --club-glyph-size:var(--s7); }
+.ev-sticker { --club-glyph-size:var(--s6); }
+.ev-choice-icon { --club-glyph-size:var(--s6); }
+.ev-reaction-icon { display:inline-flex; --club-glyph-size:var(--s5); }
+.pro-stamp-icon { filter:none; }
+.pro-week-dot { --club-glyph-size:var(--s3); }
+.member-badge-mark { display:inline-flex; flex:none; }
+.adm-sticker { display:inline-flex; align-items:center; justify-content:center; gap:var(--s2); width:auto; min-width:var(--control-h); height:auto; min-height:var(--control-h); padding:var(--s2) var(--s3); color:var(--ink); font:400 var(--t-small)/1.3 var(--font-body); }
+.adm-event-title { display:inline-flex; align-items:center; gap:var(--s2); }
+.adm-code-title .club-glyph { margin-right:var(--s2); }
+.adm-check-box { --club-glyph-size:var(--s4); }

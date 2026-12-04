@@ -10,7 +10,7 @@ import {profilePlaylist,type PlaylistTrack} from './playlist';
 
 type Asset={image:HTMLImageElement;url:string};
 type Drag={kind:'photo'|'player'|'left'|'right'|'stats'|'resize';pointer:number;start:Point;initial:Composition;oldPin:Point|null};
-const panels:{id:Panel;label:string;icon:string}[]=[{id:'photo',label:'Зураг',icon:'▧'},{id:'background',label:'Дэвсгэр',icon:'▦'},{id:'player',label:'Тоглуулагч',icon:'♫'},{id:'earbuds',label:'Чихэвч',icon:'♧'},{id:'aspect',label:'Харьцаа',icon:'▯'},{id:'strava',label:'Strava PNG',icon:'↗'}];
+const panels:{id:Panel;label:string}[]=[{id:'photo',label:'Зураг'},{id:'background',label:'Дэвсгэр'},{id:'player',label:'Тоглуулагч'},{id:'earbuds',label:'Чихэвч'},{id:'aspect',label:'Харьцаа'},{id:'strava',label:'Strava PNG'}];
 function palette():Palette{
  const style=getComputedStyle(document.documentElement);
  const value=(key:string)=>style.getPropertyValue(key).trim();

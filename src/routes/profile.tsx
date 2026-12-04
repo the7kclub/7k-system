@@ -10,6 +10,8 @@ import {myOrders} from "../server/shop";
 import {cancelRsvp} from "../server/events";
 import type {Achievement, EventItem, OrderStatus, Profile, Role, WeekDot} from "../server/types";
 import {Confirm, Select, toast, toastError} from "../components/ui";
+import {ClubGlyph} from "../components/ClubGlyph";
+import {achievementGlyph} from "../lib/club-glyphs";
 import {ProfileActionContent} from "../components/ProfileAction";
 import {AnimatedSegments} from "../components/AnimatedSegments";
 import {useAuth} from "../lib/auth";
@@ -31,7 +33,6 @@ export const Route = createFileRoute("/profile")({
 });
 const ROLE:Record<Role,string>={get user(){return uiText("Гүйгч");},get organizer(){return uiText("Зохион байгуулагч");},get admin(){return uiText("Админ");}};
 const ORDER:Record<OrderStatus,string>={get new(){return uiText("Шинэ");},get confirmed(){return uiText("Баталгаажсан");},get ready(){return uiText("Авахад бэлэн");},get picked_up(){return uiText("Авсан");},get cancelled(){return uiText("Цуцлагдсан");}};
-const STAMP:Record<string,string>={"first-7k":"👟",ten:"🔟","twenty-five":"⭐","streak-4":"📅",winter:"🥶",race:"🏅"};
 const HISTORY_SHORT=10;
 const km=(n:number)=>n.toLocaleString("en-US",{maximumFractionDigits:1});
 const dateOf=(iso:string)=>parts(iso).y===parts(new Date()).y?dayMonth(iso):uiText("{0} оны {1}",parts(iso).y,dayMonth(iso));
@@ -114,7 +115,7 @@ function Weeks({profile:p}:{profile:Profile}){
   const word=(w:WeekDot)=>w.state==="came"?uiText("Ирсэн"):w.state==="missed"?uiText("Ирээгүй"):uiText("Дараагийн гүйлт");
   return <section className="pro-sec pro-weeks"><div className="pro-sec-head"><h2>{uiText("Сүүлийн 12 бямба")}</h2></div>
     <p className="pro-sentence">{p.stats.attendanceCount?uiText("Долоо хоног бүрийн оролцоогоо эндээс хараарай."):uiText("Эхний гүйлтэд ирээд ирцээ бүртгүүлээрэй.")}</p>
-    <ol className="pro-dots">{p.weeks.map((w,i)=><li key={w.date} className={`pro-week pro-week--${w.state}`} aria-label={`${fullDay(w.date)} · ${word(w)}`}><span className="pro-week-dot" aria-hidden="true">{w.state==="came"?"✓":""}</span><small className="pro-week-date" aria-hidden="true">{i===0||i===p.weeks.length-1?shortDay(w.date):""}</small></li>)}</ol>
+    <ol className="pro-dots">{p.weeks.map((w,i)=><li key={w.date} className={`pro-week pro-week--${w.state}`} aria-label={`${fullDay(w.date)} · ${word(w)}`}><span className="pro-week-dot" aria-hidden="true">{w.state==="came"&&<ClubGlyph name="check"/>}</span><small className="pro-week-date" aria-hidden="true">{i===0||i===p.weeks.length-1?shortDay(w.date):""}</small></li>)}</ol>
     <div className="pro-week-legend"><span><i className="pro-legend-came"/>{uiText("Ирсэн")}</span><span><i className="pro-legend-missed"/>{uiText("Ирээгүй")}</span><span><i className="pro-legend-next"/>{uiText("Дараагийн гүйлт")}</span></div>
   </section>;
 }
@@ -125,7 +126,7 @@ function Stamps({list,limit}:{list:Achievement[];limit?:number}){
   const shown=limit?[...list].sort((a,b)=>Number(!!b.earnedAt)-Number(!!a.earnedAt)).slice(0,limit):list;
   return <section className="pro-sec"><div className="pro-sec-head"><h2>{uiText("Амжилт")}</h2></div>
     <p className="pro-achievement-summary">{uiText("{0} амжилтаас {1}-д хүрсэн",list.length,earned)}</p>
-    {!list.length?<p className="empty">{uiText("Амжилт удахгүй нэмэгдэнэ.")}</p>:<ul className="pro-stamps">{shown.map(a=><li key={a.key} className={`pro-stamp${a.earnedAt?" is-earned":""}`}><span className="pro-stamp-icon" aria-hidden="true">{STAMP[a.key]??"✦"}</span><div><h3>{uiText(a.title)}</h3><p>{uiText(a.description)}</p><span className="pro-stamp-state">{a.earnedAt?`${uiText("Хүрсэн")} · ${dateOf(a.earnedAt)}`:uiText("Дараагийн зорилго")}</span></div></li>)}</ul>}
+    {!list.length?<p className="empty">{uiText("Амжилт удахгүй нэмэгдэнэ.")}</p>:<ul className="pro-stamps">{shown.map(a=><li key={a.key} className={`pro-stamp${a.earnedAt?" is-earned":""}`}><span className="pro-stamp-icon" aria-hidden="true"><ClubGlyph name={achievementGlyph(a.key)}/></span><div><h3>{uiText(a.title)}</h3><p>{uiText(a.description)}</p><span className="pro-stamp-state">{a.earnedAt?`${uiText("Хүрсэн")} · ${dateOf(a.earnedAt)}`:uiText("Дараагийн зорилго")}</span></div></li>)}</ul>}
   </section>;
 }
 

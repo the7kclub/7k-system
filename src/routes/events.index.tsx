@@ -1,3 +1,4 @@
+import {ClubGlyph} from "../components/ClubGlyph";
 import {EventInbox} from "../components/EventInbox";
 import {AnimatedSegments} from "../components/AnimatedSegments";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
@@ -63,7 +64,7 @@ function EventCard({e, now}: {e: EventItem; now: number}) {
   const phase = eventPhase(e.startsAt, e.rsvpClosesAt, now);
   return <Link className="ev-archive-card" to="/events/$eventId" params={{eventId: String(e.id)}}>
     <div className="ev-archive-art" data-theme={e.theme}>
-      {e.coverUrl ? <img src={e.coverUrl} alt="" loading="lazy" /> : <><span className="ev-archive-orbit" aria-hidden="true" /><span className="ev-archive-sticker" aria-hidden="true">{e.sticker || "🏃"}</span><span className="ev-archive-word" aria-hidden="true">7K</span></>}
+      {e.coverUrl ? <img src={e.coverUrl} alt="" loading="lazy" /> : <><span className="ev-archive-orbit" aria-hidden="true" /><span className="ev-archive-sticker" aria-hidden="true"><ClubGlyph name={e.sticker||"runner"}/></span><span className="ev-archive-word" aria-hidden="true">7K</span></>}
       <span className="ev-archive-status">{e.cancelledAt?uiText("Цуцлагдсан"):phase === "past" ? uiText("Өнгөрсөн") : phase === "closed" ? uiText("RSVP хаагдсан") : uiText("RSVP нээлттэй")}</span>
     </div>
     <div className="ev-archive-body"><p className="label"><time dateTime={e.startsAt}>{parts(e.startsAt).y} · {dayMonth(e.startsAt)} · {time(e.startsAt)}</time></p>

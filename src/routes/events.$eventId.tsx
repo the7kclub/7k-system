@@ -1,3 +1,5 @@
+import {ClubGlyph} from "../components/ClubGlyph";
+import {glyphLabel} from "../lib/club-glyphs";
 import {EventRsvpForm} from "../components/EventRsvpForm";
 import {EventDiscussion} from "../components/EventDiscussion";
 import {EventNotificationPreference} from "../components/EventInbox";
@@ -240,18 +242,18 @@ function Invite({ev}: {ev: EventDetail}) {
                   <button ref={mainRef} type="button" className="ev-choice ev-choice--main"
                     aria-pressed={status === "going" || status === "waitlist"}
                     disabled={busy||ev.isDraft||full&&!o.waitlist&&status!=="going"} onClick={() => choose("going")}>
-                    <span className="ev-choice-emoji" aria-hidden="true">🏃</span>
+                    <span className="ev-choice-icon" aria-hidden="true"><ClubGlyph name="runner"/></span>
                     <span className="ev-choice-small">{mainSmall}</span>
                     <span className="ev-choice-word">{mainBig}</span>
                   </button>
                   <button type="button" className="ev-choice" hidden={!o.allowMaybe} aria-pressed={status === "maybe"}
                     disabled={busy||ev.isDraft} onClick={() => choose("maybe")}>
-                    <span className="ev-choice-emoji" aria-hidden="true">🤔</span>
+                    <span className="ev-choice-icon" aria-hidden="true"><ClubGlyph name="question"/></span>
                     <span className="ev-choice-word">{uiText("Магадгүй")}</span>
                   </button>
                   <button type="button" className="ev-choice" aria-pressed={status === "declined"}
                     disabled={busy||ev.isDraft} onClick={() => choose("declined")}>
-                    <span className="ev-choice-emoji" aria-hidden="true">🥲</span>
+                    <span className="ev-choice-icon" aria-hidden="true"><ClubGlyph name="decline"/></span>
                     <span className="ev-choice-word">{uiText("Чадахгүй")}</span>
                   </button>
                 </div>
@@ -332,7 +334,7 @@ function Poster({ev}: {ev: EventDetail}) {
     : uiText("{0} суудал үлдсэн", ev.seatsLeft);
   return (
     <article className="ev-poster" data-theme={ev.theme}>
-      <span className="ev-sticker" aria-hidden="true">{ev.sticker}</span>
+      <span className="ev-sticker" aria-hidden="true"><ClubGlyph name={ev.sticker}/></span>
       {ev.coverUrl && <img className="ev-poster-cover" src={ev.coverUrl} alt="" />}
       <p className="label">7K · {KIND_LABEL[ev.kind]}</p>
       <h1 className="ev-poster-title"><Title text={ev.title} /></h1>
@@ -575,9 +577,9 @@ function Reactions({ev}: {ev: EventDetail}) {
       <div className="ev-reactions">
         {ev.reactions.map((r) => (
           <button key={r.emoji} type="button" className="ev-reaction" aria-pressed={r.mine}
-            aria-label={`${r.emoji} ${r.count}`} disabled={react.isPending}
+            aria-label={`${uiText(glyphLabel(r.emoji))} · ${r.count}`} disabled={react.isPending}
             onClick={() => { if (gate()) react.mutate(r.emoji); }}>
-            <span className="ev-reaction-emoji" aria-hidden="true">{r.emoji}</span>
+            <span className="ev-reaction-icon" aria-hidden="true"><ClubGlyph name={r.emoji}/></span>
             <span className="num">{r.count}</span>
           </button>
         ))}

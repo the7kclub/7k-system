@@ -55,7 +55,7 @@ const SATURDAY = {
   distance_km : 7,
   fee_mnt     : 0,
   capacity    : 60,
-  sticker     : "🥶",
+  sticker     : "winter",
   description : "Долоо хоног бүрийн бямба гарагийн гүйлт. Гол хаалганы өмнө "
     + "08:50-д цуглаж, 09:00-д хөдөлнө. Хурд бүрт хөтлөгч гүйдэг тул хэн ч "
     + "ганцаараа үлдэхгүй. Барианд халуун цай хүлээж байна.",
@@ -69,7 +69,7 @@ const WEDNESDAY = {
   distance_km : 5,
   fee_mnt     : 0,
   capacity    : null,
-  sticker     : "☕",
+  sticker     : "cup",
   description : "Ажлын дараах 5 км. Цэнгэлдэхийн гэрэлтэй замаар тайван "
     + "хурдаар гүйнэ. Гэрэл ойлгогчтой хувцас өмсөөд ирээрэй.",
 };
@@ -82,7 +82,7 @@ const RACE = {
   distance_km : 10,
   fee_mnt     : 35_000,
   capacity    : 150,
-  sticker     : "🔥",
+  sticker     : "flame",
   description : "Жилийн сүүлийн уралдаан: хэмжсэн 10 км зам, цаг хэмжилт, "
     + "дугаар, барианд халуун цай. Оролцооны хураамжийг уралдааны өдөр газар "
     + "дээр нь төлнө.",
@@ -271,14 +271,14 @@ async function seed(trx: Knex.Transaction): Promise<void> {
     ({event_id: sat28, user_id: byName.get(name), body,
       created_at: new Date(at)})));
 
-  const emojis = ["🔥", "🥶", "☕", "👟", "🙌"];
+  const emojis = ["\ud83d\udd25", "\ud83e\udd76", "\u2615", "\ud83d\udc5f", "\ud83d\ude4c"];
   const reactions = new Map<string, object>();
   for (const r of queue.slice(0, 22)) {
     const emoji = pick(emojis);
     reactions.set(`${r.id}${emoji}`, {event_id: sat28, user_id: r.id, emoji});
   }
-  reactions.set(`${nomin.id}🥶`, {event_id: sat28, user_id: nomin.id,
-    emoji: "🥶"});
+  reactions.set(`${nomin.id}\uD83E\uDD76`, {event_id: sat28, user_id: nomin.id,
+    emoji: "\ud83e\udd76"});
   await trx("event_reactions").insert([...reactions.values()]);
 
   // ── challenges ──────────────────────────────────────────────────────
@@ -290,7 +290,7 @@ async function seed(trx: Knex.Transaction): Promise<void> {
     target_km   : 70,
     starts_on   : "2026-12-01",
     ends_on     : "2026-12-31",
-    sticker     : "❄️",
+    sticker     : "snow",
     is_demo     : true,
   }).returning("id");
   const [saturdays] = await trx("challenges").insert({
@@ -300,7 +300,7 @@ async function seed(trx: Knex.Transaction): Promise<void> {
     target_km   : 56,
     starts_on   : "2026-12-05",
     ends_on     : "2027-01-23",
-    sticker     : "🧤",
+    sticker     : "glove",
     is_demo     : true,
   }).returning("id");
   const joined = () => between(ubMoment("2026-11-18", 9),

@@ -1,3 +1,4 @@
+import {ClubGlyph} from "../components/ClubGlyph";
 import {AnimatedSegments} from "../components/AnimatedSegments";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {z}                                       from "zod";
@@ -129,7 +130,7 @@ function ChallengeCard({challenge: c, theme}: {challenge: Challenge; theme: type
 
   return (
     <li ref={card} className={`com-card com-card--${theme}`}>
-      <span className="com-sticker" aria-hidden="true">{c.sticker}</span>
+      <span className="com-sticker" aria-hidden="true"><ClubGlyph name={c.sticker}/></span>
       <p className="label com-when">
         {span(c.startsOn, c.endsOn)}
         {ended ? uiText(" · дууссан") : waiting ? uiText(" · {0}-нд эхэлнэ", short(c.startsOn)) : ""}

@@ -11,7 +11,7 @@ import type {
 // ⛔ This file is loaded by the browser too — only the handlers are cut
 // out of it. Everything server-side is imported INSIDE a handler.
 
-const REACTIONS = ["🔥", "🥶", "☕", "👟", "🙌"] as const;  // = club.REACTIONS
+const REACTIONS = ["\ud83d\udd25", "\ud83e\udd76", "\u2615", "\ud83d\udc5f", "\ud83d\ude4c"] as const;  // = club.REACTIONS
 
 const Id = z.number().int().positive();
 

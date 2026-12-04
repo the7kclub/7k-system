@@ -1,3 +1,5 @@
+import {ClubGlyph} from "../ClubGlyph";
+import {EVENT_GLYPHS,glyphForValue,glyphLabel} from "../../lib/club-glyphs";
 import {ImagePicker} from "../MemberBasics";
 import {useIsMutating} from "@tanstack/react-query";
 import {EventSettings} from "./EventSettings";
@@ -25,7 +27,6 @@ const THEMES: {value: EventTheme; label: string}[] = [
   {value: "snow",  get label(){return uiText("Цас");}},
   {value: "night", get label(){return uiText("Шөнө");}},
 ];
-const STICKERS = ["🥶", "☕", "🔥", "👟", "🙌", "❄️", "🧤", "🏃", "🌅", "🎉"];
 
 export const EVENT_KEYS = [["admin", "events"], ["admin", "roster"], ["events"], ["event"], ["races"], ["profile"]];
 
@@ -78,7 +79,7 @@ export default function EventsTab({search, go}: TabProps) {
                   <time className="muted">{parts(e.startsAt).y} · {time(e.startsAt)}</time>
                 </span>
                 <span data-label={uiText("Нэр")} className="adm-strong">
-                  <span>{e.sticker} {e.title}</span>
+                  <span className="adm-event-title"><ClubGlyph name={e.sticker}/> {e.title}</span>
 
                 </span>
                 <span data-label={uiText("Газар")} className="muted">{e.place}</span>
@@ -133,7 +134,7 @@ function draftOf(e: AdminEvent | null): Draft {
   if (!e) return {
     title: uiText("Бямба гарагийн 7 км"), kind: "weekly", theme: "dawn", startsAt: nextSaturday(),
     rsvpClosesAt: null, place: "", mapQuery: "", distance: "7", fee: "0", capacity: "",
-    description: "", sticker: "🥶", coverUrl: "", published: false,endsAt:null,experience:experienceOf(),
+    description: "", sticker: "winter", coverUrl: "", published: false,endsAt:null,experience:experienceOf(),
   };
   return {
     endsAt:e.endsAt??null,experience:experienceOf(e.experience),
@@ -141,7 +142,7 @@ function draftOf(e: AdminEvent | null): Draft {
     rsvpClosesAt: e.rsvpDeadlineCustom ? e.rsvpClosesAt : null,
     place: e.place, mapQuery: e.mapQuery, distance: String(e.distanceKm), fee: String(e.feeMnt),
     capacity: e.capacity == null ? "" : String(e.capacity), description: e.description,
-    sticker: e.sticker, coverUrl: e.coverUrl ?? "", published: e.published,
+    sticker: glyphForValue(e.sticker), coverUrl: e.coverUrl ?? "", published: e.published,
   };
 }
 
@@ -252,11 +253,11 @@ function EventForm({event, onDone}: {event: AdminEvent | null; onDone: () => voi
       <Field as="label" label={uiText("Тайлбар")} wide>
         <textarea className="input" rows={4} value={d.description} onChange={(x) => set("description", x.target.value)} />
       </Field>
-      <Field label={uiText("Стикер")} wide>
-        <div className="adm-stickers" role="radiogroup" aria-label={uiText("Стикер")}>
-          {STICKERS.map((s) => (
+      <Field label={uiText("Дүрс")} wide>
+        <div className="adm-stickers" role="radiogroup" aria-label={uiText("Дүрс")}>
+          {EVENT_GLYPHS.map((s) => (
             <button key={s} type="button" role="radio" aria-checked={d.sticker === s}
-              aria-label={uiText("Стикер {0}", s)} className="adm-sticker" onClick={() => set("sticker", s)}>{s}</button>
+              aria-label={uiText(glyphLabel(s))} className="adm-sticker" onClick={() => set("sticker", s)}><ClubGlyph name={s}/><span>{uiText(glyphLabel(s))}</span></button>
           ))}
         </div>
       </Field>

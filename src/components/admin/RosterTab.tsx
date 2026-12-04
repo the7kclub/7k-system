@@ -1,3 +1,4 @@
+import {ClubGlyph} from "../ClubGlyph";
 import {decideRsvp} from "../../server/event-ecosystem";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../../lib/i18n";
 import {useState} from "react";
@@ -100,7 +101,7 @@ function Roster({eventId, q, setQ}: {eventId: number; q: string; setQ: (q: strin
           <p className="adm-code">{event.checkinCode}</p>
         </div>
         <div className="adm-code-meta">
-          <p className="adm-code-title">{event.sticker} {event.title}</p>
+          <p className="adm-code-title"><ClubGlyph name={event.sticker}/> {event.title}</p>
           <p className="muted">{fullDay(event.startsAt)} · {time(event.startsAt)} · {event.place}</p>
           <p className="adm-counts"><b>{event.goingCount}</b> {uiText(" бүртгүүлсэн · ")}<b>{came}</b> {uiText(" ирсэн")}</p>
         </div>
@@ -130,7 +131,7 @@ function Roster({eventId, q, setQ}: {eventId: number; q: string; setQ: (q: strin
                 aria-label={`${r.name}: ${r.checkedIn ? uiText("Ирсэн") : uiText("Ирээгүй")}`}
                 disabled={busy.has(r.userId)}
                 onClick={() => mark.mutate({userId: r.userId, present: !r.checkedIn})}>
-                <span className="adm-check-box" aria-hidden="true">{r.checkedIn ? "✓" : ""}</span>
+                <span className="adm-check-box" aria-hidden="true">{r.checkedIn&&<ClubGlyph name="check"/>}</span>
                 {r.checkedIn ? uiText("Ирсэн") : uiText("Ирээгүй")}
               </button>
             </li>

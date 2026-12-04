@@ -1,5 +1,14 @@
 // Interface copy only. Member names and published content are kept as entered.
 export const messages:Record<string,string> = {
+  "Дүрс": "Icon",
+  "Медаль": "Medal",
+  "Баяр": "Celebrate",
+  "Нар мандах": "Sunrise",
+  "Бээлий": "Glove",
+  "Дэмжлэг": "Support",
+  "Гүйлтийн гутал": "Running shoe",
+  "Кофе": "Coffee",
+  "Хүйтэн": "Cold",
   "Медалиа дарж сонгоно. Чирж эсвэл гарын сумаар бусад медаль руу шилжинэ.": "Select a medal. Swipe or use the arrow keys to reach other medals.",
   "Медалийг устгах": "Delete medal",
   "Файлаас зураг хадгалах боломж одоогоор идэвхгүй байна.": "Saving uploaded photos is currently unavailable.",

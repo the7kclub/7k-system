@@ -1,3 +1,5 @@
+import {ClubGlyph} from "./ClubGlyph";
+import {achievementGlyph} from "../lib/club-glyphs";
 import {useState} from "react";
 import {useMutation,useQueryClient,useIsMutating} from "@tanstack/react-query";
 import {Link} from "@tanstack/react-router";
@@ -26,7 +28,7 @@ export function MemberProfileView({profile:p,section,onSection,activeMedal,onMed
     <AnimatedSegments className="member-sections" label={t("Профайлын хэсгүүд")}>{nav.filter(n=>!p.isOwn||n.id!=="shared").map(n=><button key={n.id} className="btn btn-quiet" aria-pressed={section===n.id} onClick={()=>onSection(n.id)}>{n.label}</button>)}</AnimatedSegments>
     <section className="member-content" aria-label={nav.find(n=>n.id===section)?.label}>
       {(section==="events"||section==="shared")&&<MemberEvents rows={section==="shared"?p.sharedEvents:p.history} shared={section==="shared"}/>}
-      {section==="badges"&&<><p className="muted">{t("Клубын ирцээс олгосон амжилтууд.")}</p><ul className="member-badges">{p.achievements.map(b=><li key={b.key} data-earned={!!b.earnedAt}><span className="member-badge-mark" aria-hidden="true">{b.earnedAt?"✓":"○"}</span><div><h2>{t(b.title)}</h2><p>{t(b.description)}</p><small>{b.earnedAt?`${t("Хүрсэн")} · ${fullDay(b.earnedAt)}`:t("Дараагийн зорилго")}</small></div></li>)}</ul></>}
+      {section==="badges"&&<><p className="muted">{t("Клубын ирцээс олгосон амжилтууд.")}</p><ul className="member-badges">{p.achievements.map(b=><li key={b.key} data-earned={!!b.earnedAt}><span className="member-badge-mark" aria-hidden="true"><ClubGlyph name={achievementGlyph(b.key)}/></span><div><h2>{t(b.title)}</h2><p>{t(b.description)}</p><small>{b.earnedAt?`${t("Хүрсэн")} · ${fullDay(b.earnedAt)}`:t("Дараагийн зорилго")}</small></div></li>)}</ul></>}
       {section==="medals"&&<MedalShowcase name={p.name} avatarUrl={p.avatarUrl} medals={p.medals} own={p.isOwn} activeId={activeMedal} onSelect={onMedal}/>}
     </section>
     {section==="medals"&&stats}

@@ -201,7 +201,7 @@ export async function promoteWaitlist(trx: Q, event: EventRow): Promise<void> {
 }
 
 /** The fixed set of reactions on an invite. */
-export const REACTIONS = ["🔥", "🥶", "☕", "👟", "🙌"];
+export const REACTIONS = ["\ud83d\udd25", "\ud83e\udd76", "\u2615", "\ud83d\udc5f", "\ud83d\ude4c"];
 
 export async function reactionsOf(
   q: Q, eventId: number, userId: number | null,
