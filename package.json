@@ -9,6 +9,7 @@
     "migrate": "tsx scripts/migrate.ts",
     "typecheck": "tsc --noEmit",
     "test:i18n": "tsx --test src/lib/i18n.test.ts",
+    "test:home": "tsx --test src/lib/homepage.test.ts",
     "test:auth": "tsx --test src/server/strava-core.test.ts src/server/google-core.test.ts src/server/apple-core.test.ts",
     "test:members": "tsx --test src/server/member-store.test.ts",
     "test:races": "tsx --test src/server/native-races.test.ts",

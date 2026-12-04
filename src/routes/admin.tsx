@@ -11,6 +11,7 @@ import OrdersTab                        from "../components/admin/OrdersTab";
 import ProductsTab                      from "../components/admin/ProductsTab";
 import RacesTab                         from "../components/admin/RacesTab";
 import UsersTab                         from "../components/admin/UsersTab";
+import HomeTab                          from "../components/admin/HomeTab";
 
 // «Удирдлага» — the staff's tool. Every tab, filter and open row is in the address.
 
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/admin")({
 });
 
 const LABELS: Record<Tab, string> = {
+  get home(){return uiText("Нүүр хуудас");},
   get events(){return uiText("Эвентүүд");},
   get roster(){return uiText("Ирц");},
   get orders(){return uiText("Захиалга");},
@@ -92,6 +94,7 @@ function AdminPage() {
         {tab === "products" && <ProductsTab {...props} />}
         {tab === "races"    && <RacesTab    {...props} />}
         {tab === "users"    && <UsersTab    {...props} />}
+        {tab === "home"     && <HomeTab     {...props} />}
       </div>
     </Frame>
   );

@@ -5,7 +5,7 @@ import type {OrderStatus} from "../../server/types";
 
 // Shared by the admin tabs: the address of the screen, a switch, a field.
 
-export const TABS = ["events", "roster", "orders", "products", "races", "users"] as const;
+export const TABS = ["events", "roster", "orders", "products", "races", "users", "home"] as const;
 export type Tab = (typeof TABS)[number];
 
 export interface AdminSearch {

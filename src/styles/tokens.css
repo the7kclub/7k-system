@@ -235,6 +235,8 @@
   --soft-cap-shadow: inset -4px 0 8px var(--soft-rose), inset 5px -3px 8px rgba(255,255,255,.9), 0 9px 18px rgba(134,158,203,.45);
 
   /* Compact home destination cards. */
+  --deal-grid-max: 1100px;
+  --deal-card-min: 240px;
   --home-logo-w: 80px;
   --home-title: 32px;
   --home-card-title: 24px;
