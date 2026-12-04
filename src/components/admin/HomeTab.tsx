@@ -23,6 +23,7 @@ function HomeForm({initial,search,go}:{initial:{settings:HomeSettings;revision:n
   const [saved,setSaved]=useState(initial);
   const [error,setError]=useState("");
   const [remove,setRemove]=useState<string|null>(null);
+  const [preview,setPreview]=useState(0);
   const selected=d.cards.find(c=>c.id===search.edit)??d.cards[0];
   const dirty=JSON.stringify(d)!==JSON.stringify(saved.settings);
   const set=<K extends keyof HomeSettings>(key:K,value:HomeSettings[K])=>{setD(x=>({...x,[key]:value}));setError("");};
@@ -76,11 +77,11 @@ function HomeForm({initial,search,go}:{initial:{settings:HomeSettings;revision:n
         <Field label={t("Картын харьцаа")}><Select label={t("Картын харьцаа")} value={d.aspect} options={[{value:.5,label:"2:1"},{value:.6,label:"5:3"},{value:.75,label:"4:3"},{value:.85,label:"1:0.85"}]} onChange={v=>set("aspect",v)}/></Field>
         <Field label={t("Булангийн дугуйрал")}><Select label={t("Булангийн дугуйрал")} value={d.radius} options={[16,24,32,40].map(value=>({value,label:String(value)}))} onChange={v=>set("radius",v)}/></Field>
         <Field label={t("Хөдөлгөөн")}><Switch label={t("Картын хөдөлгөөн")} on={d.motion} onChange={v=>set("motion",v)} yes={t("Асаалттай")} no={t("Унтраалттай")}/></Field>
-        <Field label={t("Гүйлгэх урт")}><Select label={t("Гүйлгэх урт")} value={d.length} options={[{value:2,label:t("Богино")},{value:3.6,label:t("Дунд")},{value:6,label:t("Урт")}]} onChange={v=>set("length",v)}/></Field>
+        <Field label={t("Нээлтийн хугацаа")}><Select label={t("Нээлтийн хугацаа")} value={d.length} options={[2,3.6,6].map(value=>({value,label:t("{0} секунд",value)}))} onChange={v=>set("length",v)}/></Field>
         <Field label={t("Картын нугаралт")}><Select label={t("Картын нугаралт")} value={d.curl} options={[{value:0,label:t("Нугаралтгүй")},{value:60,label:t("Зөөлөн")},{value:100,label:t("Дунд")},{value:140,label:t("Их")}]} onChange={v=>set("curl",v)}/></Field>
       </div>
     </fieldset>
-    <section className="adm-home-preview" aria-label={t("Урьдчилан харах")}><h2>{t("Урьдчилан харах")}</h2><CardDeal cards={homeDealCards(d,lang)} motion={false} columns={d.columns} aspect={d.aspect} radius={d.radius} tint={`var(--brand-${d.tint})`}><h3>{d.title[lang]}</h3><p>{d.subtitle[lang]}</p></CardDeal></section>
+    <section className="adm-home-preview" aria-label={t("Урьдчилан харах")}><h2>{t("Урьдчилан харах")}</h2><button type="button" className="btn btn-quiet" disabled={!d.motion} onClick={()=>setPreview(x=>x+1)}>{t("Нээлтийг тоглуулах")}</button><CardDeal key={preview} cards={homeDealCards(d,lang)} motion={d.motion&&preview>0} length={d.length} curl={d.curl} columns={d.columns} aspect={d.aspect} radius={d.radius} tint={`var(--brand-${d.tint})`}><h3>{d.title[lang]}</h3><p>{d.subtitle[lang]}</p></CardDeal></section>
     {error&&<p className="adm-home-error" role="alert">{error}</p>}
     <div className="adm-home-save"><button type="button" className="btn btn-quiet" disabled={save.isPending||!dirty} onClick={()=>{setD(structuredClone(saved.settings));setError("");}}>{t("Болих")}</button><button type="submit" className="btn" disabled={save.isPending||!dirty}>{save.isPending?t("Хадгалж байна…"):t("Хадгалах")}</button></div>
     {remove&&<Confirm title={t("Карт устгах")} body={t("Энэ картыг нүүр хуудаснаас хасах уу?")} yes={t("Устгах")} onNo={()=>setRemove(null)} onYes={()=>{set("cards",d.cards.filter(c=>c.id!==remove));setRemove(null);go({edit:undefined});}}/>}

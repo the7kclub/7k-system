@@ -2,12 +2,16 @@ import {ClubSocialLinks} from "../components/ClubSocialLinks";
 import {useLanguage as useSiteLanguage, translate as uiText} from "../lib/i18n";
 import {Link, createFileRoute} from "@tanstack/react-router";
 import {z} from "zod";
+import {useEffect,useState} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {useAuth} from "../lib/auth";
 import {LanguageSwitch} from "../lib/i18n";
 import CardDeal from "../components/CardDeal";
 import {homeDealCards} from "../components/HomeCardFace";
 import {publicHome} from "../server/homepage";
+
+// One opener per document load; internal navigation back home stays ordinary.
+let homeOpened=false;
 
 export const Route = createFileRoute("/")({
   // Older links with a selected run still resolve to the navigation home.
@@ -16,6 +20,8 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const [showIntro]=useState(()=>!homeOpened);
+  useEffect(()=>{homeOpened=true;},[]);
   const {lang}=useSiteLanguage();
   const {user}=useAuth();
   const staff=!!user&&user.role!=="user";
@@ -24,7 +30,7 @@ function Home() {
     <main className="home-deal">
       {q.isPending?<div className="home-deal-loading"><p className="skeleton" role="status">{uiText("Ачааллаж байна…")}</p></div>
         :q.isError?<div className="home-deal-loading"><p>{uiText("Нүүр хуудсыг ачаалж чадсангүй.")}</p><button className="btn btn-quiet" onClick={()=>void q.refetch()}>{uiText("Дахин ачаалах")}</button></div>
-        :<CardDeal cards={homeDealCards(q.data,lang,staff)} columns={q.data.columns} aspect={q.data.aspect} radius={q.data.radius} length={q.data.length} curl={q.data.curl} motion={q.data.motion} tint={`var(--brand-${q.data.tint})`}>
+        :<CardDeal cards={homeDealCards(q.data,lang,staff)} columns={q.data.columns} aspect={q.data.aspect} radius={q.data.radius} length={q.data.length} curl={q.data.curl} motion={q.data.motion&&showIntro} tint={`var(--brand-${q.data.tint})`}>
           <h1>{q.data.title[lang]}</h1><p>{q.data.subtitle[lang]}</p>
         </CardDeal>}
       <div className="home-deal-bottom"><Link className="home-first-run" to="/first-run">{uiText("Анх удаа гүйх гэж байна уу?")} <span aria-hidden="true">→</span></Link>

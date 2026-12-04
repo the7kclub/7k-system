@@ -18,6 +18,7 @@ export const homeSchema=z.object({
   columns:z.number().int().min(2).max(3),
   aspect:z.number().min(.5).max(.85),
   radius:z.number().int().min(16).max(40),
+  // Stored under the existing key; now the opener duration in seconds.
   length:z.number().min(2).max(6),
   curl:z.number().min(0).max(140),
   motion:z.boolean(),
