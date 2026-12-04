@@ -54,8 +54,6 @@
   --nav-morph-time: .52s;
   --nav-morph-ease: cubic-bezier(.2,1.35,.35,1);
   --nav-glass: rgba(5,5,6,.94);
-  --club-language-active-bg: linear-gradient(135deg,color-mix(in srgb,var(--brand-teal) 18%,transparent),color-mix(in srgb,var(--brand-violet) 12%,transparent));
-  --club-language-active-line: color-mix(in srgb,var(--brand-teal) 45%,var(--cal-line));
 
   /* Shared calendar palette; legacy field names remain compatible. */
   --bg: var(--cal-bg);

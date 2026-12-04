@@ -28,10 +28,11 @@ function Home() {
   const q=useQuery({queryKey:["homepage"],queryFn:()=>publicHome(),staleTime:30000});
   return (
     <main className="home-deal">
+      {!q.data?.showHeading&&<h1 className="cal-sr-only">{uiText("7k клүб")}</h1>}
       {q.isPending?<div className="home-deal-loading"><p className="skeleton" role="status">{uiText("Ачааллаж байна…")}</p></div>
         :q.isError?<div className="home-deal-loading"><p>{uiText("Нүүр хуудсыг ачаалж чадсангүй.")}</p><button className="btn btn-quiet" onClick={()=>void q.refetch()}>{uiText("Дахин ачаалах")}</button></div>
         :<CardDeal cards={homeDealCards(q.data,lang,staff)} columns={q.data.columns} aspect={q.data.aspect} radius={q.data.radius} length={q.data.length} curl={q.data.curl} motion={q.data.motion&&showIntro} tint={`var(--brand-${q.data.tint})`}>
-          <h1>{q.data.title[lang]}</h1><p>{q.data.subtitle[lang]}</p>
+          {q.data.showHeading&&<><h1>{q.data.title[lang]}</h1><p>{q.data.subtitle[lang]}</p></>}
         </CardDeal>}
       <div className="home-deal-next"><Link className="home-first-run" to="/first-run">{uiText("Анх удаа гүйх гэж байна уу?")} <span aria-hidden="true">→</span></Link></div>
       <div className="home-deal-bottom">

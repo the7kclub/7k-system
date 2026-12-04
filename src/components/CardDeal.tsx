@@ -109,7 +109,7 @@ export function CardDeal({cards,columns=3,aspect=.6,radius=24,length=3.6,tint="v
   return <section ref={section} className={`card-deal ${className}`} data-mode={staticMode?"static":"animated"} style={{"--deal-columns":columns,"--deal-aspect":1/aspect,"--tint":tint,"--tint-ink":tintInk,"--radius":`${radius}px`,"--shade":"var(--cal-bg)","--p":0,"--form":0} as CSSProperties}>
       {!staticMode&&<button type="button" className="deal-skip" onClick={()=>{focusAfterSkip.current=true;setFinished(true);}}>{t("Картуудыг шууд харах")} <span aria-hidden="true">→</span></button>}
     <div ref={panel} className="deal-panel">
-      <div className="deal-heading">{children}</div>
+      {children&&<div className="deal-heading">{children}</div>}
       <div data-light className="deal-light" aria-hidden="true"/>
       <ul className="deal-cards" aria-label={t("Клубын хэсгүүд")} onFocusCapture={()=>{if(!staticMode)setFinished(true);}}>
         {cards.map(card=><li key={card.id} data-card>

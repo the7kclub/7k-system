@@ -56,8 +56,8 @@
 
 .auth-modes a[aria-current] { background:var(--stream-beam); color:var(--cal-bg); }
 /* The revealed navigation uses the same dark frost as the page controls. */
-.soft-tabs-shell { background:var(--cal-glass); border:var(--hairline) solid var(--cal-line); box-shadow:var(--ev-glass-shadow); }
-.soft-tabs-well { background:var(--cal-glass); box-shadow:inset 0 var(--hairline) 0 var(--cal-line); }
+.soft-tabs-shell, .club-language-switch { background:var(--cal-glass); border:var(--hairline) solid var(--cal-line); box-shadow:var(--ev-glass-shadow); }
+.soft-tabs-well, .club-language-switch > .segment-indicator { background:var(--cal-glass); box-shadow:inset 0 var(--hairline) 0 var(--cal-line); }
 .soft-tab { color:var(--cal-muted); }
 .soft-tab[aria-current] { color:var(--stream-beam); }
 .home-card-art { right:var(--s3); bottom:var(--s3); width:min(var(--home-card-art),42%); opacity:.3; }

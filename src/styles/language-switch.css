@@ -1,8 +1,7 @@
-/* One compact club treatment for every footer language control. */
-.animated-segments.club-language-switch { display:inline-flex; flex:none; align-items:center; max-width:100%; padding:var(--s1); gap:var(--s1); border:var(--hairline) solid var(--cal-line); border-radius:var(--radius-pill); background:var(--cal-glass); }
-.animated-segments.club-language-switch > button { --control-tone:var(--club-language-active-bg); display:inline-flex; align-items:center; justify-content:center; min-width:var(--control-h); min-height:var(--control-h); padding:var(--s2) var(--s3); border:0; border-radius:var(--radius-pill); background:transparent; color:var(--cal-muted); font:500 var(--t-label)/1 var(--font-mono); letter-spacing:.04em; cursor:pointer; }
-.animated-segments.club-language-switch > .segment-indicator { border:var(--hairline) solid var(--club-language-active-line); }
-.animated-segments.club-language-switch > button[aria-pressed="true"] { color:var(--brand-teal); }
-.animated-segments.club-language-switch:not([data-segment-ready="true"]) > button[aria-pressed="true"] { background:var(--club-language-active-bg); box-shadow:inset 0 0 0 var(--hairline) var(--club-language-active-line); }
+/* Shares the navigation shell and well surfaces in club-theme.css. */
+.animated-segments.club-language-switch { display:inline-flex; flex:none; align-items:center; max-width:100%; height:var(--soft-bar-h); padding:var(--soft-inset); gap:0; border-radius:var(--radius-pill); }
+.animated-segments.club-language-switch > button { --control-tone:var(--cal-glass); display:inline-flex; align-items:center; justify-content:center; min-width:var(--control-h); min-height:calc(var(--soft-bar-h) - var(--soft-inset) * 2); padding:var(--s1) var(--s3); border:0; border-radius:var(--radius-pill); background:transparent; color:var(--cal-muted); font:500 var(--soft-label)/1.25 var(--font-body); cursor:pointer; }
+.animated-segments.club-language-switch > button[aria-pressed="true"] { color:var(--stream-beam); }
+.animated-segments.club-language-switch:not([data-segment-ready="true"]) > button[aria-pressed="true"] { background:var(--cal-glass); box-shadow:inset 0 var(--hairline) 0 var(--cal-line); }
 .animated-segments.club-language-switch > button:hover { color:var(--ink); }
-.animated-segments.club-language-switch > button:focus-visible { outline:var(--hairline) solid var(--ink); outline-offset:var(--hairline); }
+.animated-segments.club-language-switch > button:focus-visible { outline:calc(var(--hairline) * 2) solid var(--mark); outline-offset:calc(var(--s1) * -1); }

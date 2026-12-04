@@ -12,6 +12,7 @@ export function safeHomeLink(value:string):boolean {
   } catch {return false;}
 }
 export const homeSchema=z.object({
+  showHeading:z.boolean().default(false),
   title:copy(100),
   subtitle:copy(180),
   tint:z.enum(HOME_TINTS),
@@ -37,6 +38,7 @@ export const homeSchema=z.object({
 export type HomeSettings=z.infer<typeof homeSchema>;
 export type HomeCard=HomeSettings["cards"][number];
 export const defaultHome:HomeSettings={
+  showHeading:false,
   title:{mn:"Өөрийн замыг сонго.",en:"Find your own path."},
   subtitle:{mn:"Нэг клуб. Олон зам. Хамтдаа эхэлье.",en:"One club. Many paths. Start together."},
   tint:"teal",columns:3,aspect:.6,radius:24,length:3.6,curl:100,motion:true,

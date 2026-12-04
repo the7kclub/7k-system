@@ -1,5 +1,6 @@
 // Interface copy only. Member names and published content are kept as entered.
 export const messages:Record<string,string> = {
+  "Нүүрийн гарчиг": "Home heading",
   "Нээлтийн хугацаа": "Intro duration",
   "{0} секунд": "{0} seconds",
   "Нээлтийг тоглуулах": "Play intro",

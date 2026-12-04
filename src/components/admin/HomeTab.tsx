@@ -43,10 +43,11 @@ function HomeForm({initial,search,go}:{initial:{settings:HomeSettings;revision:n
   return <form className="adm-home-form" noValidate onSubmit={e=>{e.preventDefault();submit();}}>
     <fieldset disabled={save.isPending}>
       <legend>{t("Нүүр хуудас")}</legend>
-      <div className="adm-home-fields">
+      <Field label={t("Нүүрийн гарчиг")}><Switch label={t("Нүүрийн гарчиг")} on={d.showHeading} onChange={v=>set("showHeading",v)} yes={t("Харагдана")} no={t("Нуугдсан")}/></Field>
+      {d.showHeading&&<div className="adm-home-fields">
         {(["mn","en"] as const).map(l=><Field key={l} as="label" label={t(l==="mn"?"Гарчиг · Монгол":"Гарчиг · Англи")}><input className="input" maxLength={100} required value={d.title[l]} onChange={e=>set("title",{...d.title,[l]:e.target.value})}/></Field>)}
         {(["mn","en"] as const).map(l=><Field key={l} as="label" label={t(l==="mn"?"Товч тайлбар · Монгол":"Товч тайлбар · Англи")}><input className="input" maxLength={180} required value={d.subtitle[l]} onChange={e=>set("subtitle",{...d.subtitle,[l]:e.target.value})}/></Field>)}
-      </div>
+      </div>}
     </fieldset>
     <fieldset disabled={save.isPending}>
       <legend>{t("Картууд")}</legend>
@@ -81,7 +82,7 @@ function HomeForm({initial,search,go}:{initial:{settings:HomeSettings;revision:n
         <Field label={t("Картын нугаралт")}><Select label={t("Картын нугаралт")} value={d.curl} options={[{value:0,label:t("Нугаралтгүй")},{value:60,label:t("Зөөлөн")},{value:100,label:t("Дунд")},{value:140,label:t("Их")}]} onChange={v=>set("curl",v)}/></Field>
       </div>
     </fieldset>
-    <section className="adm-home-preview" aria-label={t("Урьдчилан харах")}><h2>{t("Урьдчилан харах")}</h2><button type="button" className="btn btn-quiet" disabled={!d.motion} onClick={()=>setPreview(x=>x+1)}>{t("Нээлтийг тоглуулах")}</button><CardDeal key={preview} cards={homeDealCards(d,lang)} motion={d.motion&&preview>0} length={d.length} curl={d.curl} columns={d.columns} aspect={d.aspect} radius={d.radius} tint={`var(--brand-${d.tint})`}><h3>{d.title[lang]}</h3><p>{d.subtitle[lang]}</p></CardDeal></section>
+    <section className="adm-home-preview" aria-label={t("Урьдчилан харах")}><h2>{t("Урьдчилан харах")}</h2><button type="button" className="btn btn-quiet" disabled={!d.motion} onClick={()=>setPreview(x=>x+1)}>{t("Нээлтийг тоглуулах")}</button><CardDeal key={preview} cards={homeDealCards(d,lang)} motion={d.motion&&preview>0} length={d.length} curl={d.curl} columns={d.columns} aspect={d.aspect} radius={d.radius} tint={`var(--brand-${d.tint})`}>{d.showHeading&&<><h3>{d.title[lang]}</h3><p>{d.subtitle[lang]}</p></>}</CardDeal></section>
     {error&&<p className="adm-home-error" role="alert">{error}</p>}
     <div className="adm-home-save"><button type="button" className="btn btn-quiet" disabled={save.isPending||!dirty} onClick={()=>{setD(structuredClone(saved.settings));setError("");}}>{t("Болих")}</button><button type="submit" className="btn" disabled={save.isPending||!dirty}>{save.isPending?t("Хадгалж байна…"):t("Хадгалах")}</button></div>
     {remove&&<Confirm title={t("Карт устгах")} body={t("Энэ картыг нүүр хуудаснаас хасах уу?")} yes={t("Устгах")} onNo={()=>setRemove(null)} onYes={()=>{set("cards",d.cards.filter(c=>c.id!==remove));setRemove(null);go({edit:undefined});}}/>}
