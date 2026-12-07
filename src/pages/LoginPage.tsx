@@ -58,7 +58,6 @@ export default function LoginPage() {
   };
   return <main className="auth-page" aria-label={registering?uiText("Бүртгүүлэх"):uiText("Нэвтрэх")}>
     <section className="auth-form-side">
-      <Link className="auth-brand" to="/" aria-label={uiText("7K — нүүр хуудас")}><ClubMark /></Link>
       <div className="auth-form-wrap">
         <header className="auth-heading"><h1>{registering?uiText("7K-д нэгдээрэй"):uiText("Дахин тавтай морил.")}</h1><p>{registering?uiText("Өөрийн гүйлтийн түүхийг эхлүүлээрэй."):uiText("Бүртгэлдээ нэвтэрч, замаа үргэлжлүүлээрэй.")}</p></header>
         <AnimatedSegments className="auth-modes" label={uiText("Бүртгэлийн сонголт")} aria-busy={authBusy}>
