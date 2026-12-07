@@ -60,8 +60,10 @@ export function CardDeal({cards,columns=3,aspect=.6,radius=24,length=3.6,tint="v
     const layout=()=>{
       W=pane.clientWidth;H=innerHeight;
       const paneRect=pane.getBoundingClientRect(),listRect=list.getBoundingClientRect();
-      const cols=Math.max(1,getComputedStyle(list).gridTemplateColumns.split(" ").length);
-      side=els.map((_,i)=>cols===1?(i%2?1:-1):i%cols<cols/2?-1:1);
+      side=els.map((el,i)=>{
+        const x=el.offsetLeft+el.offsetWidth/2-list.clientWidth/2;
+        return Math.abs(x)<1?(i%2?1:-1):x<0?-1:1;
+      });
       grid=els.map(el=>({y:listRect.top-paneRect.top+el.offsetTop+el.offsetHeight/2,h:el.offsetHeight}));
       pane.style.perspective=`${Math.max(900,W*1.1)}px`;
       glow.ty=Math.min(pane.clientHeight,H)*.5;
@@ -102,9 +104,10 @@ export function CardDeal({cards,columns=3,aspect=.6,radius=24,length=3.6,tint="v
     const onLeave=()=>{glow.tx=0;glow.ty=Math.min(pane.clientHeight,H)*.5;};
     const onVisibility=()=>{if(document.hidden){cancelAnimationFrame(raf);running=false;}else wake();};
     layout();const ro=new ResizeObserver(layout);ro.observe(list);ro.observe(pane);
+    addEventListener("resize",layout);
     document.addEventListener("visibilitychange",onVisibility);
     pane.addEventListener("pointermove",onMove);pane.addEventListener("pointerleave",onLeave);wake();
-    return()=>{cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener("visibilitychange",onVisibility);pane.removeEventListener("pointermove",onMove);pane.removeEventListener("pointerleave",onLeave);};
+    return()=>{cancelAnimationFrame(raf);ro.disconnect();removeEventListener("resize",layout);document.removeEventListener("visibilitychange",onVisibility);pane.removeEventListener("pointermove",onMove);pane.removeEventListener("pointerleave",onLeave);};
   },[cards.length,columns,aspect,length,curl,staticMode]);
   return <section ref={section} className={`card-deal ${className}`} data-mode={staticMode?"static":"animated"} style={{"--deal-columns":columns,"--deal-aspect":1/aspect,"--tint":tint,"--tint-ink":tintInk,"--radius":`${radius}px`,"--shade":"var(--cal-bg)","--p":0,"--form":0} as CSSProperties}>
       {!staticMode&&<button type="button" className="deal-skip" onClick={()=>{focusAfterSkip.current=true;setFinished(true);}}>{t("Картуудыг шууд харах")} <span aria-hidden="true">→</span></button>}
