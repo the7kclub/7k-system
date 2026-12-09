@@ -8,6 +8,7 @@
     "start": "node --import tsx scripts/start.ts",
     "migrate": "tsx scripts/migrate.ts",
     "typecheck": "tsc --noEmit",
+    "test:attendance": "tsx --test src/lib/attendance.test.ts",
     "test:i18n": "tsx --test src/lib/i18n.test.ts",
     "test:home": "tsx --test src/lib/homepage.test.ts",
     "test:auth": "tsx --test src/server/strava-core.test.ts src/server/google-core.test.ts src/server/apple-core.test.ts",

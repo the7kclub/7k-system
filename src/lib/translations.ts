@@ -1,5 +1,16 @@
 // Interface copy only. Member names and published content are kept as entered.
 export const messages:Record<string,string> = {
+  "{0} ирц": "{0} check-ins",
+  "Да": "Mon", "Мя": "Tue", "Лх": "Wed", "Пү": "Thu", "Ба": "Fri", "Бя": "Sat", "Ня": "Sun",
+  "3+ ирц": "3+ check-ins",
+  "Ирцгүй": "No check-ins",
+  "{0} онд {1} гүйлтэд оролцсон": "{1} runs attended in {0}",
+  "Өнгөт өдрийг сонгож гүйлтээ хараарай. Зураглалыг хажуу тийш гүйлгэж болно.": "Select a colored day to see your runs. Scroll sideways to explore the year.",
+  "{0} оны ирцийн зураглал": "Attendance heatmap for {0}",
+  "Бүртгүүлсэн ирцээр тооцно.": "Based on recorded check-ins.",
+  "Өнгөний тайлбар": "Color key",
+  "Жилийн бүх ирц": "All check-ins this year",
+  "Энэ хугацаанд бүртгүүлсэн ирц алга.": "No check-ins recorded for this period.",
   "Нүүрийн гарчиг": "Home heading",
   "Нээлтийн хугацаа": "Intro duration",
   "{0} секунд": "{0} seconds",
