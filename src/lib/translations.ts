@@ -1,5 +1,9 @@
 // Interface copy only. Member names and published content are kept as entered.
 export const messages:Record<string,string> = {
+  "Нэг нүд — нэг долоо хоног (Даваа–Ням).": "One square is one week (Monday–Sunday).",
+  "Өнгөт долоо хоногийг сонгож гүйлтээ хараарай. Зураглалыг хажуу тийш гүйлгэж болно.": "Select a colored week to see your runs. Scroll sideways to explore the year.",
+  "{0} оны долоо хоногийн ирцийн зураглал": "Weekly attendance heatmap for {0}",
+  "{0}–{1} · {2} ирц": "{0}–{1} · {2} check-ins",
   "{0} ирц": "{0} check-ins",
   "Да": "Mon", "Мя": "Tue", "Лх": "Wed", "Пү": "Thu", "Ба": "Fri", "Бя": "Sat", "Ня": "Sun",
   "3+ ирц": "3+ check-ins",

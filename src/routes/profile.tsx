@@ -15,19 +15,21 @@ import {achievementGlyph} from "../lib/club-glyphs";
 import {ProfileActionContent} from "../components/ProfileAction";
 import {useAuth} from "../lib/auth";
 import {useEventClock} from "../lib/useEventClock";
-import {attendanceDay, attendanceYear} from "../lib/attendance";
+import {attendanceDay, attendanceWeek, attendanceYear, type AttendanceWeek} from "../lib/attendance";
 import {SHOP_URL} from "../lib/links";
 import {MemberAvatar} from "../components/MemberBasics";
 import {StravaConnection} from "../components/StravaConnection";
 import {dayMonth, fullDate, fullDay, mnt, parts, time} from "../lib/format";
 
 const profileTabs=["overview","activity","achievements","orders","account"] as const;
+const profileDate=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value=>Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value);
 export const Route = createFileRoute("/profile")({
   validateSearch:z.object({
     medal:z.coerce.number().int().positive().optional().catch(undefined),
     tab:z.enum(profileTabs).optional().catch(undefined),
     history:z.literal("all").optional().catch(undefined),
-    day:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value=>Number(value.slice(0,4))>=2000&&Number(value.slice(0,4))<=2100&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value).optional().catch(undefined),
+    day:profileDate.refine(value=>Number(value.slice(0,4))>=2000&&Number(value.slice(0,4))<=2100).optional().catch(undefined),
+    week:profileDate.refine(value=>Number(value.slice(0,4))>=1999&&Number(value.slice(0,4))<=2100&&new Date(value).getUTCDay()===1).optional().catch(undefined),
     year:z.coerce.number().int().min(2000).max(2100).optional().catch(undefined),
   }),
   component:ProfilePage,
@@ -69,7 +71,7 @@ function ProfileView({profile:p}:{profile:Profile}){
   const copyId=async()=>{try{await navigator.clipboard.writeText(p.clubId);toast(uiText("7K ID хуулагдлаа"));}catch{toast(uiText("Хуулж чадсангүй. 7K ID-гаа сонгож хуулна уу."),"error");}};
   return <div className="wrap pro-dashboard">
     <header className="pro-dashboard-head">
-      {tab==="overview"?<p className="label">{uiText("Миний профайл")}</p>:<Link className="label pro-return" to="/profile" search={{medal:search.medal,year:search.year,day:search.day,history:search.history}}><span aria-hidden="true">←</span>{uiText("Миний профайл")}</Link>}
+      {tab==="overview"?<p className="label">{uiText("Миний профайл")}</p>:<Link className="label pro-return" to="/profile" search={{medal:search.medal,year:search.year,day:search.day,week:search.week,history:search.history}}><span aria-hidden="true">←</span>{uiText("Миний профайл")}</Link>}
       <div className="pro-identity">{tab!=="overview"&&<MemberAvatar name={p.name} src={p.avatarUrl} large/>}<div className="pro-identity-text"><h1>{p.name}</h1><div className="pro-identity-meta"><button className="pro-id-copy" onClick={()=>void copyId()} aria-label={uiText("7K ID хуулах")}>{p.clubId}<span aria-hidden="true">⧉</span></button><span>{ROLE[p.role]}</span><span>{uiText("{0} оноос гишүүн",parts(p.joinedAt).y)}</span></div></div><div className="pro-header-actions"><Link className="rc-button" to="/profile/create">{uiText("Пост / Стори")}</Link><div className="pro-header-icons"><Link className="pro-icon-action" data-hint-align="start" aria-label={uiText("Гишүүний профайл")} to="/members/$clubId" params={{clubId:p.clubId}}><ProfileActionContent icon="member" label={uiText("Гишүүний профайл")}/></Link><Link className="pro-icon-action" aria-label={uiText("Хуанли")} to="/calendar"><ProfileActionContent icon="calendar" label={uiText("Хуанли")}/></Link><Link className="pro-icon-action" aria-label={uiText("Захиалга")} aria-current={tab==="orders"?"page":undefined} to="/profile" search={{...search,tab:"orders"}} activeOptions={{exact:true}} resetScroll={false}><ProfileActionContent icon="orders" label={uiText("Захиалга")}/></Link><Link className="pro-icon-action" aria-label={uiText("Тохиргоо")} aria-current={tab==="account"?"page":undefined} to="/profile" search={{...search,tab:"account"}} resetScroll={false}><ProfileActionContent icon="settings" label={uiText("Тохиргоо")}/></Link></div></div></div>
     </header>
     <div key={tab} className="pro-tab-panel" id={`profile-${tab}`}>
@@ -109,39 +111,41 @@ function Attendance({profile:p}:{profile:Profile}){
   const {lang}=useSiteLanguage();
   const search=Route.useSearch(),navigate=Route.useNavigate();
   const currentYear=parts(new Date()).y;
-  const year=search.year??(search.day?Number(search.day.slice(0,4)):currentYear);
+  const year=search.year??Math.max(2000,Number((search.week??search.day??String(currentYear)).slice(0,4)));
   const years=[...new Set([currentYear,year,...p.history.map(row=>parts(row.date).y)])].sort((a,b)=>b-a);
-  const {rows,byDay,cells}=attendanceYear(p.history,year);
-  const selectedDay=search.day?.startsWith(`${year}-`)?search.day:undefined;
+  const {rows,weeks}=attendanceYear(p.history,year);
+  const selectedWeek=weeks.find(week=>week.start===search.week);
+  const selectedDay=!selectedWeek&&search.day?.startsWith(`${year}-`)?search.day:undefined;
+  const activeWeek=selectedWeek??(selectedDay?weeks.find(week=>week.start===attendanceWeek(selectedDay)):undefined);
   const [inspected,setInspected]=useState<string>();
   useEffect(()=>setInspected(undefined),[year]);
   const today=attendanceDay(new Date().toISOString());
-  const detail=inspected??selectedDay;
+  const detail=weeks.find(week=>week.start===inspected)??activeWeek;
   const scroll=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
     const container=scroll.current,cell=container?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if(!container||!cell)return;
     const outer=container.getBoundingClientRect(),inner=cell.getBoundingClientRect();
     if(inner.left<outer.left||inner.right>outer.right)container.scrollLeft+=inner.left-outer.left-container.clientWidth/2+inner.width/2;
-  },[selectedDay]);
-  const label=(day:string)=>`${fullDate(day)} · ${fullDay(day).split(",")[0]} · ${uiText("{0} ирц",byDay.get(day)?.length??0)}`;
+  },[activeWeek?.start]);
+  const label=(week:AttendanceWeek)=>uiText("{0}–{1} · {2} ирц",fullDate(week.from),dayMonth(week.to),week.rows.length);
   const monthName=(day:string)=>lang==="en"?new Intl.DateTimeFormat("en",{month:"short",timeZone:"UTC"}).format(new Date(day)):uiText("{0}-р сар",Number(day.slice(5,7)));
   return <section className="pro-sec pro-heatmap" aria-labelledby="attendance-heading">
-      <div className="pro-sec-head"><h2 id="attendance-heading">{uiText("Ирц")}</h2><Select label={uiText("Он")} value={String(year)} options={years.map(y=>({value:String(y),label:String(y)}))} onChange={value=>void navigate({search:prev=>({...prev,tab:undefined,year:Number(value)===currentYear?undefined:Number(value),day:undefined,history:undefined}),resetScroll:false})}/></div>
-      <p className="pro-sentence">{uiText("{0} онд {1} гүйлтэд оролцсон",year,rows.length)}</p>
-      <p className="pro-sentence">{uiText("Өнгөт өдрийг сонгож гүйлтээ хараарай. Зураглалыг хажуу тийш гүйлгэж болно.")}</p>
-      <div className="pro-heatmap-body"><div className="pro-heatmap-weekdays" aria-hidden="true">{["Да","Мя","Лх","Пү","Ба","Бя","Ня"].map(day=><span key={day}>{uiText(day)}</span>)}</div><div ref={scroll} className="pro-heatmap-scroll" role="group" aria-label={uiText("{0} оны ирцийн зураглал",year)}>
-        <div className="pro-heatmap-calendar" style={{"--heatmap-weeks":cells.length/7} as CSSProperties}>
-          <div className="pro-heatmap-months" aria-hidden="true">{cells.map((day,i)=>day?.endsWith("-01")&&<span key={day} style={{gridColumn:Math.floor(i/7)+1}}>{monthName(day)}</span>)}</div>
-          <div className="pro-heatmap-days" onMouseLeave={()=>setInspected(undefined)}>{cells.map((day,i)=>{
-            if(!day)return <span key={i} className="pro-heatmap-blank"/>;
-            const count=byDay.get(day)?.length??0;
-            return count?<button type="button" key={day} className="pro-heatmap-cell" data-level={Math.min(count,3)} aria-label={label(day)} aria-pressed={day===selectedDay} onClick={()=>void navigate({search:prev=>({...prev,tab:undefined,year:year===currentYear?undefined:year,day:day===selectedDay?undefined:day,history:undefined}),resetScroll:false})} onMouseEnter={()=>setInspected(day)} onFocus={()=>setInspected(day)} onBlur={()=>setInspected(undefined)}/>:<span key={day} className="pro-heatmap-cell" data-level="0" data-future={day>today||undefined} onMouseEnter={()=>setInspected(day)} aria-hidden="true"/>;
-          })}</div>
-        </div>
-      </div></div>
-      <div className="pro-heatmap-footer"><p className="pro-heatmap-detail" aria-live="polite">{detail?label(detail):uiText("Бүртгүүлсэн ирцээр тооцно.")}</p><div className="pro-heatmap-legend" aria-label={uiText("Өнгөний тайлбар")}>{[0,1,2,3].map(n=><span key={n}><i className="pro-heatmap-cell" data-level={n}/>{n===0?uiText("Ирцгүй"):n===3?uiText("3+ ирц"):uiText("{0} ирц",n)}</span>)}</div></div>
-    <History rows={rows} day={selectedDay}/>
+    <div className="pro-sec-head"><h2 id="attendance-heading">{uiText("Ирц")}</h2><Select label={uiText("Он")} value={String(year)} options={years.map(y=>({value:String(y),label:String(y)}))} onChange={value=>void navigate({search:prev=>({...prev,tab:undefined,year:Number(value)===currentYear?undefined:Number(value),day:undefined,week:undefined,history:undefined}),resetScroll:false})}/></div>
+    <p className="pro-sentence">{uiText("{0} онд {1} гүйлтэд оролцсон",year,rows.length)}</p>
+    <p className="pro-sentence">{uiText("Нэг нүд — нэг долоо хоног (Даваа–Ням).")}</p>
+    <p className="pro-sentence">{uiText("Өнгөт долоо хоногийг сонгож гүйлтээ хараарай. Зураглалыг хажуу тийш гүйлгэж болно.")}</p>
+    <div className="pro-heatmap-body"><div ref={scroll} className="pro-heatmap-scroll" role="group" aria-label={uiText("{0} оны долоо хоногийн ирцийн зураглал",year)}>
+      <div className="pro-heatmap-calendar" style={{"--heatmap-weeks":weeks.length} as CSSProperties}>
+        <div className="pro-heatmap-months" aria-hidden="true">{weeks.map((week,i)=>(!i||week.to.slice(5,7)!==weeks[i-1].to.slice(5,7))&&<span key={week.start} style={{gridColumn:i+1}}>{monthName(week.to)}</span>)}</div>
+        <div className="pro-heatmap-weeks" onMouseLeave={()=>setInspected(undefined)}>{weeks.map(week=>{
+          const count=week.rows.length;
+          return count?<button type="button" key={week.start} className="pro-heatmap-cell" data-level={Math.min(count,3)} aria-label={label(week)} aria-pressed={week.start===activeWeek?.start} onClick={()=>void navigate({search:prev=>({...prev,tab:undefined,year:year===currentYear&&week.start.startsWith(`${year}-`)?undefined:year,day:undefined,week:week.start===selectedWeek?.start?undefined:week.start,history:undefined}),resetScroll:false})} onMouseEnter={()=>setInspected(week.start)} onFocus={()=>setInspected(week.start)} onBlur={()=>setInspected(undefined)}/>:<span key={week.start} className="pro-heatmap-cell" data-level="0" data-future={week.from>today||undefined} onMouseEnter={()=>setInspected(week.start)} aria-hidden="true"/>;
+        })}</div>
+      </div>
+    </div></div>
+    <div className="pro-heatmap-footer"><p className="pro-heatmap-detail" aria-live="polite">{detail?label(detail):uiText("Бүртгүүлсэн ирцээр тооцно.")}</p><div className="pro-heatmap-legend" aria-label={uiText("Өнгөний тайлбар")}>{[0,1,2,3].map(n=><span key={n}><i className="pro-heatmap-cell" data-level={n}/>{n===0?uiText("Ирцгүй"):n===3?uiText("3+ ирц"):uiText("{0} ирц",n)}</span>)}</div></div>
+    <History rows={rows} day={selectedDay} week={selectedWeek}/>
   </section>;
 }
 
@@ -219,19 +223,19 @@ function Upcoming({list, own}: {list: EventItem[]; own: boolean}) {
 }
 
 // ── 6: attendance history ────────────────────────────────────────────
-function History({rows:yearRows,day}: {rows:Profile["history"];day?:string}) {
+function History({rows:yearRows,day,week}: {rows:Profile["history"];day?:string;week?:AttendanceWeek}) {
   useSiteLanguage();
   const {history} = Route.useSearch();
-  const filtered=day?yearRows.filter(row=>attendanceDay(row.date)===day):yearRows;
+  const filtered=week?week.rows:day?yearRows.filter(row=>attendanceDay(row.date)===day):yearRows;
   const all  = history === "all";
   const rows = all ? filtered : filtered.slice(0, HISTORY_SHORT);
   return (
     <div className="pro-attendance-history" role="region" aria-labelledby="attendance-history">
       <div className="pro-sec-head">
         <h3 id="attendance-history">{uiText("Гүйлтүүд")}</h3>
-        {day&&<Link className="link" to="/profile" search={prev=>({...prev,tab:undefined,day:undefined,history:undefined})} resetScroll={false}>{uiText("Жилийн бүх ирц")}</Link>}
+        {(day||week)&&<Link className="link" to="/profile" search={prev=>({...prev,tab:undefined,day:undefined,week:undefined,history:undefined})} resetScroll={false}>{uiText("Жилийн бүх ирц")}</Link>}
       </div>
-      {day&&<p className="pro-sentence">{fullDate(day)}</p>}
+      {(day||week)&&<p className="pro-sentence">{week?`${fullDate(week.from)}–${dayMonth(week.to)}`:fullDate(day!)}</p>}
       {filtered.length === 0 ? (
         <div className="empty">
           <p>{uiText("Энэ хугацаанд бүртгүүлсэн ирц алга.")}</p>

@@ -39,14 +39,13 @@
 .pro-shortcuts a span { color:var(--brand-orange); }
 .pro-shortcuts a:hover { color:var(--brand-teal); }
 .pro-sentence { color:var(--cal-muted); font-size:var(--t-small); }
-/* A calendar year, Monday-first, with one square per real event date. */
+/* One cell per Monday–Sunday week, across the selected calendar year. */
 .pro-heatmap-body { display:flex; gap:var(--s2); margin-top:var(--s5); }
-.pro-heatmap-weekdays { flex:none; display:grid; grid-template-rows:repeat(7,var(--pro-heatmap-cell)); gap:var(--s1); padding-top:calc(var(--s5) + var(--s2)); color:var(--cal-muted); font:400 var(--club-note-type)/var(--pro-heatmap-cell) var(--font-body); }
 .pro-heatmap-scroll { min-width:0; flex:1; overflow-x:auto; padding:var(--s1); scrollbar-color:var(--cal-muted) var(--cal-surface); }
 .pro-heatmap-calendar { min-width:max-content; }
 .pro-heatmap-months { display:grid; grid-template-columns:repeat(var(--heatmap-weeks),var(--pro-heatmap-cell)); gap:var(--s1); height:var(--s5); margin-bottom:var(--s1); color:var(--cal-muted); font-size:var(--club-note-type); }
 .pro-heatmap-months span { white-space:nowrap; }
-.pro-heatmap-days { display:grid; grid-auto-flow:column; grid-template-rows:repeat(7,var(--pro-heatmap-cell)); grid-auto-columns:var(--pro-heatmap-cell); gap:var(--s1); }
+.pro-heatmap-weeks { display:grid; grid-template-columns:repeat(var(--heatmap-weeks),var(--pro-heatmap-cell)); gap:var(--s1); }
 .pro-heatmap-cell { display:block; width:var(--pro-heatmap-cell); height:var(--pro-heatmap-cell); border:var(--hairline) solid var(--cal-line); border-radius:var(--radius-chip); background:var(--cal-surface); }
 button.pro-heatmap-cell { min-width:0; min-height:0; padding:0; cursor:pointer; }
 .pro-heatmap-cell[data-level="1"] { background:var(--pro-heatmap-low); border-color:var(--pro-heatmap-mid); }
