@@ -75,7 +75,6 @@ function ProfileView({profile:p}:{profile:Profile}){
     <div key={tab} className="pro-tab-panel" id={`profile-${tab}`}>
       {tab==="overview"&&<><ProfileMedals clubId={p.clubId}/>
     <dl className="pro-stat-cards" aria-label={uiText("Гүйлтийн үзүүлэлт")}>
-      <div><dt>{uiText("Нийт ирц")}</dt><dd><Link to="/profile" search={{medal:search.medal}} hash="attendance-heading">{p.stats.attendanceCount}<span>{uiText("гүйлт")}</span></Link></dd><dd className="pro-stat-note">{uiText("Ирц бүртгүүлсэн гүйлт")}</dd></div>
       <div><dt>{uiText("Нийт зай")}</dt><dd><Link to="/profile" search={{medal:search.medal}} hash="attendance-heading">{km(p.stats.totalKm)}<span>{uiText("км")}</span></Link></dd><dd className="pro-stat-note">{uiText("7K ирцээс тооцсон")}</dd></div>
       <div><dt>{uiText("Одоогийн цуваа")}</dt><dd><Link to="/profile" search={{medal:search.medal}} hash="attendance-heading">{p.stats.streakWeeks}<span>{uiText("долоо хоног")}</span></Link></dd><dd className="pro-stat-note">{uiText("Хамгийн урт: {0} долоо хоног",p.stats.bestStreakWeeks)}</dd></div>
     </dl>
