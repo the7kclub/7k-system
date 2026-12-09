@@ -13,7 +13,6 @@ import {Confirm, Select, toast, toastError} from "../components/ui";
 import {ClubGlyph} from "../components/ClubGlyph";
 import {achievementGlyph} from "../lib/club-glyphs";
 import {ProfileActionContent} from "../components/ProfileAction";
-import {AnimatedSegments} from "../components/AnimatedSegments";
 import {useAuth} from "../lib/auth";
 import {useEventClock} from "../lib/useEventClock";
 import {attendanceDay, attendanceYear} from "../lib/attendance";
@@ -65,27 +64,22 @@ function ProfilePage(){
 function ProfileView({profile:p}:{profile:Profile}){
   useSiteLanguage();
   const search=Route.useSearch();
-  const tab=search.tab==="achievements"?"overview":search.tab??(search.history||search.year||search.day?"activity":"overview");
-  const tabs=[{id:"overview",label:uiText("Тойм")},{id:"activity",label:uiText("Ирц")},{id:"orders",label:uiText("Захиалга")}] as const;
+  const tab=search.tab==="orders"||search.tab==="account"?search.tab:"overview";
   const hasShortcuts=p.upcoming.length>0||p.role!=="user";
   const copyId=async()=>{try{await navigator.clipboard.writeText(p.clubId);toast(uiText("7K ID хуулагдлаа"));}catch{toast(uiText("Хуулж чадсангүй. 7K ID-гаа сонгож хуулна уу."),"error");}};
   return <div className="wrap pro-dashboard">
     <header className="pro-dashboard-head">
-      <p className="label">{uiText("Миний профайл")}</p>
-      <div className="pro-identity">{tab!=="overview"&&<MemberAvatar name={p.name} src={p.avatarUrl} large/>}<div className="pro-identity-text"><h1>{p.name}</h1><div className="pro-identity-meta"><button className="pro-id-copy" onClick={()=>void copyId()} aria-label={uiText("7K ID хуулах")}>{p.clubId}<span aria-hidden="true">⧉</span></button><span>{ROLE[p.role]}</span><span>{uiText("{0} оноос гишүүн",parts(p.joinedAt).y)}</span></div></div><div className="pro-header-actions"><Link className="rc-button" to="/profile/create">{uiText("Пост / Стори")}</Link><Link className="pro-icon-action" aria-label={uiText("Гишүүний профайл")} to="/members/$clubId" params={{clubId:p.clubId}}><ProfileActionContent icon="member" label={uiText("Гишүүний профайл")}/></Link><Link className="pro-icon-action" aria-label={uiText("Хуанли")} to="/calendar"><ProfileActionContent icon="calendar" label={uiText("Хуанли")}/></Link><Link className="pro-icon-action" aria-label={uiText("Тохиргоо")} aria-current={tab==="account"?"page":undefined} to="/profile" search={{tab:"account",medal:search.medal}} resetScroll={false}><ProfileActionContent icon="settings" label={uiText("Тохиргоо")}/></Link></div></div>
+      {tab==="overview"?<p className="label">{uiText("Миний профайл")}</p>:<Link className="label pro-return" to="/profile" search={{medal:search.medal,year:search.year,day:search.day,history:search.history}}><span aria-hidden="true">←</span>{uiText("Миний профайл")}</Link>}
+      <div className="pro-identity">{tab!=="overview"&&<MemberAvatar name={p.name} src={p.avatarUrl} large/>}<div className="pro-identity-text"><h1>{p.name}</h1><div className="pro-identity-meta"><button className="pro-id-copy" onClick={()=>void copyId()} aria-label={uiText("7K ID хуулах")}>{p.clubId}<span aria-hidden="true">⧉</span></button><span>{ROLE[p.role]}</span><span>{uiText("{0} оноос гишүүн",parts(p.joinedAt).y)}</span></div></div><div className="pro-header-actions"><Link className="rc-button" to="/profile/create">{uiText("Пост / Стори")}</Link><div className="pro-header-icons"><Link className="pro-icon-action" data-hint-align="start" aria-label={uiText("Гишүүний профайл")} to="/members/$clubId" params={{clubId:p.clubId}}><ProfileActionContent icon="member" label={uiText("Гишүүний профайл")}/></Link><Link className="pro-icon-action" aria-label={uiText("Хуанли")} to="/calendar"><ProfileActionContent icon="calendar" label={uiText("Хуанли")}/></Link><Link className="pro-icon-action" aria-label={uiText("Захиалга")} aria-current={tab==="orders"?"page":undefined} to="/profile" search={{...search,tab:"orders"}} activeOptions={{exact:true}} resetScroll={false}><ProfileActionContent icon="orders" label={uiText("Захиалга")}/></Link><Link className="pro-icon-action" aria-label={uiText("Тохиргоо")} aria-current={tab==="account"?"page":undefined} to="/profile" search={{...search,tab:"account"}} resetScroll={false}><ProfileActionContent icon="settings" label={uiText("Тохиргоо")}/></Link></div></div></div>
     </header>
-    <AnimatedSegments className="seg pro-tabs" label={uiText("Профайлын хэсгүүд")}>
-      {tabs.map(item=><Link key={item.id} to="/profile" search={{medal:search.medal,tab:item.id==="overview"?undefined:item.id,history:item.id==="activity"?search.history:undefined,year:item.id==="activity"?search.year:undefined,day:item.id==="activity"?search.day:undefined}} activeOptions={{exact:true,explicitUndefined:true}} aria-current={tab===item.id?"page":undefined} resetScroll={false}>{item.label}</Link>)}
-    </AnimatedSegments>
     <div key={tab} className="pro-tab-panel" id={`profile-${tab}`}>
       {tab==="overview"&&<><ProfileMedals clubId={p.clubId}/>
     <dl className="pro-stat-cards" aria-label={uiText("Гүйлтийн үзүүлэлт")}>
-      <div><dt>{uiText("Нийт ирц")}</dt><dd><Link to="/profile" search={{tab:"activity"}} resetScroll={false}>{p.stats.attendanceCount}<span>{uiText("гүйлт")}</span></Link></dd><dd className="pro-stat-note">{uiText("Ирц бүртгүүлсэн гүйлт")}</dd></div>
-      <div><dt>{uiText("Нийт зай")}</dt><dd><Link to="/profile" search={{tab:"activity"}} resetScroll={false}>{km(p.stats.totalKm)}<span>{uiText("км")}</span></Link></dd><dd className="pro-stat-note">{uiText("7K ирцээс тооцсон")}</dd></div>
-      <div><dt>{uiText("Одоогийн цуваа")}</dt><dd><Link to="/profile" search={{tab:"activity"}} resetScroll={false}>{p.stats.streakWeeks}<span>{uiText("долоо хоног")}</span></Link></dd><dd className="pro-stat-note">{uiText("Хамгийн урт: {0} долоо хоног",p.stats.bestStreakWeeks)}</dd></div>
+      <div><dt>{uiText("Нийт ирц")}</dt><dd><Link to="/profile" search={{medal:search.medal}} hash="attendance-heading">{p.stats.attendanceCount}<span>{uiText("гүйлт")}</span></Link></dd><dd className="pro-stat-note">{uiText("Ирц бүртгүүлсэн гүйлт")}</dd></div>
+      <div><dt>{uiText("Нийт зай")}</dt><dd><Link to="/profile" search={{medal:search.medal}} hash="attendance-heading">{km(p.stats.totalKm)}<span>{uiText("км")}</span></Link></dd><dd className="pro-stat-note">{uiText("7K ирцээс тооцсон")}</dd></div>
+      <div><dt>{uiText("Одоогийн цуваа")}</dt><dd><Link to="/profile" search={{medal:search.medal}} hash="attendance-heading">{p.stats.streakWeeks}<span>{uiText("долоо хоног")}</span></Link></dd><dd className="pro-stat-note">{uiText("Хамгийн урт: {0} долоо хоног",p.stats.bestStreakWeeks)}</dd></div>
     </dl>
-<div className={`pro-overview${hasShortcuts?" has-aside":""}`}><div className="pro-main"><Upcoming list={p.upcoming} own/><Stamps list={p.achievements}/></div>{hasShortcuts&&<aside className="pro-aside"><section className="pro-sec pro-shortcuts"><h2>{uiText("Хурдан үйлдэл")}</h2>{p.upcoming.length>0&&<Link to="/events" search={{view:"upcoming"}}>{uiText("Гүйлтэд бүртгүүлэх")}<span aria-hidden="true">↗</span></Link>}{p.role!=="user"&&<Link to="/admin">{uiText("Удирдлага")}<span aria-hidden="true">↗</span></Link>}</section></aside>}</div></>}
-      {tab==="activity"&&<div className="pro-activity"><Attendance key={search.year??(search.day?Number(search.day.slice(0,4)):parts(new Date()).y)} profile={p}/></div>}
+<div className="pro-home-content"><Attendance profile={p}/><div className={`pro-overview${hasShortcuts?" has-aside":""}`}><div className="pro-main"><Upcoming list={p.upcoming} own/><Stamps list={p.achievements}/></div>{hasShortcuts&&<aside className="pro-aside"><section className="pro-sec pro-shortcuts"><h2>{uiText("Хурдан үйлдэл")}</h2>{p.upcoming.length>0&&<Link to="/events" search={{view:"upcoming"}}>{uiText("Гүйлтэд бүртгүүлэх")}<span aria-hidden="true">↗</span></Link>}{p.role!=="user"&&<Link to="/admin">{uiText("Удирдлага")}<span aria-hidden="true">↗</span></Link>}</section></aside>}</div></div></>}
       {tab==="orders"&&<Orders/>}
       {tab==="account"&&<Account profile={p}/>}
     </div>
@@ -121,6 +115,7 @@ function Attendance({profile:p}:{profile:Profile}){
   const {rows,byDay,cells}=attendanceYear(p.history,year);
   const selectedDay=search.day?.startsWith(`${year}-`)?search.day:undefined;
   const [inspected,setInspected]=useState<string>();
+  useEffect(()=>setInspected(undefined),[year]);
   const today=attendanceDay(new Date().toISOString());
   const detail=inspected??selectedDay;
   const scroll=useRef<HTMLDivElement>(null);
@@ -133,7 +128,7 @@ function Attendance({profile:p}:{profile:Profile}){
   const label=(day:string)=>`${fullDate(day)} · ${fullDay(day).split(",")[0]} · ${uiText("{0} ирц",byDay.get(day)?.length??0)}`;
   const monthName=(day:string)=>lang==="en"?new Intl.DateTimeFormat("en",{month:"short",timeZone:"UTC"}).format(new Date(day)):uiText("{0}-р сар",Number(day.slice(5,7)));
   return <section className="pro-sec pro-heatmap" aria-labelledby="attendance-heading">
-      <div className="pro-sec-head"><h2 id="attendance-heading">{uiText("Ирц")}</h2><Select label={uiText("Он")} value={String(year)} options={years.map(y=>({value:String(y),label:String(y)}))} onChange={value=>void navigate({search:prev=>({...prev,tab:"activity",year:Number(value)===currentYear?undefined:Number(value),day:undefined,history:undefined}),resetScroll:false})}/></div>
+      <div className="pro-sec-head"><h2 id="attendance-heading">{uiText("Ирц")}</h2><Select label={uiText("Он")} value={String(year)} options={years.map(y=>({value:String(y),label:String(y)}))} onChange={value=>void navigate({search:prev=>({...prev,tab:undefined,year:Number(value)===currentYear?undefined:Number(value),day:undefined,history:undefined}),resetScroll:false})}/></div>
       <p className="pro-sentence">{uiText("{0} онд {1} гүйлтэд оролцсон",year,rows.length)}</p>
       <p className="pro-sentence">{uiText("Өнгөт өдрийг сонгож гүйлтээ хараарай. Зураглалыг хажуу тийш гүйлгэж болно.")}</p>
       <div className="pro-heatmap-body"><div className="pro-heatmap-weekdays" aria-hidden="true">{["Да","Мя","Лх","Пү","Ба","Бя","Ня"].map(day=><span key={day}>{uiText(day)}</span>)}</div><div ref={scroll} className="pro-heatmap-scroll" role="group" aria-label={uiText("{0} оны ирцийн зураглал",year)}>
@@ -142,7 +137,7 @@ function Attendance({profile:p}:{profile:Profile}){
           <div className="pro-heatmap-days" onMouseLeave={()=>setInspected(undefined)}>{cells.map((day,i)=>{
             if(!day)return <span key={i} className="pro-heatmap-blank"/>;
             const count=byDay.get(day)?.length??0;
-            return count?<button type="button" key={day} className="pro-heatmap-cell" data-level={Math.min(count,3)} aria-label={label(day)} aria-pressed={day===selectedDay} onClick={()=>void navigate({search:prev=>({...prev,tab:"activity",year:year===currentYear?undefined:year,day:day===selectedDay?undefined:day,history:undefined}),resetScroll:false})} onMouseEnter={()=>setInspected(day)} onFocus={()=>setInspected(day)} onBlur={()=>setInspected(undefined)}/>:<span key={day} className="pro-heatmap-cell" data-level="0" data-future={day>today||undefined} onMouseEnter={()=>setInspected(day)} aria-hidden="true"/>;
+            return count?<button type="button" key={day} className="pro-heatmap-cell" data-level={Math.min(count,3)} aria-label={label(day)} aria-pressed={day===selectedDay} onClick={()=>void navigate({search:prev=>({...prev,tab:undefined,year:year===currentYear?undefined:year,day:day===selectedDay?undefined:day,history:undefined}),resetScroll:false})} onMouseEnter={()=>setInspected(day)} onFocus={()=>setInspected(day)} onBlur={()=>setInspected(undefined)}/>:<span key={day} className="pro-heatmap-cell" data-level="0" data-future={day>today||undefined} onMouseEnter={()=>setInspected(day)} aria-hidden="true"/>;
           })}</div>
         </div>
       </div></div>
@@ -235,7 +230,7 @@ function History({rows:yearRows,day}: {rows:Profile["history"];day?:string}) {
     <div className="pro-attendance-history" role="region" aria-labelledby="attendance-history">
       <div className="pro-sec-head">
         <h3 id="attendance-history">{uiText("Гүйлтүүд")}</h3>
-        {day&&<Link className="link" to="/profile" search={prev=>({...prev,tab:"activity",day:undefined,history:undefined})} resetScroll={false}>{uiText("Жилийн бүх ирц")}</Link>}
+        {day&&<Link className="link" to="/profile" search={prev=>({...prev,tab:undefined,day:undefined,history:undefined})} resetScroll={false}>{uiText("Жилийн бүх ирц")}</Link>}
       </div>
       {day&&<p className="pro-sentence">{fullDate(day)}</p>}
       {filtered.length === 0 ? (
@@ -255,7 +250,7 @@ function History({rows:yearRows,day}: {rows:Profile["history"];day?:string}) {
             ))}
           </ul>
           {filtered.length > HISTORY_SHORT && (
-            <Link to="/profile" search={prev=>({...prev,tab:"activity",history:all?undefined:"all"})} resetScroll={false} className="link pro-more">
+            <Link to="/profile" search={prev=>({...prev,tab:undefined,history:all?undefined:"all"})} resetScroll={false} className="link pro-more">
               {all ? uiText("Сүүлийн 10-ыг харах") : uiText("Бүгдийг харах · {0}", filtered.length)}
             </Link>
           )}
