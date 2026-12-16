@@ -6,3 +6,9 @@ dist
 *.log
 package-lock.json
 yarn.lock
+
+.cloudflare
+.dev.vars
+.dev.vars.*
+
+/.local-preview/

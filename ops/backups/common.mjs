@@ -31,7 +31,7 @@ export async function fingerprints(client,omitted=[]){
   const result={};
   for(const table of tables){
     if(omitted.includes(table)){result[table]={rows:0,sha256:createHash('sha256').digest('hex')};continue;}
-    const hash=createHash('sha256');const rows=(await client.query(`SELECT to_jsonb(t)::text AS value FROM public.${quote(table)} t ORDER BY 1`)).rows;
+    const hash=createHash('sha256');const rows=(await client.query(`SELECT to_jsonb(t)::text AS value FROM public.${quote(table)} t ORDER BY to_jsonb(t)::text COLLATE "C"`)).rows;
     for(const row of rows)hash.update(row.value+'\n');result[table]={rows:rows.length,sha256:hash.digest('hex')};
   }return result;
 }
