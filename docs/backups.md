@@ -55,3 +55,11 @@ To verify restoration, set `RESTORE_DATABASE_URL` to an empty disposable localho
 6. Verify member sign-in/IDs, permissions, QR check-in, events/orders, and private image access. Old sessions/reset codes are absent, so everyone signs in again. Resume writes only after verification, and retain the old database until recovery is accepted.
 
 References: [PostgreSQL pg_dump](https://www.postgresql.org/docs/18/app-pgdump.html), [Neon backup options](https://neon.com/docs/postgres/backup-restore/backups), [GitHub scheduled workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
+## Verified setup — 2026-12-16
+
+The schedule is active in `the7kclub/7k-system`. [Cloud verification run](https://github.com/the7kclub/7k-system/actions/runs/49766199846) completed successfully: both `backup` and `restore-check` passed, restoring all 45 tables with matching row checksums into disposable PostgreSQL 18. There were zero uploaded media records at verification time, so no real member image bytes were available to restore. The earlier downloaded-copy restore also passed against a disposable local database. Production was never a restore target.
+
+The backup role was checked for INSERT/UPDATE/DELETE/TRUNCATE privileges on every public table: none were granted. Authenticated-encryption, tamper/wrong-key rejection, restore-target and retention-prefix safety tests passed. The isolated dependency audit reported zero known advisories. Timestamp fingerprints explicitly use UTC and text sorting explicitly uses PostgreSQL's `C` collation for portability across database locales.
+
+Six backup Actions secrets are configured. The recovery credentials remain only in the ignored mode-0600 local file and encrypted GitHub Actions secrets; the key is not stored beside the R2 archives. Keep the offline recovery copy described above.
