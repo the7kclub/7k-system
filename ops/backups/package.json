@@ -1,0 +1,10 @@
+{
+  "name": "sevenk-backup-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1188.0",
+    "pg": "8.23.1"
+  },
+  "scripts": {"test": "node --test crypto.test.mjs"}
+}
